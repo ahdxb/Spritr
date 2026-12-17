@@ -1,89 +1,89 @@
-# Spritr · Project plan for v1
+# Spritr · Roadmap to v2
 
-Spritr is a lightweight TypeScript graphics framework for pixel art games. It gives developers a configurable virtual display with a fixed resolution and a shared palette. This is a learning project in AI-assisted development that we plan to share on GitHub and LinkedIn.
+Spritr is a lightweight TypeScript graphics framework for pixel art games in the browser. It is also a learning project in AI-assisted development.
 
-**Current status** — [Spritr v1.0.0](https://github.com/ahdxb/Spritr/releases/tag/v1.0.0) includes a browser module and a [first frame example](docs/START.md). The [Moonwake showcase](README.md#run-locally) is playable. The [frozen v1 API](docs/API.md) includes direct drawing, retained scenes and shared rendering settings. [Physical iPhone and iPad checks](docs/TESTING.md#deferred-device-checks) remain deferred.
+## Current status
 
-**Phase 6 licensing decision.** Credit ahdxb. Use [MIT](LICENSE) for all project code and documentation and [CC BY 4.0](public/ARTWORK.txt) for original artwork.
+**Released** — [v1.0.0](https://github.com/ahdxb/Spritr/releases/tag/v1.0.0) shipped on 17 December 2026 at `164a441`. The repository is public. [Moonwake](https://ahdxb.github.io/Spritr/) and [Sunset Bay](https://ahdxb.github.io/Spritr/bay.html) are live. Phases 0–6 are closed. The retrospective is off the roadmap. The standalone game is a separate project.
 
-**Success for v1** means the same interactive game runs with pixel-perfect rendering at multiple canvas sizes on every target. Safari 26+ on Apple Silicon Macs, iOS 26+ and iPadOS 26+ is primary. Current stable Chrome on Apple Silicon Macs is secondary. The demo checks for WebGPU at startup. Native macOS support can be reconsidered after v1.
+**Next** — Plan [Phase 7](#phase-7--retro-display-effects) only. No v2 feature has been implemented. The earlier CRT comparison was a visual study. Start by deciding whether display effects belong inside Spritr or in a reusable companion library. Then agree on the first comparison to build in Moonwake.
 
-## Scope and architecture
+**Verification** — See the [v1 release checks](docs/TESTING.md#release-verification). Physical iPhone and iPad testing remains deferred by agreement. The standard Mac Safari live resize sequence after the last rendering fix remains unconfirmed.
 
-- **A · Rendering library.** The game draws each frame directly. A handles backgrounds, sprites, sprite sheets, flips, transparency, bitmap text and scaling. Keep WebGPU behind the public API so another backend can be added later.
-- **B · Graphics framework.** The game creates, changes and removes objects. B manages shared resources, animations and playback, layers, drawing order and camera scrolling. It sends visible objects to A.
-- **Game responsibilities.** The game owns the frame loop, input and game state. Game logic, physics, collisions, audio, networking, asset editors and 3D are outside Spritr. V1 also excludes arbitrary rotation, fractional scaling, colour tinting and programmable shader effects.
+## Agreed feature order
 
-```mermaid
-flowchart TD
-    Game["Game · TypeScript<br/>Frame loop, input, rules and game state"]
-
-    subgraph Spritr["Spritr · TypeScript"]
-        API["Spritr API"]
-        B["B · Graphics framework<br/>Objects, animations, layers and camera"]
-        A["A · Rendering library<br/>Sprites, backgrounds, bitmap text and scaling"]
-        GPU["WebGPU renderer"]
-        API -->|Manage scene objects| B
-        API -->|Draw each frame directly| A
-        B -->|Issues draw commands| A
-        A --> GPU
-    end
-
-    Game --> API
-    GPU --> Canvas["Browser canvas"]
-```
-
-## Rendering rules
-
-- **Scale.** Pick the largest integer scale that fits the physical canvas. Centre the image with bars and no smoothing. Report when 1× cannot fit. Preserve the [existing resize and recovery behaviour](docs/API.md#create-a-display).
-- **Align.** Keep fractional positions in game state. B subtracts the camera offset for world layers. A snaps final screen coordinates once for both APIs. Changing the rounding rule leaves game positions intact.
-- **Index.** Use one mandatory palette for all source artwork. Each of the five indexed modes (1, 2, 4, 8 and 16 bits) offers one [built-in palette](docs/API.md#one-palette-per-display) or a custom palette of the same size. Even 16-bit pixels address palette entries.
-
-### Game-wide settings for v1
-
-Configure the virtual resolution, colour depth, palette, alpha bit depth, pixel rounding and blend quantisation once per game through its Spritr instance. A and B share these settings across all scenes, layers, sprites and text. Individual objects cannot override them. Alpha bit depth determines how many opacity levels are available across the game. Different objects can still appear at different opacities.
-
-| Setting | Default | Strict retro alternative |
+| Phase | Scope | State |
 | --- | --- | --- |
-| Pixel rounding | Nearest Pixel | Round Down |
-| Blended colours | Unrestricted blending | Round to the nearest global palette colour |
-| Alpha bit depth | 8-bit (256 opacity levels) | 1-bit (2 levels), 2-bit (4 levels) or 4-bit (16 levels) |
+| [7](#phase-7--retro-display-effects) | Retro display effects | Next, design open |
+| [8](#phase-8--tilemaps-scrolling-worlds-and-parallax) | Tilemaps, scrolling worlds and parallax | Planned |
+| [9](#phase-9--particle-and-smoke-effects) | Particle and smoke effects | Planned |
+| [10](#phase-10--lighting-and-shadows) | Lighting and shadows | Planned |
 
-Games that omit `alphaBits` use 8-bit alpha regardless of the palette size. Pixel rounding and blend quantisation can be switched independently at runtime for the whole game. Source artwork always uses the chosen palette. Unrestricted blending allows the result of mixing two colours to fall outside that palette. Both modes respect the game's alpha bit depth. Use one shared colour-mixing function for A and B.
+The four topics and their order are agreed. The phase numbers continue the v1 plan. The detailed proposals below are starting points for discussion. No intermediate release numbers, deadlines, API signatures or changes to v1 compatibility have been agreed.
 
-## Working API
+## Starting point
 
-See [direct drawing](docs/API.md#draw-a-frame) and [retained scenes](docs/API.md#retained-scenes). Both paths multiply source alpha by opacity before rounding to the chosen depth. When enabled, palette matching happens after each blend.
+- **Direct drawing (A)** lets the game issue draw commands each frame. **Retained scenes (B)** manage objects, animations, layers and a camera. Both use the same drawing rules. WebGPU presents the virtual frame on a browser canvas.
+- **Pixel rules** include one palette per display, 1/2/4/8/16-bit indexed artwork, shared alpha depth, one final position snap and optional palette matching after each blend. The display centres the largest integer scale that fits and recovers after a resize. See the [frozen v1 API](docs/API.md).
+- **Scope** stays focused on rendering. The game owns time, input, rules and state. Physics, collision handling, audio, networking, editors and 3D are outside this roadmap.
+- **Browser targets** remain Safari 26+ on Apple Silicon Macs, iOS 26+ and iPadOS 26+, plus current stable Chrome on Apple Silicon Macs. Distinguish targets from [tested configurations](docs/TESTING.md).
+- **Licensing** remains [MIT](LICENSE) for code and documentation and [CC BY 4.0](public/ARTWORK.txt) for original artwork. Credit ahdxb.
 
-## Roadmap and deliverables
+## Proposed scope and deliverables
 
-| Phase | Deliverable and checks | Status or estimated effort |
-| --- | --- | --- |
-| 0 · Design | Architecture, technology choices and API previews | Complete |
-| 1 · v0.1 | First pixels, integer scaling and resize recovery | Implemented, physical mobile checks deferred |
-| 2 · v0.2 | Rendering library A, five indexed modes, asset loading and disposal, Sunset Bay demo | Complete |
-| 3 · v0.3 | Graphics framework B and game-wide rendering settings. See [Phase 3 checks](#phase-3-checks). | Complete |
-| 4 · v0.4 | Build a playable showcase with touch controls, animated background and independent toggles for rounding and blend quantisation. Include small feature examples. Use the demo to identify awkward API calls. | Complete |
-| 5 · v0.9 | Check the demo and A/B pixel equivalence on every target, including both mobile orientations. Benchmark frame time and resource use, optimise where needed, review consistency and freeze the public API. | Complete, physical mobile checks deferred |
-| 6 · v1.0 | Publish a licensed GitHub repository, downloadable release, live demo, getting started guide, build instructions, API reference and LinkedIn retrospective. | v1.0.0 · [Live demo](https://ahdxb.github.io/Spritr/) · LinkedIn post deferred |
+### Phase 7 · Retro display effects
 
-### Phase 3 checks
+Simulate the display after the virtual frame has been drawn. Keep the original pixel-perfect output as the default. A display effect could change the colours people see without changing the game's indexed artwork or blending rules.
 
-1. Review a short usage example before implementation. Settle how A and B specify opacity, how partial asset alpha is handled and when overlapping colours are quantised. Keep the agreed game-wide defaults.
-2. Implement game-wide pixel rounding, configurable alpha depth and both blending options in A. Test all four alpha depths, fully transparent and opaque endpoints, and intermediate values. Verify that quantised output stays in the selected palette.
-3. Demonstrate object management, animation controls, layers, camera scrolling and shared resource disposal in B. Verify that releasing one object preserves assets still in use.
-4. Compare A and B pixel for pixel with equivalent scenes, animation times, camera offsets and rendering settings. Check that repeated draws without an update produce the same frame.
+**First decision.** Integrate effects into Spritr or build a companion library? Integration gives both drawing paths access to the existing frame and resize handling. A companion could serve other renderers but would need a separate way to accept frames and manage display resources. Start with integration unless reuse outside Spritr is important.
 
-Keep dependencies minimal. Use npm, Vite, TypeScript, Vitest and Playwright with Chrome, plus actual Safari checks. Maintain the [API reference](docs/API.md) and [test record](docs/TESTING.md) as features land. Capture decisions, screenshots, short clips and lessons about AI-assisted development for the retrospective.
+**Deliverables**
 
-### Phase 4 findings
+- A switch between original output and one adjustable CRT preset combining scanlines and glow. Compare the same paused Moonwake frame in both modes. Leave curvature, persistence and other presets for review after the comparison.
+- Document how to select an effect, what happens at 1× and whether the effect covers screen layers, canvas borders and HTML controls.
+- Verify that disabling effects restores the original pixels, including after resizing. Compare the cost of enabling the preset at several physical canvas sizes. Check readability at the smallest scale.
 
-[Moonwake](demo/moon.ts) uses B for the lake, animated sky, boat and falling objects. The demo owns input, elapsed time, HTML controls and [round rules](demo/round.ts). Pausing time while continuing to draw makes the two switches easy to compare. Shared artwork worked well for spawning and removing stars. The demo must keep the sheet handle for spawning, while it can release the background handles immediately.
+### Phase 8 · Tilemaps, scrolling worlds and parallax
 
-**Proposal for later review.** New stars repeat the same animation definition. Consider reusable animation definitions if more games repeat this pattern. This proposal stays outside v1.
+Extend the existing camera to draw a world larger than the viewport. Use tile IDs to select cells from a sheet. Move distant layers more slowly than the foreground and keep the interface fixed.
 
-### Phase 5 findings
+**Key decision.** A finite grid is easy to author and inspect. Loading sections on demand supports larger worlds but adds loading and disposal rules. Start with a finite grid and draw only the visible cells.
 
-The [API review](docs/API.md) kept the v0.4 entry point and signatures. A and B share opacity, flips, settings and asset kinds. Direct draws supply a frame each time and retained sprites own playback. Keeping this distinction avoids a second animation API. The v1 contract is frozen.
+**Deliverables**
 
-[Measurements and target coverage](docs/TESTING.md#phase-5) include exact 16-bit lookup, first-use costs, gameplay and both simulated orientations. Chrome and Mac Safari passed A/B comparisons. Physical mobile Safari remains unverified. Phase 5 ended before publication.
+- A tileset, map data example and scrolling scene with distant scenery, terrain and a fixed score. Document tile dimensions, empty cells, map edges and layer scroll factors.
+- Compare a small map against equivalent sprite draws. Pan across tile boundaries at fractional camera positions under both rounding modes. Check for gaps, jitter and movement of fixed text.
+- Record the number of tiles drawn as the map grows at a fixed viewport. Keep map editors, terrain generation and collision rules outside the first example.
+
+### Phase 9 · Particle and smoke effects
+
+Support short bursts and continuous emission. Give particles a lifetime, movement and a way to fade. Use smoke to exercise overlapping transparency and palette restrictions.
+
+**Key decision.** Should each particle be a public sprite or should the game control an emitter as a group? Individual sprites offer more control. Group control makes it easier to limit work and reuse storage. Start with group control and a documented particle limit.
+
+**Deliverables**
+
+- A star collection burst and a smoke plume that drifts, spreads and fades. Show how to start, stop and clear each effect, including what happens to existing particles when emission stops.
+- Use fixed inputs and repeatable randomness to check pause, resume and expiry. Repeated draws without an update should leave the effect unchanged.
+- Compare smoke under both blending modes and all supported alpha depths. Measure frame time and memory during sustained emission and after cleanup.
+
+### Phase 10 · Lighting and shadows
+
+Light the virtual scene before display effects. Begin with ambient light, one moving point light and solid map cells that block light. Keep the interface readable.
+
+**Key decision.** Matching illumination to the palette preserves the indexed look but creates visible brightness steps. Continuous shading gives smoother falloff. Compare both before deciding which modes to expose and when to match colours.
+
+**Deliverables**
+
+- A scrolling night scene with a moving lantern, a wall casting a shadow and smoke near the light. Define which layers receive light, which objects block it and how overlapping lights combine.
+- Check shadows at wall corners and map edges, camera alignment, palette membership in strict mode and unchanged output with lighting disabled.
+- Measure the effect of increasing light count and shadow coverage. Use the results to decide whether more complex shapes or soft shadows belong in v2.
+
+## Proposed v2 release checks
+
+1. Combine the four features in a small showcase. Check each independently and together. Keep v1 demo frames as regression references when the new features are off.
+2. Review the public API against real examples. Identify any breaking changes and document migration before freezing v2.
+3. Run type checks, unit tests, Chrome and actual Safari checks. Record frame time, resource use, device coverage and remaining gaps in [TESTING.md](docs/TESTING.md). Revisit the deferred device checks without treating simulations as hardware results.
+4. Update the [getting started guide](docs/START.md), [build instructions](README.md#build-and-package) and [API reference](docs/API.md). Verify the downloadable package and Pages preview from a fresh clone. Obtain explicit approval before publishing.
+
+For historical context, the [original v1 plan and architecture](https://github.com/ahdxb/Spritr/blob/v1.0.0/PROJECT.md) are preserved at the release tag.

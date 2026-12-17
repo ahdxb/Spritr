@@ -13,6 +13,15 @@ npm run test:chrome
 
 The build writes the pages to `dist/`. Playwright uses installed Google Chrome and starts Vite if needed. The screenshot tests compare every RGB pixel with the original image or black bars. Open [the Safari checks](http://127.0.0.1:5173/tests/safari.html) in Safari with the development server running. The page first checks physical canvas measurements and integer scales at four sizes. It then presents at each size and compares canvas readback with the source. Look for four size passes followed by PASS A/B and repeat draws, PASS translucent PNGs and PASS all 10 palettes. Layout lines alone confirm sizing.
 
+## Release verification
+
+[Phase 6 · v1.0.0](https://github.com/ahdxb/Spritr/releases/tag/v1.0.0) · 17 December 2026 · Apple Silicon Mac
+
+- **Local checks.** Type checking, production builds, 70 unit tests and 16 installed Chrome tests passed with one worker. The extracted browser example loaded the bundled module and submitted its first frame. The local Pages preview passed Moonwake startup, Sunset Bay and the browser check page in Chrome.
+- **Packaging.** A fresh clone excluded an untracked file and an ignored file from the ZIP and Pages build. All 11 tracked public files matched. Both [benchmark commands](#performance) ran and returned matching checksums. See the [build instructions](../README.md#build-and-package).
+- **Public release.** The repository and release page opened without signing in. The downloaded ZIP matched the local release byte for byte. In signed-out Chrome, [Moonwake](https://ahdxb.github.io/Spritr/) started and paused, [Sunset Bay](https://ahdxb.github.io/Spritr/bay.html) rendered at 3× and the [live checks](https://ahdxb.github.io/Spritr/tests/safari.html) passed four sizes, A/B equivalence, repeat draws, translucent PNGs and all ten palette cases.
+- **Limits.** Mac Safari results remain those recorded in [Phase 5](#phase-5), including the live resize limitation. [Physical iPhone and iPad checks](#deferred-device-checks) remain deferred.
+
 ## Phase 5
 
 17 December 2026 · v0.9 release candidate · Apple Silicon Mac. Type check, production build, 70 unit tests and 16 installed Chrome tests passed. Run `npm run test:chrome -- --workers=1` for the recorded configuration.
@@ -118,11 +127,3 @@ Repeat on **both** an iPhone running iOS 26+ and an iPad running iPadOS 26+. Ser
 3. Tap **Small canvas**. Check for 0× and the enlarge message. Tap **Restore canvas** and confirm the scene returns without a reload.
 4. Rotate to landscape with the demo still open. Repeat steps 2 and 3, then rotate back. Check for stale dimensions, clipping or blur. Save screenshots of both orientations and record any failures for the device test record.
 5. Open `/` for Moonwake. Hold and release both directions, pause and compare the ticks and moon halo independently. Rotate during play, check controls remain reachable and test Replay after a round.
-
-## Phase 6 · v1.0.0 local release checks
-
-17 December 2026, Apple Silicon Mac. Type checking, production builds, 70 unit tests and 16 installed Chrome tests passed with one worker. The browser checks in the release build used installed Chrome on localhost.
-
-- The extracted ZIP's browser example loaded the bundled module, created a display and submitted its first frame.
-- In the production preview under /Spritr/, Moonwake started, the link to Sunset Bay opened a working display and the browser check page reached PASS all 10 palettes. This ran in Chrome. See the [build commands](../README.md#build-and-package).
-- Mac Safari results remain those recorded in Phase 5, including the live resize limitation. Physical iPhone and iPad checks remain deferred. Local preview results do not verify a public deployment.

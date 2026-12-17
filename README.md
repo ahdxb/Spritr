@@ -4,7 +4,7 @@ Spritr is a TypeScript library for drawing pixel art in a browser with WebGPU. C
 
 [Play Moonwake](https://ahdxb.github.io/Spritr/) · [Download v1.0.0](https://github.com/ahdxb/Spritr/releases/download/v1.0.0/spritr-1.0.0.zip) · [Getting started](docs/START.md) · [API reference](docs/API.md)
 
-**v1.0.0** keeps the API frozen in v0.9. The [test record](docs/TESTING.md) covers Mac results and simulated screen sizes. Physical iPhone and iPad checks are still pending.
+**v1.0.0** is the first stable release. The [test record](docs/TESTING.md) covers Mac results and simulated screen sizes. Physical iPhone and iPad checks remain deferred.
 
 **Moonwake** is a 256×144 game with an original 16-colour palette. Catch 12 gold stars and avoid pink mines. Three hits end the round.
 
@@ -45,7 +45,7 @@ The first command creates `release/spritr-1.0.0.zip` with source, documentation,
 
 - [API reference and first frame](docs/API.md) covers the frozen v1 interface.
 - [Tests and device results](docs/TESTING.md) includes the outstanding iPhone and iPad checks.
-- [Project plan](PROJECT.md) covers the v1 goals, architecture and roadmap.
+- [Roadmap to v2](PROJECT.md) outlines planned features, starting with retro display effects.
 
 ## Licensing
 
