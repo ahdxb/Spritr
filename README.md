@@ -2,9 +2,11 @@
 
 Spritr is a TypeScript library for drawing pixel art in a browser with WebGPU. Choose a virtual resolution and one of five indexed colour depths. Draw backgrounds, sprites and bitmap text from a shared palette. Spritr scales the scene in whole steps to keep pixels sharp.
 
-[Play Moonwake](https://ahdxb.github.io/Spritr/) · [Download v1.0.0](https://github.com/ahdxb/Spritr/releases/download/v1.0.0/spritr-1.0.0.zip) · [Getting started](docs/START.md) · [API reference](docs/API.md) · [Essays](https://ahdxb.github.io/Spritr/essays/)
+[Play Moonwake](https://ahdxb.github.io/Spritr/) · [Download v2.0.0](https://github.com/ahdxb/Spritr/releases/download/v2.0.0/spritr-2.0.0.zip) · [Getting started](docs/START.md) · [API reference](docs/API.md) · [Essays](https://ahdxb.github.io/Spritr/essays/)
 
-**v1.0.0** is the first stable release. The [test record](docs/TESTING.md) covers Mac results and simulated screen sizes. Physical iPhone and iPad checks remain deferred.
+**v2.0.0** adds five retro display effects, tilemaps, parallax, particles and lighting with hard shadows. See the [release notes and v1 upgrade guide](docs/RELEASE.md). The [test record](docs/TESTING.md) covers Mac results and simulated screen sizes. Physical iPhone and iPad checks remain deferred.
+
+[Watch Lantern Pass](https://ahdxb.github.io/Spritr/world.html) or try its [scene lab](https://ahdxb.github.io/Spritr/world.html?lab). Follow the [Developer Guide](docs/guide/index.md) to build the one-minute story in twelve chapters.
 
 **Moonwake** is a 256×144 game with an original 16-colour palette. Catch 12 gold stars and avoid pink mines. Three hits end the round.
 
@@ -39,16 +41,16 @@ npm run build:pages
 node scripts/check-release.mjs
 ```
 
-The first command creates `release/spritr-1.0.0.zip` with source, documentation, a browser module and a first frame example. It packages working copies of tracked project files. The second replaces `dist/` with the GitHub Pages site for `/Spritr/`. The last checks both outputs in installed Chrome. These commands publish nothing.
+The first command creates `release/spritr-2.0.0.zip` with source, documentation, a browser module and a first frame example. It packages working copies of tracked project files. The second replaces `dist/` with the GitHub Pages site for `/Spritr/`. The last checks both outputs in installed Chrome. These commands publish nothing.
 
 ## Documentation
 
-- [API reference and first frame](docs/API.md) covers the frozen v1 interface.
+- [API reference and first frame](docs/API.md) covers the frozen v2 interface.
 - [Tests and device results](docs/TESTING.md) includes the outstanding iPhone and iPad checks.
-- [Roadmap to v2](PROJECT.md) outlines planned features, starting with retro display effects.
+- [Project history](PROJECT.md) explains the design principles and v2 roadmap.
 
 ## Licensing
 
-Copyright © 2026 ahdxb. Spritr's code and documentation are available under the [MIT licence](LICENSE), including both demos and the scripts that generate their artwork.
+Copyright © 2026 ahdxb. Spritr's code and documentation are available under the [MIT licence](LICENSE), including the demos and the scripts that generate their artwork.
 
 The original artwork is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [artwork notice and example credit](public/ARTWORK.txt) for how to reuse it. Third-party dependencies retain their own licences.

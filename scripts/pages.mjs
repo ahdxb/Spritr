@@ -11,4 +11,5 @@ await build({ base: '/Spritr/', build: { copyPublicDir: false } })
 for (const file of files.split('\0').filter(Boolean)) {
   cpSync(file, 'dist/' + file.replace(/^public\//, ''))
 }
+writeFileSync('dist/.nojekyll', '')
 writeFileSync('dist/LICENSES.txt', licences)

@@ -1,6 +1,6 @@
 # Spritr API
 
-**The v2 public API was frozen on 18 December 2026.** The release is pending. v2 retains the v1 drawing paths and adds [display effects](#display-effects), [tilemaps](#tilemaps-and-parallax), [particles](#particles) and [lighting](#lighting-and-shadows).
+**The v2 public API was frozen on 18 December 2026.** v2 retains the v1 drawing paths and adds [display effects](#display-effects), [tilemaps](#tilemaps-and-parallax), [particles](#particles) and [lighting](#lighting-and-shadows).
 
 Import from [src/index.ts](../src/index.ts). Other source modules are internal.
 

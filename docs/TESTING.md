@@ -9,6 +9,22 @@ npm test
 npm run test:chrome
 ```
 
+## v2 release candidate
+
+18 December 2026 · Apple Silicon Mac, macOS 27.2.1, Node 26.14.0.
+
+**Safari 27.2, DPR 2.** A visible same-origin iframe in installed Safari ran the unchanged [standard page](../tests/safari.html) with its original animation-frame waits. Layout and pixel readback passed at 640×360, 1002×602, 128×80 and 1320×780 (2× → 3× → 0× → 4×), including recovery. A/B, repeat draws, translucent PNGs and all ten palettes passed. The story advanced and accepted a seek to 32 seconds. In the paused scene lab after collecting a star, six presets gave six distinct canvas checksums. Returning to Pixel Perfect restored its checksum. This checks switching and restoration without asserting a reference image for each shader. A local wrapper reported results without SafariDriver.
+
+**Chrome.** Type check, build, 113 unit tests and all 37 installed headless Chrome checks passed with `DISPLAY_BENCH=1 npm run test:chrome -- --workers=1`. Includes Moonwake, Sunset Bay, exact 1× to 4× parallax, story seeking and replay, the scene lab and all twelve chapters. Phone and tablet viewports were simulations. Physical iPhone and iPad testing remains deferred.
+
+**Performance.** Moonwake median and p95 animation intervals were 16.7 ms for both policies, with a 50 ms maximum in unrestricted mode. At 6× the median cost per display submission ranged from 0.083 ms for Pixel Perfect to 0.603 ms for Arcade CRT over seven measured batches of 30, including queue completion and excluding frame composition, uploads and browser compositing.
+
+The [world probe](../tests/world-benchmark.mjs) and its `shadows` run overlapped other checks. Treat timings as samples. At 256×144, sparse terrain with one continuous light took 1.73 ms median and 1.95 ms p95. Eight lights over dense terrain took 27.35 / 40.35 ms. In the four-blocker stress case 16 radius-200 lights took 66.85 / 72.49 ms, well above the entire 16.7 ms budget at 60 Hz. Reduce light coverage or count on busy frames.
+
+With 960 live smoke particles, medians ranged from 0.45 to 1.69 ms. All eight depth and blend combinations retained 49,152 array-buffer bytes while active and cleared, returning to baseline after removal and forced GC. The [blend probe](../tests/benchmark.mjs) reported 3,547,096 retained bytes for the planes case with a 19.03 ms cold batch. These samples exclude GPU memory and peak allocations.
+
+**Packaging.** The local Pages preview passed Moonwake startup, Sunset Bay, the pixel checks, story seeking, scene lab collection and startup of all twelve exercises. Reviewed Chrome screenshots of both original demos, the beacon at 46 seconds, the lab and chapter 10. The extracted browser example started successfully. Run `node scripts/check-release.mjs` after the two [package builds](../README.md#build-and-package) to repeat the automated checks.
+
 ## Pre-release review
 
 **Independent review of the fixes, 18 December 2026.** Repeated the type check and all 113 unit tests. Temporary probes passed all 528 particle combinations for each of three time inputs and another 36 fixed-step cases over 265 seconds. Compared 300 generated scenes against the pre-fix source-shading path with varied grid sizes, blocker densities, camera offsets and rounding modes. The combined frame hashes matched. Also checked the bright clear colour, an empty unlit layer, screen-layer shadow metadata and display defaults.

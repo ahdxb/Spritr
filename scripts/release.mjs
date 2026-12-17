@@ -11,22 +11,22 @@ const root = temp + '/' + name
 try {
   const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
   for (const file of files.split('\0').filter(Boolean)) {
-    if (/^(src|demo|public|tests|docs|scripts)\//.test(file) ||
+    if (/^(src|demo|public|tests|docs|scripts|essays)\//.test(file) ||
         /^(LICENSE|README.md|PROJECT.md|package(-lock)?.json|tsconfig.json|.*\.config\.ts|index.html|bay.html|world.html|\.gitignore)$/.test(file)) {
       cpSync(file, root + '/' + file)
     }
   }
   await build({
-    configFile: false, publicDir: false,
+    root, configFile: false, publicDir: false,
     build: {
-      outDir: root + '/browser', minify: true,
+      outDir: 'browser', minify: true,
       lib: { entry: 'src/index.ts', formats: ['es'], fileName: () => 'spritr.js' },
     },
   })
   writeFileSync(root + '/browser/LICENSES.txt', licences)
   // Use the tracked assets staged above, never the working public directory.
   cpSync(root + '/public', root + '/browser', { recursive: true })
-  cpSync('scripts/first-frame.html', root + '/browser/index.html')
+  cpSync(root + '/scripts/first-frame.html', root + '/browser/index.html')
   execFileSync('zip', ['-q', '-X', '-r', name + '.zip', name], { cwd: temp })
   renameSync(temp + '/' + name + '.zip', 'release/' + name + '.zip')
 } finally {

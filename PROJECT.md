@@ -4,15 +4,15 @@ Spritr is a lightweight TypeScript graphics framework for pixel art games in the
 
 ## Current status
 
-**Released** — [v1.0.0](https://github.com/ahdxb/Spritr/releases/tag/v1.0.0) shipped on 17 December 2026 at `164a441`. The repository is public. [Moonwake](https://ahdxb.github.io/Spritr/) and [Sunset Bay](https://ahdxb.github.io/Spritr/bay.html) are live. Phases 0–6 are closed. The retrospective is off the roadmap. The standalone game is a separate project.
+**Previous release** — [v1.0.0](https://github.com/ahdxb/Spritr/releases/tag/v1.0.0) shipped on 17 December 2026 at `164a441`. The repository is public. [Moonwake](https://ahdxb.github.io/Spritr/) and [Sunset Bay](https://ahdxb.github.io/Spritr/bay.html) are live. Phases 0–6 are closed. The retrospective is off the roadmap. The standalone game is a separate project.
 
 **Developer Guide** — The agreed twelve-chapter [Lantern Pass guide](docs/guide/index.md) is complete locally. Each chapter includes an illustration, runnable exercise and source. The illustrated exercises are independently runnable. The workshop grows one project from a blank screen to a complete short, and its checkpoints assemble from the written code.
 
 **Phase 11 closed · 18 December 2026** — The [Spritr v2 public API](docs/API.md) is frozen. The freeze covers the public exports of [src/index.ts](src/index.ts), their TypeScript signatures, defaults and documented behaviour. Keep fixes and performance improvements compatible with this contract. Defer new API features until after v2. See the [independent review and regression results](docs/TESTING.md#pre-release-review).
 
-**Next** — Verify the frozen implementation on Mac Safari and Chrome. The [proposed release roadmap](#proposed-roadmap-to-release) separates verification, release preparation and publication.
+**v2.0.0 release candidate · 18 December 2026** — Phase 12 passed on Mac Safari and Chrome. Phase 13 packages the frozen API, demos and guide together. See the [release notes](docs/RELEASE.md) and [verification record](docs/TESTING.md#v2-release-candidate). Physical iPhone and iPad checks remain deferred by agreement.
 
-**Verification** — See the [Developer Guide checks](docs/TESTING.md#developer-guide), [local Phases 8–10 checks](docs/TESTING.md#phases-810), [display checks](docs/TESTING.md#phase-7) and [v1 release checks](docs/TESTING.md#release-verification). Physical iPhone and iPad testing remains deferred by agreement. The standard Mac Safari live resize sequence after the last rendering fix remains unconfirmed.
+**Next** — Phase 14 requires explicit approval of the verified candidate before publishing and checking the public download and demos.
 
 **Separate workstream** — All six [educational essays](docs/PRESENTATIONS.md) and the [illustrated contents page](https://ahdxb.github.io/Spritr/essays/) are public. This completes the agreed collection. No further essays are scheduled.
 
@@ -26,7 +26,7 @@ Spritr is a lightweight TypeScript graphics framework for pixel art games in the
 | [10](#phase-10--lighting-and-shadows) | Lighting and shadows | Closed locally |
 | 11 | Independent review, corrective work and public API freeze | Closed locally |
 
-The release number and publication date remain open.
+The candidate version is v2.0.0. Publication is a separate step.
 
 ## Design principles
 
@@ -76,7 +76,7 @@ World layers can opt out of lighting and shadows with `lit: false`. Lantern Pass
 
 The [CPU measurements](docs/TESTING.md#lighting-cost) support keeping the first lighting API to point lights and tile blockers. Defer soft shadows and additional light shapes. [The lighting API](docs/API.md#lighting-and-shadows) records the layer, palette and occlusion rules.
 
-## Proposed roadmap to release
+## Release roadmap
 
 ### Phase 12 · Browser and performance verification
 
@@ -86,7 +86,7 @@ The [CPU measurements](docs/TESTING.md#lighting-cost) support keeping the first 
 
 ### Phase 13 · Release candidate
 
-- Confirm the release number. Prepare release notes, v1 compatibility guidance, [getting started instructions](docs/START.md) and release-facing README changes.
+- Prepare release notes, v1 compatibility guidance, [getting started instructions](docs/START.md) and release-facing README changes.
 - Build the source ZIP and browser bundle from the same complete snapshot. Verify a fresh checkout and an extracted ZIP with clean installs, type checks and production builds.
 - Check the browser bundle and local Pages preview, including the default Lantern Pass story, scene lab and guide. Record the candidate, checks and known limitations for release approval.
 

@@ -4,14 +4,14 @@ Build **Lantern Pass**, a silent, one-minute pixel-art short. A young keeper car
 
 ## Run the exercises
 
-Use this **local v2 preview checkout**, Node.js and npm (verified setup uses Node 26), and a WebGPU browser on an Apple Silicon Mac. Start with current Chrome or Safari 26+. The [test record](../TESTING.md#developer-guide) lists the configurations checked for this guide. Serve the checkout on localhost so modules and assets can load.
+Use the v2 source checkout or extracted release ZIP, Node.js and npm (verified setup uses Node 26), and a WebGPU browser on an Apple Silicon Mac. Start with current Chrome or Safari 26+. The [test record](../TESTING.md#developer-guide) lists the configurations checked for this guide. Serve the checkout on localhost so modules and assets can load.
 
 ```sh
 npm ci
 npm run dev -- --host 127.0.0.1 --port 5190 --strictPort
 ```
 
-Open the [exercise player](http://127.0.0.1:5190/docs/guide/play.html). Every chapter has a direct exercise link and a complete TypeScript entry point. Use the page’s **Chapter** selector and **Open** button to switch exercises. The examples start independently and generate their PNGs and font data from source. Edit the linked TypeScript and let Vite reload the exercise. If you choose a different port, substitute it in the exercise URLs.
+Try the [online exercises](https://ahdxb.github.io/Spritr/docs/guide/play.html) or open the local [exercise player](http://127.0.0.1:5190/docs/guide/play.html). Every chapter has a direct exercise link and a complete TypeScript entry point. Use the page’s **Chapter** selector and **Open** button to switch exercises. The examples start independently and generate their PNGs and font data from source. Edit the linked TypeScript and let Vite reload the exercise. If you choose a different port, substitute it in the exercise URLs.
 
 For a built copy, run `npm run build` and serve `dist/` at the site root on localhost. The exercise player is at `/docs/guide/play.html`. Read the chapters in this checkout.
 

@@ -51,8 +51,18 @@ try {
     await expect(page.locator('output')).toContainText('320×180')
     await page.goto(url + 'tests/safari.html')
     await expect(page.locator('pre')).toContainText('PASS all 10 palettes', { timeout: 15000 })
-    await page.goto(url + 'world.html?lab')
-    await expect(page.getByRole('button', { name: 'Collect star' })).toBeEnabled()
+    await page.goto(url + 'world.html')
+    await expect(page.locator('#toggle')).toBeEnabled()
+    await page.locator('#time').fill('46')
+    await expect(page.locator('output')).toHaveText('0:46')
+    await page.locator('#mode').click()
+    await page.getByRole('button', { name: 'Collect star' }).click({ timeout: 5000 })
+    for (let chapter = 1; chapter <= 12; chapter++) {
+      await page.goto(url + 'docs/guide/play.html?chapter=' + chapter)
+      await expect(page.locator('fieldset')).toBeEnabled()
+      await expect(page.locator('#chapter')).toHaveValue(String(chapter))
+      await expect(page.locator('#status')).toBeHidden()
+    }
   })
 } finally {
   await browser.close()

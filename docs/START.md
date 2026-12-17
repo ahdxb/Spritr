@@ -4,9 +4,9 @@ Use a WebGPU-capable browser on localhost or trusted HTTPS. Start with current C
 
 ## From the release ZIP
 
-Download [spritr-1.0.0.zip](https://github.com/ahdxb/Spritr/releases/download/v1.0.0/spritr-1.0.0.zip) and extract it. The attached ZIP includes a ready-to-run browser module. GitHub's automatic source archives require a build.
+Download [spritr-2.0.0.zip](https://github.com/ahdxb/Spritr/releases/download/v2.0.0/spritr-2.0.0.zip) and extract it. The attached ZIP includes a ready-to-run browser module. GitHub's automatic source archives require a build.
 
-From the extracted spritr-1.0.0 folder, serve the example with Python 3 or any local static server.
+From the extracted spritr-2.0.0 folder, serve the example with Python 3 or any local static server.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory browser
@@ -30,11 +30,11 @@ In a Vite project, copy the entire Spritr `src` directory to `src/spritr`, insta
 
 Next, [animate the boat](API.md#retained-scenes) or study [Moonwake's game loop](../demo/moon.ts).
 
-## Local v2 Developer Guide
+## v2 Developer Guide
 
 Build the one-minute Lantern Pass short across twelve illustrated chapters. Follow the cumulative workshop or open any chapter’s browser exercise and TypeScript source. Follow the [Developer Guide setup and contents](guide/index.md).
 
-## Local v2 showcase
+## v2 showcase
 
 With the Spritr development server running, open [Lantern Pass](http://127.0.0.1:5173/world.html). The one-minute story plays automatically unless reduced motion is requested or the page opens in the background. Pause or drag the time slider to inspect a moment. Choose Resume to continue or Replay at the end. The short is silent and its captions are part of the virtual frame.
 
@@ -42,4 +42,4 @@ Choose [Scene lab](http://127.0.0.1:5173/world.html?lab) for the original render
 
 Collect a star to increment the score and spawn sparks. Stop the smoke and let the existing plume fade. Start it again, then clear the live particles. Pause to hold the current scene while comparing lighting, blending and display modes. Switch Lighting between Continuous and Off while paused near a wall. The terrain and smoke change while the mountains and sky retain their colours. Changing alpha depth reloads the example with that depth.
 
-The [scene source](../demo/world.ts) wires the controls, and the [local API](API.md#tilemaps-and-parallax) shows how to use the features in your own scene.
+The [scene source](../demo/world.ts) wires the controls, and the [API](API.md#tilemaps-and-parallax) shows how to use the features in your own scene.
