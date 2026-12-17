@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101826">
+  <title>Lantern Pass · Spritr</title>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="./">Moonwake</a>
+      <h1>Lantern Pass</h1>
+      <a id="mode" href="?lab">Scene lab</a>
+    </header>
+    <canvas aria-label="Pixel art scene with a moving lantern, sparks and drifting smoke"></canvas>
+    <p id="status" role="status">Starting WebGPU…</p>
+    <fieldset id="playback" disabled hidden>
+      <legend>One minute short</legend>
+      <button id="toggle" type="button">Play</button>
+      <input id="time" aria-label="Story time in seconds" type="range" min="0" max="60" step="0.01" value="0">
+      <span><output>0:00</output> / 1:00</span>
+    </fieldset>
+    <fieldset id="lab" disabled hidden>
+      <legend>Scene</legend>
+      <label class="camera">Camera <input id="camera" type="range" min="0" max="1280" step="0.1" value="0"></label>
+      <div class="row">
+        <button id="pause" type="button">Pause</button>
+        <button id="collect" type="button">Collect star</button>
+        <button id="smoke" type="button">Stop smoke</button>
+        <button id="clear" type="button">Clear particles</button>
+      </div>
+      <div class="row">
+        <label>Lighting <select id="light"><option value="continuous">Continuous</option><option value="palette">Palette matched</option><option value="off">Off</option></select></label>
+        <label>Blending <select id="blend"><option value="free">Unrestricted</option><option value="strict">Palette matched</option></select></label>
+        <label>Rounding <select id="round"><option value="nearest">Nearest</option><option value="floor">Floor</option></select></label>
+        <label>Alpha <select id="alpha"><option value="8">8-bit</option><option value="4">4-bit</option><option value="2">2-bit</option><option value="1">1-bit</option></select></label>
+        <label>Display <select id="display"><option value="pixelPerfect">Pixel Perfect</option><option value="arcadeCRT">Arcade CRT</option><option value="rgbMonitor">RGB Monitor</option><option value="greenPhosphor">Green Phosphor</option><option value="retroHandheld">Retro Handheld</option><option value="colorHandheld">Colour Handheld</option></select></label>
+      </div>
+    </fieldset>
+  </main>
+  <script type="module" src="/demo/lantern.ts"></script>
+</body>
+</html>

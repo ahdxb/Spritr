@@ -1,8 +1,13 @@
+import { displayUniforms, type Display } from './display'
+export { displayDefaults, type Display } from './display'
 import { policies, type Settings } from './blending'
 import { createScene } from './scene'
 export type { Settings } from './blending'
-export type { Scene, Layer, Sprite } from './scene'
-import { drawing, type Grid, type Draw } from './drawing'
+export type { Scene, Layer, Sprite, Tilemap, Emitter } from './scene'
+export type { TilemapData } from './tilemap'
+export type { ParticleOptions } from './particles'
+export type { Lighting, PointLight } from './lighting'
+import { drawing, type Grid, type Draw, type FrameDraw } from './drawing'
 import { decode, fetchAsset } from './load'
 import { resolvePalette, type Mode } from './palette'
 export { defaultPalette, type Depth, type Mode } from './palette'
@@ -85,7 +90,7 @@ function attach(
     detach()
     throw error
   }
-  function drawFrame(callback: (draw: Draw) => void) {
+  function present(callback: (draw: FrameDraw) => void) {
     renderer.upload(scene.compose(callback))
     renderer.draw(viewport)
   }
@@ -107,11 +112,16 @@ function attach(
       const image = await decode(new URL(font.image, response.url).href)
       return scene.register('font', image, font, font.characters)
     },
-    drawFrame,
+    drawFrame(callback: (draw: Draw) => void) { present(callback) },
+    setDisplay(options: Display) {
+      scene.check()
+      renderer.setDisplay(displayUniforms(options))
+      renderer.draw(viewport)
+    },
     settings,
     createScene() {
       scene.check()
-      return createScene(scene, drawFrame)
+      return createScene(scene, present)
     },
     dispose,
   }

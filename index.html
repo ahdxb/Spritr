@@ -5,7 +5,7 @@
 <title>Moonwake · Spritr</title>
 <link rel="stylesheet" href="/demo/moon.css">
 <main>
-  <header><b>✦ SPRITR <small>/ 1.0</small></b><a href="./bay.html">Sunset Bay ↗</a></header>
+  <header><b>✦ SPRITR <small>/ DISPLAY LAB</small></b><a href="./bay.html">Sunset Bay ↗</a></header>
   <section>
     <h1>Moonwake</h1>
     <output>★ 0 / 12</output><strong aria-label="Lives">♥♥♥</strong>
@@ -24,7 +24,24 @@
     <button id="snap" aria-pressed="false">Rounding <b>Nearest</b></button>
     <button id="mix" aria-pressed="false">Blending <b>Free RGB</b></button>
   </footer>
-  <small>Watch the mint ticks above the water shift and the moon’s halo change colour. <a href="./ARTWORK.txt">Art by ahdxb</a> · <a href="./LICENSES.txt">Licences</a></small>
+  <small>Watch the mint ticks above the water shift and the moon’s halo change colour. <a href="./world.html">Lantern Pass</a> · <a href="./ARTWORK.txt">Art by ahdxb</a> · <a href="./LICENSES.txt">Licences</a></small>
+  <aside aria-label="Display settings">
+    <label for="preset">Display</label>
+    <select id="preset" disabled>
+      <option value="pixelPerfect">Pixel Perfect</option>
+      <option value="arcadeCRT">Arcade CRT</option>
+      <option value="rgbMonitor">RGB Monitor</option>
+      <option value="greenPhosphor">Green Phosphor</option>
+      <option value="retroHandheld">Retro Handheld</option>
+      <option value="colorHandheld">Colour Handheld</option>
+    </select>
+    <div id="tuning"></div>
+    <div id="actions" hidden>
+      <button id="compare" aria-pressed="false">Show Pixel Perfect</button>
+      <button id="reset">Reset</button>
+    </div>
+    <small id="display-note">Choose a style to tune the display.</small>
+  </aside>
 </main>
 <script type="module" src="/demo/moon.ts"></script>
 </html>

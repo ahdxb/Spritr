@@ -148,11 +148,18 @@ export function mixer(palette: number[], indices: Map<number, number>, bits: num
     if (!weight) return dst
     if (weight === levels) return index
     const bg = dst & literal ? dst : palette[dst]
-    const fg = palette[index]
+    const fg = index & literal ? index : palette[index]
     const channel = (shift: number) => Math.round(
       ((fg >> shift & 255)*weight + (bg >> shift & 255)*(levels-weight))/levels)
     const rgb = channel(16) << 16 | channel(8) << 8 | channel(0)
     return quantize ? nearest(rgb) : literal | rgb
   }
-  return { mix, clear() { cache.clear(); search = undefined } }
+  function shade(pixel: number, level: number, quantize: boolean) {
+    if (level === 1 && (!quantize || !(pixel & literal))) return pixel
+    const color = pixel & literal ? pixel : palette[pixel]
+    const rgb = Math.round((color >> 16 & 255) * level) << 16 |
+      Math.round((color >> 8 & 255) * level) << 8 | Math.round((color & 255) * level)
+    return quantize ? nearest(rgb) : literal | rgb
+  }
+  return { mix, shade, clear() { cache.clear(); search = undefined } }
 }

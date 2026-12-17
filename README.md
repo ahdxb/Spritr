@@ -2,7 +2,7 @@
 
 Spritr is a TypeScript library for drawing pixel art in a browser with WebGPU. Choose a virtual resolution and one of five indexed colour depths. Draw backgrounds, sprites and bitmap text from a shared palette. Spritr scales the scene in whole steps to keep pixels sharp.
 
-[Play Moonwake](https://ahdxb.github.io/Spritr/) · [Download v1.0.0](https://github.com/ahdxb/Spritr/releases/download/v1.0.0/spritr-1.0.0.zip) · [Getting started](docs/START.md) · [API reference](docs/API.md)
+[Play Moonwake](https://ahdxb.github.io/Spritr/) · [Download v1.0.0](https://github.com/ahdxb/Spritr/releases/download/v1.0.0/spritr-1.0.0.zip) · [Getting started](docs/START.md) · [API reference](docs/API.md) · [Essays](https://ahdxb.github.io/Spritr/essays/)
 
 **v1.0.0** is the first stable release. The [test record](docs/TESTING.md) covers Mac results and simulated screen sizes. Physical iPhone and iPad checks remain deferred.
 

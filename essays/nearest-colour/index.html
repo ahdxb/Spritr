@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How do you find the nearest colour? · Spritr</title>
+<meta name="description" content="Both moons have the same craters. So why can you only see them on one? Turn the glow down to zero, then bring it back slowly.">
+<meta name="theme-color" content="#fbf7ee">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --ink: #282038;
+    --paper: #fbf7ee;
+    --accent: #b63c25;
+    --mute: #655c69;
+    --rule: #d9cfc4;
+    --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1.25rem/1.55 Georgia, serif }
+  main, footer { width: min(92%, 52rem); margin: auto }
+  header, footer, .controls, .choices, .brand, .bits, .folio { display: flex; align-items: center }
+  header, footer, .controls { justify-content: space-between }
+  header { padding: 1.25rem 0 1rem; border-bottom: 1px solid var(--rule) }
+  .brand { gap: .6rem; font: bold 1.24rem Arial, sans-serif; letter-spacing: -.04em }
+  .folio, .label, .number { font: bold .75rem/1.5 var(--mono); text-transform: uppercase; letter-spacing: .1em }
+  .folio { gap: .9rem }
+  .folio::after { content: ''; width: 3.5rem; height: .875rem;
+    background: linear-gradient(90deg, #433969 25%, #b65e87 25% 50%, #fc795e 50% 75%, #ffbb75 75%) }
+  h1, h2 { font-weight: normal; line-height: 1.03; letter-spacing: -.045em; text-wrap: balance }
+  h1 { font-size: clamp(2.45rem, 8.7vw, 4.85rem); margin: .52em 0 .32em; text-align: center }
+  h1 em { color: var(--accent) }
+  h2 { font-size: clamp(2rem, 5.5vw, 2.9rem); margin: 1.3em 0 .46em }
+  p { margin: 0 0 1em }
+  .intro { max-width: 34rem; margin: 0 auto 1.5rem; text-align: center; text-wrap: balance }
+  .copy { width: min(100%, 37rem); margin: auto }
+  figure { margin: 0 }
+  canvas, img { width: 100%; display: block; height: auto; image-rendering: pixelated }
+  [hidden] { display: none !important }
+  .strip { display: flex; height: 1.15rem; margin: .42rem 0 0 }
+  .strip span { flex: 1 }
+  .controls { padding: 1rem 0; gap: .75rem; flex-wrap: wrap; border-bottom: 1px solid var(--rule) }
+  .choices { gap: .38rem }
+  button { cursor: pointer; font: bold 1rem var(--mono); color: inherit; background: transparent;
+    border: 1px solid #b0a6a4; border-radius: .35rem; min-width: 3.25rem; min-height: 2.8rem }
+  button:hover { border-color: var(--ink) }
+  button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--paper) }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+  .label { color: var(--mute) }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; margin: 1.75rem auto }
+  figcaption, footer, .note { font: .94rem/1.5 system-ui, sans-serif; color: var(--mute) }
+  figcaption { margin-top: .65rem; text-wrap: pretty }
+  figcaption strong { color: var(--ink) }
+  .study { margin: 1.6rem 0 }
+  .study .controls { padding: .75rem 0 0; border: 0 }
+  details { border-block: 1px solid var(--rule); margin-top: 2rem; padding: 1.1rem 0 }
+  summary { cursor: pointer; font: 600 1rem/1.5 system-ui, sans-serif }
+  details p { font-size: 1.1rem; margin: 1rem 0 0 }
+  a { color: var(--accent); text-underline-offset: .16em }
+  footer { font-size: .83rem; margin-top: 3.5rem; padding: 1.25rem 0 2rem; border-top: 1px solid var(--rule); gap: 1rem; flex-wrap: wrap }
+  footer a { color: inherit }
+  @media (min-width: 760px) and (max-height: 960px) {
+    h1 { font-size: clamp(3.3rem, 7.5vh, 4.4rem); margin: .4em 0 .26em }
+    .intro { margin-bottom: 1rem }
+    .hero { margin: 0 auto; max-width: max(36rem, calc((100vh - 24rem) * 16 / 9)) }
+  }
+  @media (max-width: 620px) {
+    body { font-size: 1.13rem }
+    .copy, .intro { width: 95% }
+    .pair { grid-template-columns: 1fr; gap: 1.4rem }
+    .label { font-size: .68rem }
+    button { min-width: 2.8rem }
+    header { padding: .9rem 0 }
+    h1 { margin: .75em 0 .45em; font-size: 9.5vw }
+    .intro { margin-bottom: 1.2rem }
+    .controls { gap: .4rem }
+    .bits { gap: .35rem }
+  }
+  .art { background: #211d40; color: #ffefb0; overflow: hidden }
+  svg.diagram { display: block; width: 100%; height: auto; font: 17px var(--mono) }
+  .diagram text { fill: currentColor }
+  .diagram .soft { fill: #ffd39a }
+  .diagram .hot { fill: #ff8966 }
+  .lab { margin: 1.6rem auto 2rem }
+  .lab .controls { padding: .8rem 0; gap: .6rem }
+  .lab button { padding: .45rem .82rem; font-size: .94rem }
+  .choices { flex-wrap: wrap }
+  input[type=range] { display: block; width: 100%; margin: 0; height: 2.6rem; min-width: 0; accent-color: var(--accent); cursor: pointer }
+  .slide { display: grid; grid-template-columns: auto 1fr auto; gap: .8rem; align-items:center; margin: .4rem 0 }
+  output, .readout { font: bold .92rem/1.5 var(--mono); font-variant-numeric: tabular-nums }
+  .readout { display: block; padding: .6rem 0; text-align: center; border-block: 1px solid var(--rule) }
+  table { width: 100%; border-collapse: collapse; font: .97rem/1.4 var(--mono); text-align: right; font-variant-numeric: tabular-nums }
+  td, th { padding: .65rem .3rem; border-bottom: 1px solid var(--rule) }
+  th { font: 600 .9rem/1.35 system-ui,sans-serif }
+  th:first-child,td:first-child { text-align: left }
+  tr.highlight { background: #ffe4bd }
+  .formula { text-align: center; font: 600 clamp(.94rem,3.2vw,1.2rem)/1.6 var(--mono); color: #fff4cb; background:#282038; padding: 1.1rem .5rem; margin: 1.4rem 0 }
+  .key { display: inline-block; width: .95em; height: .95em; vertical-align: -.1em; margin-right: .35em; border:1px solid #28203833 }
+  .compare { display:grid; grid-template-columns: 1fr 1fr; gap:.5rem }
+  .compare .label { display:block; text-align:center; margin: .35rem 0 }
+  .short { font: .94rem/1.5 system-ui,sans-serif; color:var(--mute) }
+  article h1 { font-size: clamp(2.1rem, 7.8vw, 4.5rem) }
+  .intro { max-width: 37rem }
+  .hero { max-width: 47rem }
+  .lab.hero { margin-top: .8rem }
+  @media(max-width:620px){
+    table,th { font-size: .78rem }
+    .lab button { font-size: .83rem; padding: .4rem .65rem }
+    .slide { gap:.5rem }
+    output, .readout { font-size: .8rem }
+    .diagram text { font-size: 1.16em }
+    article h1 { font-size: 9vw }
+  }
+  #sample {height:7rem;border:1px solid #28203833}
+  #dials label {min-width:3.8rem}
+  #dials output {width:2rem}
+  #presets {justify-content:center}
+  #scores td {white-space:nowrap}
+  @media(max-width:390px){#scores td {font-size:.7rem}}
+  /* Keep the result and its control together, with a fixed track while digits change. */
+  .slider {
+    display:grid; grid-template-columns: auto auto minmax(0,1fr);
+    align-items:center; column-gap:.55rem; padding:.65rem .8rem 0;
+    background:#f3ecdf; border-bottom:1px solid var(--rule);
+  }
+  .slider input {grid-column:1/-1;grid-row:2;height:2.8rem;scroll-margin-block:5rem}
+  .slider .outcome {text-align:right;line-height:1.4}
+  .slider .value {color:var(--accent)}
+  .slider:focus-within {background:#f7e9d4}
+  @media(max-width:540px){
+    .slider {column-gap:.38rem;padding:.55rem .5rem 0}
+    .slider.wide .outcome {grid-column:1/-1;grid-row:1;text-align:center}
+    .slider.wide input {grid-column:2;grid-row:2}
+    .slider.wide .value {grid-column:3;grid-row:2;width:4ch;text-align:right}
+    .slider.wide {grid-template-columns:auto minmax(0,1fr) auto}
+  }
+  .mixer {display:grid; grid-template-columns: minmax(4.5rem, 27%) 1fr; gap:1rem;align-items:stretch; margin-bottom:.6rem}
+  #sample {height:auto}
+  #dials .slide {grid-template-columns:4rem minmax(0,1fr) 3.1ch;gap:.5rem;margin:0}
+  #dials output {width:auto;text-align:right}
+  #dials input {height:3rem}
+  .moons {display:flex;justify-content:center;gap:1rem;background:#101431}
+  .moons canvas {width:min(35%,8.25rem)}
+  #scores {font-variant-numeric:tabular-nums}
+  @media(max-width:425px){
+    .mixer {gap:.65rem}
+    #dials .slide {grid-template-columns:3.2rem minmax(0,1fr) 3ch}
+    #dials label {min-width:0}
+    #status {font-size:.75rem;min-height:2.8em;display:grid;align-items:center}
+  }
+  @media(max-height:855px){
+    .lab.hero {max-width:min(47rem,max(23rem,calc((100svh - 29rem) * 2.22)))}
+  }
+  @media(max-height:480px) {
+    .moons canvas {width:22svh}
+    #scores td {padding-block:.3rem}
+  }
+  /* In a shallow window, give the opening experiment its own column. */
+  @media(max-height:650px) {
+    article h1 {font-size:clamp(2rem,7svh,3.5rem);margin:.4em auto}
+    .intro {font-size:1.06rem;margin-bottom:.6rem}
+    header {padding:.65rem 0}
+  }
+  @media(min-width:550px) and (max-height:650px) and (min-aspect-ratio:5/4) {
+    .opening {
+      display:grid;grid-template-columns: 43fr 57fr;column-gap:4%;
+      align-items:center;margin:1rem auto 2rem;
+    }
+    .opening h1 {font-size:clamp(1.8rem,4.5vw,2.7rem);align-self:end;margin:.35em 0}
+    .opening .intro {align-self:start;width:100%;line-height:1.38}
+    .opening .lab.hero {width:100%;max-width:none;grid-area:1 / 2 / 3 / 3;margin:0}
+    .opening .label {font-size:.68rem}
+    .opening output {font-size:.78rem}
+    .opening .slider {padding:.45rem .5rem 0}
+    .opening .slider {grid-template-columns:auto minmax(0,1fr) auto}
+    .opening .slider .outcome {grid-column:1/-1;grid-row:1;text-align:center; font-size:.735rem;min-height:2.8em;display:grid;align-items:center}
+    .opening .slider input {grid-column:2;grid-row:2}
+    .opening .slider .value {grid-column:3;grid-row:2;width:4ch;text-align:right}
+    .opening .compare {max-width:calc((100svh - 13rem) * 2.22);margin:auto}
+    .opening figcaption {font-size:.85rem}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="31" height="27" viewBox="0 0 31 27" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="#282038" d="M14 0h2v21h-2zM1 21h29v2h-2v2h-3v2H6v-2H3v-2H1z"/>
+        <path fill="#e35f45" d="M16 0h8v3h-8zM11 5h2v14H1v-2h2v-2h2v-3h2v-2h2V8h2z"/>
+        <path fill="#ffac57" d="M17 7h2v3h2v3h2v3h2v3h-8z"/>
+      </svg>
+      Spritr
+    </div>
+    <div class="folio">Essay 03</div>
+  </header>
+  <article>
+    <div class="opening">
+      <h1>How do you find<br>the <em>nearest</em> colour?</h1>
+      <p class="intro">Both moons have the same craters. So why can you only see them on one? Turn the glow down to zero, then bring it back slowly.</p>
+      <figure class="lab hero">
+        <div class="compare">
+          <div><canvas id="mix" width="98" height="88" role="img" aria-label="A close-up of the Moon with the glow mixed into the original colours."></canvas><span class="label">Keep the mixture</span></div>
+          <div><canvas id="match" width="98" height="88" role="img" aria-label="The same Moon using only the sixteen colours in the game."></canvas><span class="label">Use the palette</span></div>
+        </div>
+        <div class="slider wide">
+          <label class="label" for="glow">Glow</label>
+          <output class="value" id="level" for="glow"></output>
+          <output class="outcome" id="status" for="glow"></output>
+          <input id="glow" type="range" min="0" max="100" value="29" aria-describedby="status">
+        </div>
+        <figcaption>Moonwake’s original artwork, with just the turquoise glow added. Try 29%, then 60%. Can a stronger glow bring the craters back?</figcaption>
+      </figure>
+    </div>
+    <div class="copy">
+      <h2>A colour the artist never chose</h2>
+      <p>The artist picked sixteen colours for Moonwake. That list is the game’s <strong>palette</strong>. It includes pale yellow for the Moon, light blue for the craters and turquoise for the glow.</p>
+      <p>Lay a thin veil of turquoise across the Moon and the yellow changes. The new colour might be missing from the list. On the left, the game is free to use the mixture. On the right, every mixture has to go back to one of the original sixteen colours.</p>
+      <p>Which one? You could hold the colours next to each other and pick the closest by eye. How would you explain that decision to a computer?</p>
+
+      <h2>Give a colour an address</h2>
+      <p>Imagine three lamps shining on the same patch of wall. One is red, one green and one blue. Each has a dial that goes from 0, completely off, to 255, full power.</p>
+      <figure class="lab">
+        <div class="mixer">
+          <div id="sample" role="img" aria-label="Mixed colour"></div>
+          <div id="dials"></div>
+        </div>
+        <div class="choices" role="group" aria-label="Starting colour" id="presets"><button>Moon</button><button>Crater</button><button>Glow</button></div>
+        <figcaption>Try switching off the blue lamp and turning the other two all the way up. What colour do you get?</figcaption>
+      </figure>
+      <p>For the Moon, the three settings are <strong>255, 248, 213</strong>. We always give them in the same order, red, green, blue. That’s what the initials RGB stand for.</p>
+      <p>Now think of the numbers as directions. Walk 255 steps east, 248 north and climb 213 steps up. You’ve arrived at a particular point in a room full of colours. Every colour our three dials can make has its own address in that room.</p>
+
+      <h2>How far apart are two colours?</h2>
+      <p>Let’s leave the blue dial alone for a moment. Now we can draw the problem on flat paper. The star is the colour we want. A and B are the only colours available.</p>
+      <figure class="lab">
+        <svg class="art diagram" role="img" viewBox="0 0 460 270" aria-label="From the star, A is three steps right and four up. B is six steps right. A is five steps away in a straight line.">
+          <defs><pattern id="grid" width="44" height="44" x="80" y="38" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" fill="none" stroke="#69588d" stroke-width="1.8"/></pattern></defs>
+          <rect x="36" y="22" width="392" height="211" fill="url(#grid)"/>
+          <path d="M80 214H344" stroke="#ff8966" stroke-width="3"/>
+          <path d="M80 214L212 38" stroke="#ffefb0" stroke-width="4"/>
+          <path d="M212 214V38" stroke="#ffefb0" stroke-width="2" stroke-dasharray="5 5"/>
+          <circle cx="212" cy="38" r="7" fill="#ffefb0"/><circle cx="344" cy="214" r="7" fill="#fc795e"/>
+          <text x="66" y="223" style="font-size:30px">★</text><text x="228" y="45">A</text><text x="360" y="221" class="hot">B</text>
+          <text x="133" y="246">3</text><text x="225" y="132">4</text><text x="114" y="117">5</text>
+          <text x="302" y="55">Green ↑</text><text x="302" y="83">Red →</text>
+        </svg>
+        <figcaption>The distances are small enough to count. B is six squares to the right. To reach A, go three right and four up.</figcaption>
+      </figure>
+      <p>Following the grid to A takes seven steps. A straight line cuts across the corner. How long is the shortcut?</p>
+      <p>Pythagoras gives us a way to find out. Multiply each side of the corner by itself, then add the answers. For A that gives 3 × 3 + 4 × 4 = 25. The straight line is five steps long, because 5 × 5 = 25.</p>
+      <p>B scores 6 × 6 = 36. We can already tell that A is closer because 25 is smaller than 36. That’s enough to make a choice. The computer never needs to work out the length of either line.</p>
+
+      <h2>Back to the Moon</h2>
+      <p>Bring back the blue dial. The same trick works in three dimensions. Find the difference on each dial, multiply each difference by itself, then add all three results. The lowest score wins.</p>
+      <figure class="lab">
+        <div class="moons">
+          <canvas id="mixedDetail" width="58" height="52" role="img" aria-label="Moon with the original mixture"></canvas>
+          <canvas id="matchedDetail" width="58" height="52" role="img" aria-label="Moon with the nearest palette colours"></canvas>
+        </div>
+        <div class="slider wide">
+          <label class="label" for="again">Glow</label>
+          <output class="value" id="againLevel" for="again"></output>
+          <output class="outcome" id="target" for="again"></output>
+          <input id="again" type="range" min="0" max="100" value="29" aria-describedby="target">
+        </div>
+        <table><thead><tr><th>Closest colours</th><th>RGB</th><th>Score</th></tr></thead><tbody id="scores"></tbody></table>
+        <figcaption>The mixture is on the left and the palette match is on the right. The table ranks the three closest colours for the glowing surface.</figcaption>
+      </figure>
+      <p>At 29% glow, the surface has the address 208, 242, 211. Compare that with pale blue at 188, 233, 227. The three gaps are 20, 9 and 16. Here’s where the winning score comes from.</p>
+      <div class="formula">20² + 9² + 16² = 737</div>
+      <p>The surface and the crater are still different mixtures. But the same pale blue wins both contests. When the game draws the two areas in that one colour, the edge between them disappears.</p>
+      <p>At 60%, the crater has crossed into turquoise territory. The surface still belongs to pale blue. Suddenly the edge is back.</p>
+      <p>We can even predict where the next change will happen. Imagine drawing a boundary halfway between two colours. On the boundary they tie. One tiny step across it can change the winner.</p>
+      <details><summary>Going further · Would your eyes agree?</summary>
+        <p>RGB distance answers a precise question about three numbers. Your eyes may judge two equally long steps very differently. Look at the same patch against a dark background and a bright one. Even the colours around it can affect what you see.</p>
+        <p>Colour spaces such as Oklab try to make equal distances correspond more closely to equal visual changes. Choosing a way to measure distance is part of defining what you mean by “nearest”.</p>
+        <p>See <a href="https://github.com/ahdxb/Spritr/blob/v1.0.0/demo/moon-palette.ts">Moonwake’s palette</a> and <a href="https://github.com/ahdxb/Spritr/blob/v1.0.0/src/blending.ts">Spritr’s mixing and matching rules</a>. Spritr breaks ties by picking the first entry in the palette.</p>
+      </details>
+    </div>
+  </article>
+</main>
+<footer>
+  <span><a href="https://ahdxb.github.io/Spritr/">Moonwake</a> artwork © 2026 ahdxb · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Adapted for this essay</span>
+  <a href="https://github.com/ahdxb/Spritr">Spritr on GitHub ↗</a>
+</footer>
+<script type="module">
+  const $ = id => document.getElementById(id)
+  const num = value => value.toLocaleString('en-GB')
+  function choices(id, callback, initial = 0) {
+    const buttons = [...$(id).querySelectorAll('button')]
+    function select(index) {
+      buttons.forEach((b,i) => b.setAttribute('aria-pressed', String(i === index)))
+      callback(index)
+    }
+    buttons.forEach((b,i) => b.onclick = () => select(i))
+    select(initial)
+  }
+  function range(id, callback) {
+    const slider = $(id)
+    slider.oninput = () => callback(Number(slider.value))
+    slider.oninput()
+  }
+  const palette = [0x101431,0x192452,0x303579,0x54539a,0x9881bf,0x30658b,0x198e99,0x5ee4cd,
+    0xbce9e3,0xfff8d5,0xffd553,0xff973b,0xb84939,0xffaca6,0xff506c,0x702654]
+    .map(n=>[n>>16,n>>8&255,n&255])
+  const names = ['Ink','Navy','Indigo','Violet','Lilac','Sea','Teal','Turquoise','Pale blue','Yellow','Gold','Orange','Brick','Rose','Pink','Plum']
+  const rgb = c => 'rgb('+c.join(',')+')'
+  const rank = c => palette.map((p,i)=>({i,score:p.reduce((s,v,j)=>s+(v-c[j])**2,0)})).sort((a,b)=>a.score-b.score)
+  const channels=['Red','Green','Blue']
+  $('dials').innerHTML = channels.map(name=>'<div class="slide"><label class="label" for="'+name+'">'+name+'</label><input id="'+name+'" type="range" max="255"><output id="'+name+'Value" for="'+name+'"></output></div>').join('')
+  function sample() {
+    const c=channels.map(name=>Number($(name).value))
+    $('sample').style.backgroundColor=rgb(c)
+    $('sample').setAttribute('aria-label','Mixed colour, RGB '+c.join(', '))
+    channels.forEach((name,i)=>$(name+'Value').textContent=c[i])
+  }
+  for(const name of channels) $(name).oninput=()=>{
+    for(const b of $('presets').children)b.setAttribute('aria-pressed','false')
+    sample()
+  }
+  choices('presets',i=>{
+    channels.forEach((name,j)=>$(name).value=palette[[9,8,7][i]][j])
+    sample()
+  })
+  const sky = new Image(), halo=new Image()
+  sky.src='data:image/png;base64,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'
+  halo.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFQAAABUCAYAAAAcaxDBAAACUklEQVR4Ae3B23EjUQgFwHNuHGRBPgRHPmRBHqxryx+2S5ZmRkjWg26MN2UZhSdAPADLKDRxUeIPEX/AMgp34qLEHRF3ZBmFP+KixB0QN2YZhQfjosSNEDdiGYUH56JEM+IGLKPwJFyUaEQ0sozCk3JRogHRxDIKT85FiSsRV7KMwotxUeIg4gqWUXhRLkocQBxkGYUX56LETsQBllF4Ey5K7EDsZBmFN+OixEbEDpZReFMuSmxAbGQZhTfnosQFC6MVsYFlFMZ/LkqcQVxgGYXxjYsSvyDOsIzCOMlFiRMWRiviF5ZRGGe5KPHDwmhFnGAZhbGJixJfLIxWxA+WURi7uCjxaWG0Ir6wjMI4xEWJDwuj1cJotTBaEZ8sozCu4qJcGK0WRquF0Yr4YBmF0WJhtFoYrRZGq4XRamG0WhitFkarhdFqYbRaGK0WRquF0Yr4ZBmFcRUX5cJotTBaLYxWxBeWURiHuCjxYWG0WhitFkYr4gfLKIxdXJT4tDBaESdYRmFs4qLEFwujFfELyyiMs1yU+GFhtCLOsIzCOMlFiRMWRiviAssojG9clPgFsYFlFMZ/LkqcQWxkGYU356LEBQujFbGDZRTelIsSGxA7WUbhzbgosRFxgGUU3oSLEjsQB1lG4cW5KLETcQXLKLwoFyUOIK5kGYUX46LEQUQTyyg8ORclrkQ0sozCk3JRogFxA5ZReBIuSjQibsQyCg/ORYlmxI1ZRuHBuChxI8QdWUbhj7gocQfEH7CMwp24KHFHxAOwjEITFyXGZZZReAL/ADZ2wZ4S9rsDAAAAAElFTkSuQmCC'
+  await Promise.all([sky.decode(),halo.decode()])
+  const ctx=$('mix').getContext('2d')
+  ctx.drawImage(halo,7,2)
+  const mask=ctx.getImageData(0,0,98,88).data
+  ctx.drawImage(sky,-110,-4)
+  const base=ctx.getImageData(0,0,98,88)
+  const indices=Array.from({length:98*88},(_,i)=>palette.findIndex(p=>p.every((v,j)=>v===base.data[4*i+j])))
+  function redraw(percent) {
+    $('glow').value=$('again').value=percent
+    $('level').textContent=$('againLevel').textContent=percent+'%'
+    const a=Math.round(percent*255/100)
+    const mixed=palette.map(c=>c.map((v,k)=>Math.round((v*(255-a)+palette[7][k]*a)/255)))
+    const ranked=mixed.map(rank)
+    const winners=ranked.map(r=>r[0].i)
+    for(const id of ['mix','match']){
+      const frame=ctx.createImageData(98,88)
+      indices.forEach((index,i)=>{
+        const colour=mask[4*i+3] ? (id==='mix'?mixed[index]:palette[winners[index]]) : palette[index]
+        frame.data.set(colour,4*i)
+        frame.data[4*i+3]=255
+      })
+      $(id).getContext('2d').putImageData(frame,0,0)
+      const detail = $(id === 'mix' ? 'mixedDetail' : 'matchedDetail')
+      detail.getContext('2d').putImageData(frame,-20,-18)
+    }
+    $('status').textContent='Surface → '+names[winners[9]]+' · Crater → '+names[winners[8]]
+    $('target').innerHTML='<span class="key" style="background:'+rgb(mixed[9])+'"></span>RGB '+mixed[9].join(', ')+' → '+names[winners[9]]
+    $('scores').innerHTML=ranked[9].slice(0,3).map(({i,score},k)=>'<tr class="'+(k?'':'highlight')+'"><td><span class="key" style="background:'+rgb(palette[i])+'"></span>'+names[i]+'</td><td>'+palette[i].join(', ')+'</td><td>'+num(score)+'</td></tr>').join('')
+  }
+  range('glow',redraw)
+  range('again',redraw)
+</script>
+</body>
+</html>

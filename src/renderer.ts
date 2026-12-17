@@ -1,3 +1,4 @@
+import { displayShader } from './display'
 import type { Resolution, fit } from './viewport'
 
 const shader = `
@@ -15,8 +16,7 @@ struct Vertex {
 @group(0) @binding(0) var pixels: texture_2d<u32>;
 @group(0) @binding(1) var colors: texture_2d<f32>;
 
-@fragment fn fragment(input: Vertex) -> @location(0) vec4f {
-  let p = vec2i(input.uv * vec2f(textureDimensions(pixels)));
+fn resolvePixel(p: vec2i) -> vec4f {
   let index = textureLoad(pixels, p, 0).r;
   if (index >= 0x1000000u) {
     let rgb = vec3u(index >> 16u, index >> 8u, index) & vec3u(255u);
@@ -24,6 +24,7 @@ struct Vertex {
   }
   return textureLoad(colors, vec2u(index & 255u, index >> 8u), 0);
 }
+${displayShader}
 `
 
 export async function createRenderer(canvas: HTMLCanvasElement, size: Resolution, palette: number[]) {
@@ -49,6 +50,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, size: Resolution
       fragment: { module, entryPoint: 'fragment', targets: [{ format }] },
     })
     device.pushErrorScope('out-of-memory')
+    // WebGPU initializes this buffer to zero (Pixel Perfect).
+    const style = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST })
     const texture = device.createTexture({
       size: [virtualWidth, virtualHeight],
       format: 'r32uint',
@@ -67,12 +70,19 @@ export async function createRenderer(canvas: HTMLCanvasElement, size: Resolution
     device.queue.writeTexture({ texture: colors }, bytes, { bytesPerRow: width * 4 }, [width, height])
     const group = device.createBindGroup({
       layout: pipeline.getBindGroupLayout(0),
-      entries: [{ binding: 0, resource: texture.createView() }, { binding: 1, resource: colors.createView() }],
+      entries: [
+        { binding: 0, resource: texture.createView() },
+        { binding: 1, resource: colors.createView() },
+        { binding: 2, resource: { buffer: style } },
+      ],
     })
     context.configure({ device, format, alphaMode: 'opaque' })
 
     return {
       limit,
+      setDisplay(data: Float32Array<ArrayBuffer>) {
+        device.queue.writeBuffer(style, 0, data)
+      },
       upload(data: Uint32Array<ArrayBuffer>) {
         if (data.length !== virtualWidth * virtualHeight) throw RangeError('Expected one index per virtual pixel.')
         device.queue.writeTexture({ texture }, data, { bytesPerRow: virtualWidth * 4 }, [virtualWidth, virtualHeight])
@@ -104,6 +114,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, size: Resolution
         device.queue.submit([encoder.finish()])
       },
       destroy() {
+        style.destroy()
         texture.destroy()
         colors.destroy()
         context.unconfigure()

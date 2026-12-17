@@ -21,9 +21,38 @@ footer b { color:#5ee4cd; padding-left:4px }
 @media(max-width:600px){ .hint span { display:block } footer b { display:block } }
 @media(max-height:520px) and (orientation:landscape){
  main { width:98vw;display:grid; grid-template-columns:minmax(0,1fr) 32%;gap:6px;padding:4px }
- #lake { grid-row:1/5;align-self:center;width:min(100%,170svh);justify-self:center }
+ #lake { grid-row:1/6;align-self:center;width:min(100%,170svh);justify-self:center }
  header,main>small,.hint span { display:none }
  section,nav,footer { margin:0;gap:3px }
  h1 { font-size:17px } output,strong { font-size:12px }
  footer b { display:block }
 }
+
+aside { margin:16px 0; padding:16px; text-align:left; border:1px solid #414e7d; border-radius:12px; background:#151c38; font-size:14px }
+aside>label { font:bold 13px monospace; color:#5ee4cd; text-transform:uppercase; letter-spacing:2px }
+select { display:block; width:100%; margin:10px 0; padding:10px; background:#21294a; color:inherit; border:1px solid #6473a8; border-radius:7px; font:bold 16px system-ui }
+#tuning { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)) }
+#tuning label { display:block; margin-top:4px }
+#tuning span { float:right; color:#5ee4cd; font-variant-numeric:tabular-nums }
+input { display:block; width:100%; margin:3px 0 0; height:26px; accent-color:#5ee4cd }
+#actions:not([hidden]) { display:flex; gap:8px; margin:12px 0 }
+aside button { font:bold 14px system-ui; min-height:42px }
+#compare { flex:3; color:#5ee4cd }
+#compare[aria-pressed=true] { color:#ffd553; border-color:currentColor }
+#display-note { font-size:13px }
+@media(min-width:1100px) and (min-height:600px) {
+ main { position:relative; margin-right:310px }
+ aside { position:absolute; top:88px; left:calc(100% + 24px); width:286px }
+}
+@media(max-width:1099px) and (min-height:521px) {
+ body { align-items:start }
+}
+@media(max-height:520px) and (orientation:landscape) {
+ aside { margin:0; padding:6px; max-height:calc(100svh - 165px); overflow:auto }
+ aside>label,#display-note { display:none }
+ select { margin:0; padding:5px }
+ #tuning { gap:0 }
+ #actions:not([hidden]) { margin:4px 0 }
+}
+/* Resume already indicates pause. Leave the entire frame visible for comparison. */
+p.paused { width:1px; height:1px; padding:0; border:0; overflow:hidden; clip-path:inset(50%) }

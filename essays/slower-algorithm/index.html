@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a slower algorithm be faster? · Spritr</title>
+<meta name="description" content="Two crews have to send the same set of signals. The blue crew can start straight away. The orange crew spends a minute getting ready. Who finishes first?">
+<meta name="theme-color" content="#fbf7ee">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --ink: #282038;
+    --paper: #fbf7ee;
+    --accent: #b63c25;
+    --mute: #655c69;
+    --rule: #d9cfc4;
+    --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1.25rem/1.55 Georgia, serif }
+  main, footer { width: min(92%, 52rem); margin: auto }
+  header, footer, .controls, .choices, .brand, .bits, .folio { display: flex; align-items: center }
+  header, footer, .controls { justify-content: space-between }
+  header { padding: 1.25rem 0 1rem; border-bottom: 1px solid var(--rule) }
+  .brand { gap: .6rem; font: bold 1.24rem Arial, sans-serif; letter-spacing: -.04em }
+  .folio, .label, .number { font: bold .75rem/1.5 var(--mono); text-transform: uppercase; letter-spacing: .1em }
+  .folio { gap: .9rem }
+  .folio::after { content: ''; width: 3.5rem; height: .875rem;
+    background: linear-gradient(90deg, #433969 25%, #b65e87 25% 50%, #fc795e 50% 75%, #ffbb75 75%) }
+  h1, h2 { font-weight: normal; line-height: 1.03; letter-spacing: -.045em; text-wrap: balance }
+  h1 { font-size: clamp(2.45rem, 8.7vw, 4.85rem); margin: .52em 0 .32em; text-align: center }
+  h1 em { color: var(--accent) }
+  h2 { font-size: clamp(2rem, 5.5vw, 2.9rem); margin: 1.3em 0 .46em }
+  p { margin: 0 0 1em }
+  .intro { max-width: 34rem; margin: 0 auto 1.5rem; text-align: center; text-wrap: balance }
+  .copy { width: min(100%, 37rem); margin: auto }
+  figure { margin: 0 }
+  canvas, img { width: 100%; display: block; height: auto; image-rendering: pixelated }
+  [hidden] { display: none !important }
+  .strip { display: flex; height: 1.15rem; margin: .42rem 0 0 }
+  .strip span { flex: 1 }
+  .controls { padding: 1rem 0; gap: .75rem; flex-wrap: wrap; border-bottom: 1px solid var(--rule) }
+  .choices { gap: .38rem }
+  button { cursor: pointer; font: bold 1rem var(--mono); color: inherit; background: transparent;
+    border: 1px solid #b0a6a4; border-radius: .35rem; min-width: 3.25rem; min-height: 2.8rem }
+  button:hover { border-color: var(--ink) }
+  button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--paper) }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+  .label { color: var(--mute) }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; margin: 1.75rem auto }
+  figcaption, footer, .note { font: .94rem/1.5 system-ui, sans-serif; color: var(--mute) }
+  figcaption { margin-top: .65rem; text-wrap: pretty }
+  figcaption strong { color: var(--ink) }
+  .study { margin: 1.6rem 0 }
+  .study .controls { padding: .75rem 0 0; border: 0 }
+  details { border-block: 1px solid var(--rule); margin-top: 2rem; padding: 1.1rem 0 }
+  summary { cursor: pointer; font: 600 1rem/1.5 system-ui, sans-serif }
+  details p { font-size: 1.1rem; margin: 1rem 0 0 }
+  a { color: var(--accent); text-underline-offset: .16em }
+  footer { font-size: .83rem; margin-top: 3.5rem; padding: 1.25rem 0 2rem; border-top: 1px solid var(--rule); gap: 1rem; flex-wrap: wrap }
+  footer a { color: inherit }
+  @media (min-width: 760px) and (max-height: 960px) {
+    h1 { font-size: clamp(3.3rem, 7.5vh, 4.4rem); margin: .4em 0 .26em }
+    .intro { margin-bottom: 1rem }
+    .hero { margin: 0 auto; max-width: max(36rem, calc((100vh - 24rem) * 16 / 9)) }
+  }
+  @media (max-width: 620px) {
+    body { font-size: 1.13rem }
+    .copy, .intro { width: 95% }
+    .pair { grid-template-columns: 1fr; gap: 1.4rem }
+    .label { font-size: .68rem }
+    button { min-width: 2.8rem }
+    header { padding: .9rem 0 }
+    h1 { margin: .75em 0 .45em; font-size: 9.5vw }
+    .intro { margin-bottom: 1.2rem }
+    .controls { gap: .4rem }
+    .bits { gap: .35rem }
+  }
+  .art { background: #211d40; color: #ffefb0; overflow: hidden }
+  svg.diagram { display: block; width: 100%; height: auto; font: 17px var(--mono) }
+  .diagram text { fill: currentColor }
+  .diagram .soft { fill: #ffd39a }
+  .diagram .hot { fill: #ff8966 }
+  .lab { margin: 1.6rem auto 2rem }
+  .lab .controls { padding: .8rem 0; gap: .6rem }
+  .lab button { padding: .45rem .82rem; font-size: .94rem }
+  .choices { flex-wrap: wrap }
+  input[type=range] { display: block; width: 100%; margin: 0; height: 2.6rem; min-width: 0; accent-color: var(--accent); cursor: pointer }
+  .slide { display: grid; grid-template-columns: auto 1fr auto; gap: .8rem; align-items:center; margin: .4rem 0 }
+  output, .readout { font: bold .92rem/1.5 var(--mono); font-variant-numeric: tabular-nums }
+  .readout { display: block; padding: .6rem 0; text-align: center; border-block: 1px solid var(--rule) }
+  table { width: 100%; border-collapse: collapse; font: .97rem/1.4 var(--mono); text-align: right; font-variant-numeric: tabular-nums }
+  td, th { padding: .65rem .3rem; border-bottom: 1px solid var(--rule) }
+  th { font: 600 .9rem/1.35 system-ui,sans-serif }
+  th:first-child,td:first-child { text-align: left }
+  tr.highlight { background: #ffe4bd }
+  .formula { text-align: center; font: 600 clamp(.94rem,3.2vw,1.2rem)/1.6 var(--mono); color: #fff4cb; background:#282038; padding: 1.1rem .5rem; margin: 1.4rem 0 }
+  .key { display: inline-block; width: .95em; height: .95em; vertical-align: -.1em; margin-right: .35em; border:1px solid #28203833 }
+  .compare { display:grid; grid-template-columns: 1fr 1fr; gap:.5rem }
+  .compare .label { display:block; text-align:center; margin: .35rem 0 }
+  .short { font: .94rem/1.5 system-ui,sans-serif; color:var(--mute) }
+  article h1 { font-size: clamp(2.1rem, 7.8vw, 4.5rem) }
+  .intro { max-width: 37rem }
+  .hero { max-width: 47rem }
+  .lab.hero { margin-top: .8rem }
+  @media(max-width:620px){
+    table,th { font-size: .78rem }
+    .lab button { font-size: .83rem; padding: .4rem .65rem }
+    .slide { gap:.5rem }
+    output, .readout { font-size: .8rem }
+    .diagram text { font-size: 1.16em }
+    article h1 { font-size: 9vw }
+  }
+  #plot {margin-top:1rem}
+  #flags,#book {display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+  #flags {margin:1.2rem 0 .5rem}
+  #book {margin:.45rem 0 1rem;min-height:2.9rem}
+  #flags span,#book span {min-width:0;display:grid;place-items:center;height:2.9rem;font:bold 1rem var(--mono)}
+  #flags span {clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);padding-bottom:.5rem}
+  #flags span.done {opacity:.4}
+  #flags span.current {box-shadow:inset 0 4px var(--ink)}
+  #book:empty::before {content:"Empty";grid-column:1/9;color:var(--mute);font:.92rem/2.9rem var(--mono)}
+  #send {color:#ffefb0;background:var(--ink)}
+  #send:disabled {opacity:.5;cursor:default}
+  .lab .choices button {font-size:clamp(.77rem,2.7vw,.89rem)}
+  /* Keep the result and its control together, with a fixed track while digits change. */
+  .slider {
+    display:grid; grid-template-columns: auto auto minmax(0,1fr);
+    align-items:center; column-gap:.55rem; padding:.65rem .8rem 0;
+    background:#f3ecdf; border-bottom:1px solid var(--rule);
+  }
+  .slider input {grid-column:1/-1;grid-row:2;height:2.8rem;scroll-margin-block:5rem}
+  .slider .outcome {text-align:right;line-height:1.4}
+  .slider .value {color:var(--accent)}
+  .slider:focus-within {background:#f7e9d4}
+  @media(max-width:540px){
+    .slider {column-gap:.38rem;padding:.55rem .5rem 0}
+  }
+  @media(max-height:860px){
+    .lab.hero {max-width:min(47rem,max(24rem,calc((100svh - 29rem) * 2.12)))}
+  }
+  .slider {container-type:inline-size}
+  @container (max-width:19rem) {
+    #lead {font-size:.75rem;min-height:2.8em;display:grid;align-items:center}
+  }
+  /* In a shallow window, give the opening experiment its own column. */
+  @media(max-height:650px) {
+    article h1 {font-size:clamp(2rem,7svh,3.5rem);margin:.4em auto}
+    .intro {font-size:1.06rem;margin-bottom:.6rem}
+    header {padding:.65rem 0}
+  }
+  @media(min-width:550px) and (max-height:650px) and (min-aspect-ratio:5/4) {
+    .opening {
+      display:grid;grid-template-columns: 43fr 57fr;column-gap:4%;
+      align-items:center;margin:1rem auto 2rem;
+    }
+    .opening h1 {font-size:clamp(1.8rem,4.5vw,2.7rem);align-self:end;margin:.35em 0}
+    .opening .intro {align-self:start;width:100%;line-height:1.38}
+    .opening .lab.hero {width:100%;max-width:none;grid-area:1 / 2 / 3 / 3;margin:0}
+    .opening .label {font-size:.68rem}
+    .opening output {font-size:.78rem}
+    .opening .slider {padding:.45rem .5rem 0}
+    .opening figcaption {font-size:.85rem}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="31" height="27" viewBox="0 0 31 27" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="#282038" d="M14 0h2v21h-2zM1 21h29v2h-2v2h-3v2H6v-2H3v-2H1z"/>
+        <path fill="#e35f45" d="M16 0h8v3h-8zM11 5h2v14H1v-2h2v-2h2v-3h2v-2h2V8h2z"/>
+        <path fill="#ffac57" d="M17 7h2v3h2v3h2v3h2v3h-8z"/>
+      </svg>
+      Spritr
+    </div>
+    <div class="folio">Essay 06</div>
+  </header>
+  <article>
+    <div class="opening">
+      <h1>Can a <em>slower</em><br>algorithm be faster?</h1>
+      <p class="intro">Two crews race to send the same signals. Blue starts immediately. Orange takes a minute to get ready. Who finishes first?</p>
+      <figure class="lab hero">
+        <svg id="race" class="art diagram" viewBox="0 0 520 245" role="img" aria-label="Two time bars. Blue takes sixteen seconds per signal. Orange takes sixty seconds to prepare, then four per signal."></svg>
+        <div class="slider">
+          <label class="label" for="jobs">Signals</label>
+          <output class="value" id="count" for="jobs"></output>
+          <output class="outcome" id="lead" for="jobs"></output>
+          <input id="jobs" type="range" min="1" max="20" value="2" aria-describedby="lead">
+        </div>
+        <figcaption>Shorter bars win. The striped part is preparation time. How many signals does it take for the orange crew to pull ahead?</figcaption>
+      </figure>
+    </div>
+    <div class="copy">
+      <h2>The minute that changes everything</h2>
+      <p>Both crews have the same sixteen signal flags. Each message tells them which flag to fly. The blue crew keeps its flags in a bag. The orange crew spends the first minute laying them out in a row. Both clocks start when the first message arrives.</p>
+      <p>For this puzzle, give the blue crew sixteen seconds to find and raise each flag. The orange crew needs only four, once the flags are in order. The price of putting them in order is sixty seconds.</p>
+      <p>For one signal, it’s a terrible bargain. Blue finishes in sixteen seconds. Orange takes sixty-four. Imagine timing the two crews just once and telling the harbour master that blue is four times as fast.</p>
+      <p>Now try twenty signals.</p>
+      <figure class="lab">
+        <table>
+          <thead><tr><th>Signals</th><th>Blue</th><th>Orange</th><th>Winner</th></tr></thead>
+          <tbody><tr><td>1</td><td>16 s</td><td>64 s</td><td>Blue</td></tr><tr class="highlight"><td>5</td><td>80 s</td><td>80 s</td><td>Tie</td></tr><tr><td>6</td><td>96 s</td><td>84 s</td><td>Orange</td></tr><tr><td>20</td><td>320 s</td><td>140 s</td><td>Orange</td></tr></tbody>
+        </table>
+        <figcaption>Orange saves twelve seconds on every signal. Five lots of twelve pay back the minute spent sorting.</figcaption>
+      </figure>
+      <p>The two crews are following different <strong>algorithms</strong>. An algorithm is a set of steps for getting a job done. Before you can say which one is faster, you need to know how much of the job you’re timing.</p>
+
+      <h2>What’s in the bag?</h2>
+      <p>In Spritr the flags are colours. When two colours mix, the game sometimes needs to find the closest match in a list called a palette. Each search is a little job the computer might do thousands of times while drawing one picture.</p>
+      <p>One method is to try every colour and keep the best match so far. It takes almost no preparation. For a palette of sixteen colours, Spritr is happy to do exactly that.</p>
+      <p>A custom palette can hold 65,536 colours. At that size, Spritr groups nearby colours into boxes. Once it has a good match, it can often rule out entire boxes of distant colours. Building the boxes costs time, just like sorting the flags.</p>
+      <p>There’s another question the harbour master might ask. How often do we keep sending the same message?</p>
+
+      <h2>The fastest search of the day</h2>
+      <p>Suppose we write the answer to each colour search in a notebook. When a mixture turns up again, we can look up the answer. Programmers call that notebook a <strong>cache</strong>.</p>
+      <figure class="lab">
+        <div class="choices" id="patterns" role="group" aria-label="Sequence of colours"><button>Repeats</button><button>All different</button><button>Mixed</button></div>
+        <div id="flags" role="img" aria-label="Eight colour requests in order. Repeated letters mean the same colour."></div>
+        <div class="controls"><button id="send">Next signal</button><button id="restart">Start again</button><output id="progress"></output></div>
+        <div class="label">Notebook</div>
+        <div id="book"></div>
+        <output id="result" class="readout"></output>
+        <figcaption>Read the signals from left to right. Each letter stands for one exact mixture. How few searches can you get away with?</figcaption>
+      </figure>
+      <p>With eight identical requests, we only need to do the hard work once. With eight different ones, we do it eight times. And we still pay for checking the notebook and writing down the answers.</p>
+      <p>A bigger notebook also takes up more memory. If the palette changes, the old answers might be wrong. Saving work creates a new job of its own.</p>
+
+      <h2>What actually happened in Spritr?</h2>
+      <p>Two versions of Spritr ran on the same Mac with the same custom palette of 65,536 colours. Each batch contained 1,024 colour mixtures. The first method checked the whole list. The second built boxes when it first needed them.</p>
+      <figure class="lab">
+        <div class="choices" id="batches" role="group" aria-label="Batch of colour searches"><button>First batch</button><button>Exact repeat</button><button>New mixtures</button></div>
+        <svg class="diagram art" id="plot" viewBox="0 0 500 200" role="img" aria-label="Measured time for a full scan and a search using boxes."></svg>
+        <output class="readout" id="reading"></output>
+        <figcaption>Times in milliseconds. The scale changes for the repeat. For the changing batches, we sorted 100 times from fastest to slowest and took the 50th.</figcaption>
+      </figure>
+      <p>On the first batch the boxes had already earned back their cost. On the exact repeat, the times were almost identical. Both methods had saved the answers. We were mostly timing how quickly they could read their notebooks.</p>
+      <p>That’s how a perfectly honest test can answer the wrong question. If we’d repeated the same picture over and over, we might have concluded that organising the colours made hardly any difference.</p>
+      <p>So next time someone tells you an algorithm is faster, ask them what they timed. The first signal? A busy afternoon? Or the same signal sent a thousand times?</p>
+      <details><summary>Going further · Can you predict the turning point?</summary>
+        <p>Call the number of signals <em>n</em>. The crews tie when 16 × <em>n</em> = 60 + 4 × <em>n</em>. Subtract 4 × <em>n</em> from both sides and you get 12 × <em>n</em> = 60. What if sorting took 90 seconds? Which crew would win after seven signals? After eight?</p>
+        <p>The flag costs are invented. The timings are from one run of <a href="https://github.com/ahdxb/Spritr/blob/v1.0.0/tests/benchmark.mjs">Spritr’s benchmark</a>. They measure colour mixing on the CPU, excluding initial palette setup, and vary between runs. The <a href="https://github.com/ahdxb/Spritr/blob/v1.0.0/docs/TESTING.md#performance">full results</a> include a set of colours that gave an earlier search method real trouble.</p>
+      </details>
+    </div>
+  </article>
+</main>
+<footer>
+  <span>Illustrations for Spritr · © 2026 ahdxb</span>
+  <a href="https://github.com/ahdxb/Spritr">Spritr on GitHub ↗</a>
+</footer>
+<script type="module">
+  const $ = id => document.getElementById(id)
+  const num = value => value.toLocaleString('en-GB')
+  function choices(id, callback, initial = 0) {
+    const buttons = [...$(id).querySelectorAll('button')]
+    function select(index) {
+      buttons.forEach((b,i) => b.setAttribute('aria-pressed', String(i === index)))
+      callback(index)
+    }
+    buttons.forEach((b,i) => b.onclick = () => select(i))
+    select(initial)
+  }
+  function range(id, callback) {
+    const slider = $(id)
+    slider.oninput = () => callback(Number(slider.value))
+    slider.oninput()
+  }
+  const label=(x,y,text,align='start')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+align+'">'+text+'</text>'
+  const bar=(x,y,width,fill)=>'<rect x="'+x+'" y="'+y+'" width="'+width+'" height="29" fill="'+fill+'"/>'
+  range('jobs',n=>{
+    const a=16*n, b=60+4*n
+    $('count').textContent=n
+    const scale=1.4
+    let svg='<defs><pattern id="prep" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="9" height="9" fill="#ffb25b"/><rect width="4" height="9" fill="#b94e33"/></pattern></defs>'
+    svg+=label(34,40,'Blue crew')+label(484,40,a+' s','end')+bar(34,53,448,'#433969')+bar(34,53,a*scale,'#80ced9')
+    svg+=label(34,133,'Orange crew')+label(484,133,b+' s','end')+bar(34,146,448,'#433969')+bar(34,146,60*scale,'url(#prep)')+bar(34+60*scale,146,4*n*scale,'#fc795e')
+    svg+='<path d="M34 183V193H118V183" stroke="#ffefb0" fill="none"/>'+label(77,220,'60 s','middle')
+    $('race').innerHTML=svg
+    $('lead').textContent=a===b?'Tie · 80 seconds each':(a<b?'Blue':'Orange')+' wins by '+Math.abs(a-b)+' seconds'
+  })
+  const paints=['#57427c','#fc795e','#ffbb75','#383260','#a04370','#ffefb0','#a84261','#80ced9']
+  const sequence=['AAAAAAAA','ABCDEFGH','ABACABDA']
+  let message='', cursor=0, book=new Set()
+  function flag(c,style=''){
+    const i=c.charCodeAt(0)-65
+    return '<span class="'+style+'" style="background:'+paints[i]+';color:'+([0,3,4,6].includes(i)?'white':'#211d40')+'">'+c+'</span>'
+  }
+  function update(){
+    $('flags').innerHTML=[...message].map((c,i)=>flag(c,i<cursor?'done':i===cursor?'current':'')).join('')
+    $('flags').setAttribute('aria-label','Signals '+[...message].join(', '))
+    $('book').innerHTML=[...book].map(c=>flag(c)).join('')
+    $('send').disabled=cursor===message.length
+    $('progress').textContent=cursor+' of 8'
+    $('result').textContent=book.size+(book.size===1?' search':' searches')+' · '+(cursor-book.size)+' answered from memory'
+  }
+  function reset(){ cursor=0; book.clear(); update() }
+  choices('patterns',i=>{message=sequence[i];reset()})
+  $('send').onclick=()=>{book.add(message[cursor++]);update()}
+  $('restart').onclick=reset
+  choices('batches',i=>{
+    const [a,b,limit]=[[38.05,9.51,40],[.075,.080,.1],[33.64,.407,40]][i]
+    const time=v=>v.toFixed(v<1?3:2)+' ms'
+    const row=(name,v,y,colour)=>label(25,y,name)+label(475,y,time(v),'end')+bar(25,y+13,450,'#433969')+bar(25,y+13,450*v/limit,colour)
+    $('plot').innerHTML=row('Full scan',a,32,'#80ced9')+row('Boxes',b,120,'#fc795e')
+    $('reading').textContent='Full scan '+time(a)+' · Boxes '+time(b)
+  })
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+@import '../world.css';
+
+main { max-width: 52rem; }
+header { justify-content: space-between; align-items: center; }
+header form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+header select { min-width: 0; max-width: min(65vw, 24rem); }
+h1 { margin-bottom: .9rem; }
+canvas { height: auto; aspect-ratio: 16 / 9; }
+#controls { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.1rem; }
+#controls .control { display: grid; gap: .35rem; flex: 1 1 10rem; min-width: 0; }
+#controls output { font-variant-numeric: tabular-nums; }
+#instructions { max-width: 66ch; }

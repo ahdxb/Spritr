@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How many colours do you really need? · Spritr</title>
+<meta name="description" content="Take a sunset from sixteen colours down to two. What survives, what disappears, and why might one extra colour cost so much?">
+<meta name="theme-color" content="#fbf7ee">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --ink: #282038;
+    --paper: #fbf7ee;
+    --accent: #b63c25;
+    --mute: #655c69;
+    --rule: #d9cfc4;
+    --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1.25rem/1.55 Georgia, serif }
+  main, footer { width: min(92%, 52rem); margin: auto }
+  header, footer, .controls, .choices, .brand, .bits, .folio { display: flex; align-items: center }
+  header, footer, .controls { justify-content: space-between }
+  header { padding: 1.25rem 0 1rem; border-bottom: 1px solid var(--rule) }
+  .brand { gap: .6rem; font: bold 1.24rem Arial, sans-serif; letter-spacing: -.04em }
+  .folio, .label, .number { font: bold .75rem/1.5 var(--mono); text-transform: uppercase; letter-spacing: .1em }
+  .folio { gap: .9rem }
+  .folio::after { content: ''; width: 3.5rem; height: .875rem;
+    background: linear-gradient(90deg, #433969 25%, #b65e87 25% 50%, #fc795e 50% 75%, #ffbb75 75%) }
+  h1, h2 { font-weight: normal; line-height: 1.03; letter-spacing: -.045em; text-wrap: balance }
+  h1 { font-size: clamp(2.45rem, 8.7vw, 4.85rem); margin: .52em 0 .32em; text-align: center }
+  h1 em { color: var(--accent) }
+  h2 { font-size: clamp(2rem, 5.5vw, 2.9rem); margin: 1.3em 0 .46em }
+  p { margin: 0 0 1em }
+  .intro { max-width: 34rem; margin: 0 auto 1.5rem; text-align: center; text-wrap: balance }
+  .copy { width: min(100%, 37rem); margin: auto }
+  figure { margin: 0 }
+  canvas, img { width: 100%; display: block; height: auto; image-rendering: pixelated }
+  [hidden] { display: none !important }
+  .strip { display: flex; height: 1.15rem; margin: .42rem 0 0 }
+  .strip span { flex: 1 }
+  .controls { padding: 1rem 0; gap: .75rem; flex-wrap: wrap; border-bottom: 1px solid var(--rule) }
+  .choices { gap: .38rem }
+  button { cursor: pointer; font: bold 1rem var(--mono); color: inherit; background: transparent;
+    border: 1px solid #b0a6a4; border-radius: .35rem; min-width: 3.25rem; min-height: 2.8rem }
+  button:hover { border-color: var(--ink) }
+  button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--paper) }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+  .label { color: var(--mute) }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; margin: 1.75rem auto }
+  figcaption, footer, .note { font: .94rem/1.5 system-ui, sans-serif; color: var(--mute) }
+  figcaption { margin-top: .65rem; text-wrap: pretty }
+  figcaption strong { color: var(--ink) }
+  .study { margin: 1.6rem 0 }
+  .study .controls { padding: .75rem 0 0; border: 0 }
+  .closeup { display: grid; grid-template-columns: 1fr 1fr; gap: 4% }
+  .boat { position: relative }
+  .boat::after {
+    content: ''; position: absolute; left: 50%; top: 0; width: 33.3333%; height: 33.3333%;
+    outline: 2px solid white; box-shadow: 0 0 0 3px var(--ink)
+  }
+  #flag { display: grid; grid-template-columns: repeat(8, 1fr); font: bold clamp(.625rem, 3.1vw, .94rem) var(--mono) }
+  #flag span { display: grid; place-items: center; box-shadow: inset 0 0 0 .5px #ffffff40 }
+  .binary { display: flex; gap: .3rem; align-items: center; justify-content: center; margin: 1.4rem 0;
+    white-space: nowrap; font: bold clamp(.85rem, 3.4vw, 1.12rem)/1.2 var(--mono) }
+  .binary span { text-align: center; padding: .55rem 0; width: 3.4rem; background: #eee7dc }
+  .binary b { display: block; margin-bottom: .3rem; font-size: 1.35em }
+  .binary .active { background: var(--ink); color: var(--paper) }
+  .binary .result { background: #fc795e; margin-left: .3rem }
+  .experiment { margin: 1.65rem 0; padding: 1.25rem 0; border-block: 1px solid var(--rule); text-align: center }
+  .bits { margin: 1rem 0 1.3rem; justify-content: center; gap: .5rem }
+  .bits button { font-size: 1.25rem; min-height: 3.25rem }
+  .number { margin-left: .6rem; font-size: .95rem; letter-spacing: .02em }
+  #preview { margin-top: 1.2rem }
+  #swap { padding: .45rem .95rem; margin-top: .8rem; font: 600 .95rem system-ui, sans-serif }
+  .experiment .strip { height: 2.25rem; margin: 0 .3rem .85rem }
+  .selected { outline: 2px solid var(--ink); outline-offset: 3px; z-index: 1 }
+  details { border-block: 1px solid var(--rule); margin-top: 2rem; padding: 1.1rem 0 }
+  summary { cursor: pointer; font: 600 1rem/1.5 system-ui, sans-serif }
+  details p { font-size: 1.1rem; margin: 1rem 0 0 }
+  a { color: var(--accent); text-underline-offset: .16em }
+  footer { font-size: .83rem; margin-top: 3.5rem; padding: 1.25rem 0 2rem; border-top: 1px solid var(--rule); gap: 1rem; flex-wrap: wrap }
+  footer a { color: inherit }
+  @media (min-width: 760px) and (max-height: 960px) {
+    h1 { font-size: clamp(3.3rem, 7.5vh, 4.4rem); margin: .4em 0 .26em }
+    .intro { margin-bottom: 1rem }
+    .hero { margin: 0 auto; max-width: max(36rem, calc((100vh - 24rem) * 16 / 9)) }
+  }
+  @media (max-width: 620px) {
+    body { font-size: 1.13rem }
+    .copy, .intro { width: 95% }
+    .pair { grid-template-columns: 1fr; gap: 1.4rem }
+    .label { font-size: .68rem }
+    button { min-width: 2.8rem }
+    header { padding: .9rem 0 }
+    h1 { margin: .75em 0 .45em; font-size: 9.5vw }
+    .intro { margin-bottom: 1.2rem }
+    .controls { gap: .4rem }
+    .bits { gap: .35rem }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="31" height="27" viewBox="0 0 31 27" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="#282038" d="M14 0h2v21h-2zM1 21h29v2h-2v2h-3v2H6v-2H3v-2H1z"/>
+        <path fill="#e35f45" d="M16 0h8v3h-8zM11 5h2v14H1v-2h2v-2h2v-3h2v-2h2V8h2z"/>
+        <path fill="#ffac57" d="M17 7h2v3h2v3h2v3h2v3h-8z"/>
+      </svg>
+      Spritr
+    </div>
+    <div class="folio">Essay 01</div>
+  </header>
+  <article>
+    <h1>How many colours<br>do you <em>really</em> need?</h1>
+    <p class="intro">Try reducing this sunset to four colours. Can you still see both boats and the stripes on the lighthouse?</p>
+    <figure class="hero">
+      <!-- Embed public/bay.png and public/boats.png so the canvas also works from a standalone file. -->
+      <img id="bay" width="320" height="180" src="data:image/png;base64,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" alt="A striped lighthouse beside the sea at sunset.">
+      <canvas id="scene" width="320" height="180" hidden role="img" aria-label="Two sailing boats below a striped lighthouse at sunset."></canvas>
+      <div id="palette" class="strip" aria-hidden="true"></div>
+      <div class="controls" id="controls" hidden>
+        <span class="label" id="countLabel">Colours</span>
+        <div class="choices" role="group" aria-labelledby="countLabel">
+          <button aria-pressed="true">16</button>
+          <button aria-pressed="false">8</button>
+          <button aria-pressed="false">4</button>
+          <button aria-pressed="false">2</button>
+        </div>
+      </div>
+      <figcaption id="fallback">If the colour buttons don’t appear, open the <a href="https://ahdxb.github.io/Spritr/essays/colours/">online essay</a> in a browser with JavaScript enabled.</figcaption>
+    </figure>
+
+    <div class="copy">
+      <h2>What can you afford to lose?</h2>
+      <p>At sixteen colours, you can see the shaded side of the lighthouse. At four, the shadow has gone. The tower looks flat, but you can still count the red stripes.</p>
+      <p>Try two. The sun is still there. The stripes have vanished.</p>
+      <p>Have we found the limit? Before you give the picture another colour, take a look at these two versions.</p>
+    </div>
+    <div class="pair" hidden id="pair">
+      <figure>
+        <canvas id="sun" width="320" height="180" role="img" aria-label="A cream sun and a solid cream lighthouse against a dark sky."></canvas>
+        <figcaption><strong>Keep the sun.</strong> The red and white bands on the tower have merged.</figcaption>
+      </figure>
+      <figure>
+        <canvas id="tower" width="320" height="180" role="img" aria-label="Dark stripes on the lighthouse. The sun has merged with the pale sky."></canvas>
+        <figcaption><strong>Keep the stripes.</strong> Now the sun and the sky share the same pale colour.</figcaption>
+      </figure>
+    </div>
+    <div class="copy">
+      <p>Both pictures use exactly the same two colours. The difference is where we put them.</p>
+      <p>How many colours you need depends on what you want people to notice. Which version would you put on a postcard of the sunset? Which would you use in a guide to lighthouses?</p>
+
+      <h2>Can we keep both?</h2>
+      <p>How many shades can you see in the sky above the sun?</p>
+      <figure class="study" id="ditherStudy" hidden>
+        <canvas id="dither" width="320" height="180" role="img" aria-label="Sunset and striped lighthouse drawn with patterns of dark purple and pale yellow dots."></canvas>
+        <div class="controls">
+          <span class="label" id="zoomLabel">Zoom in</span>
+          <div class="choices" role="group" aria-labelledby="zoomLabel">
+            <button aria-pressed="true">1×</button>
+            <button aria-pressed="false">4×</button>
+            <button aria-pressed="false">10×</button>
+          </div>
+        </div>
+      </figure>
+      <p>Zoom in. The sky breaks up into dark purple and pale yellow dots. Near the horizon, more of them are yellow. From a distance your eye blends the dots together, so the sky looks brighter there.</p>
+      <p>Artists call this <strong>dithering</strong>. With just two colours, we’ve kept the stripes, the sunset and even some shading on the tower.</p>
+
+      <h2>One colour, many jobs</h2>
+      <p>In the original sunset, the stars, the sun, the lighthouse lamp and the white sail on the left all use the same pale yellow.</p>
+      <p>The list of colours in a picture is called a <strong>palette</strong>. Spritr, the software behind Sunset Bay, numbers the sixteen colours from 0 to 15. Each tiny square in the picture, called a <strong>pixel</strong>, only needs to remember one of those numbers.</p>
+      <figure class="study" id="boatStudy" hidden>
+        <div class="closeup">
+          <div class="boat"><canvas id="boat" width="24" height="24" role="img" aria-label="The left boat, with a box around the flag and the tips of its sails."></canvas></div>
+          <div id="flag" role="img" aria-label="Enlarged pixels. The dark mast is number 0, the coral flag is 10 and the pale sails are 15."></div>
+        </div>
+        <figcaption>Follow the column of zeros down the mast. Where do the sails begin?</figcaption>
+      </figure>
+      <p>The flag is just two rows of five 10s. Change colour number 10 and you’ll repaint the flag. You’ll also repaint the stripes on the lighthouse and part of the sun’s reflection.</p>
+
+      <h2>Why 2, 4, 8 and 16?</h2>
+      <p>Imagine you and a friend have identical palettes. You have to tell your friend which colour to use for one pixel. All you can send is a row of zeros and ones.</p>
+      <p>Think of each digit as a switch. One switch gives you two choices. With two switches you can send <strong>00, 01, 10</strong> or <strong>11</strong>.</p>
+      <p>Add a third switch and each message splits into two possibilities. For instance, 01 becomes 010 or 011. That gives you eight choices in all. A fourth switch doubles the total again, to sixteen.</p>
+      <p>Each switch holds one <strong>bit</strong> of information. Four bits per pixel are enough to describe the original sunset.</p>
+      <p>How would you send the colour of the flag? Start with 1 on the right and double the value at each step to the left. Add up the values of the switches that are on.</p>
+      <figure class="binary" role="img" aria-label="The bits 1, 0, 1, 0 select 8 and 2. Their sum is 10, the coral colour of the flag.">
+        <span class="active"><b>1</b>8</span>
+        <span><b>0</b>4</span>
+        <span class="active"><b>1</b>2</span>
+        <span><b>0</b>1</span>
+        <strong>→ 8 + 2 =</strong><span class="result">10</span>
+      </figure>
+      <p>So the message for the flag is <strong>1010</strong>. That’s how you write ten in binary.</p>
+
+      <h2>The price of a seventeenth colour</h2>
+      <p>Suppose you want to add a green light to the mast of one boat. Just one pixel will do.</p>
+      <p>All sixteen messages are taken. If every pixel gets the same number of bits, you now need a fifth bit for <em>every pixel in the picture</em>.</p>
+      <p>The sunset is 320 pixels across and 180 down. In this system, that one green dot costs an extra bit in each of 320 × 180 places. That’s <strong>57,600 extra bits</strong>.</p>
+      <p>Or you could free up a place in the palette. Which colour would you give up?</p>
+      <figure class="experiment" id="experiment" hidden>
+        <div class="label" id="switchLabel">Flip the switches to turn one colour green</div>
+        <div class="bits" role="group" aria-labelledby="switchLabel">
+          <button aria-label="First bit" aria-pressed="true">1</button>
+          <button aria-label="Second bit" aria-pressed="false">0</button>
+          <button aria-label="Third bit" aria-pressed="true">1</button>
+          <button aria-label="Fourth bit" aria-pressed="false">0</button>
+          <output class="number" id="slot"></output>
+        </div>
+        <div class="strip" id="addresses" aria-hidden="true"></div>
+        <canvas id="preview" width="320" height="180" role="img" aria-label="Sunset Bay with one palette colour replaced by green."></canvas>
+        <figcaption><output id="total"></output></figcaption>
+        <button id="swap" hidden>Try the trade</button>
+      </figure>
+      <p>You could repaint those 27 pixels in a similar shade from the palette and use the spare place for your green light. You’d still have sixteen colours. Would anyone notice what you’d changed?</p>
+
+      <details>
+        <summary>Going further · How much space does the picture take?</summary>
+        <p>At four bits per pixel, 320 × 180 × 4 gives 230,400 bits. Eight bits make a byte, so that’s 28,800 bytes. Five bits per pixel would take 36,000 bytes, an increase of 25%.</p>
+        <p>That counts only the colour numbers, packed together with no gaps. It leaves out the palette itself. A saved image can take much less space if it uses shortcuts like “repeat this colour 50 times”. That’s one idea behind <strong>compression</strong>.</p>
+        <p>Spritr supports palettes with 1, 2, 4, 8 or 16 bits per colour number. Five bits is a thought experiment. The program uses its own storage layout when drawing.</p>
+        <p>Curious about the code? Find the sixteen colours under <a href="https://github.com/ahdxb/Spritr/blob/v1.0.0/src/palette.ts#L11-L14">case 4 in Spritr’s palette</a>, then see <a href="https://github.com/ahdxb/Spritr/blob/v1.0.0/demo/sunset.ts">how the lighthouse was drawn</a>.</p>
+      </details>
+    </div>
+  </article>
+</main>
+<footer>
+  <span><a href="https://ahdxb.github.io/Spritr/bay.html">Sunset Bay</a> artwork © 2026 ahdxb · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Colours adapted</span>
+  <a href="https://github.com/ahdxb/Spritr">Spritr on GitHub ↗</a>
+</footer>
+
+<script type="module">
+  const byId = id => document.getElementById(id)
+  const colours = [
+    '211d40', '383260', '433969', '57427c', '80518a', '875282', 'a84261', 'b65e87',
+    'b78592', 'e4757d', 'fc795e', 'ff976f', 'ffb15d', 'ffbb75', 'ffbf77', 'ffefb0'
+  ]
+  // Each row assigns all sixteen original colours to a smaller set of paint pots.
+  const maps = {
+    16: colours.map((_, i) => i),
+    8:  [0, 2, 2, 2, 4, 4, 6, 7, 4, 10, 10, 13, 13, 13, 13, 15],
+    4:  [0, 0, 0, 0, 7, 7, 10, 7, 15, 7, 10, 7, 7, 7, 10, 15],
+    2:  [0, 0, 0, 0, 0, 0, 15, 0, 15, 0, 15, 0, 15, 0, 15, 15],
+    stripes: [0, 15, 0, 15, 15, 0, 0, 15, 15, 15, 0, 15, 15, 15, 15, 15]
+  }
+  function strip(element, indices) {
+    element.replaceChildren(...indices.map(i => {
+      const swatch = document.createElement('span')
+      swatch.style.background = '#' + colours[i]
+      return swatch
+    }))
+  }
+
+  strip(byId('addresses'), maps[16])
+  const bits = [...document.querySelectorAll('.bits button')]
+  function pickColour(trade = false) {
+    const index = parseInt(bits.map(button => button.textContent).join(''), 2)
+    byId('slot').textContent = '→ No. ' + index
+    const preview = maps[16].slice()
+    preview[index] = trade ? 13 : 16
+    const canvas = byId('preview')
+    paint(canvas, preview)
+    const count = pixels.filter(i => i === index).length
+    const swap = byId('swap')
+    swap.hidden = count !== 27
+    swap.textContent = trade ? 'Show the 27 pixels again' : 'Try the trade'
+    swap.onclick = () => pickColour(!trade)
+    if (trade) {
+      const brush = canvas.getContext('2d')
+      brush.fillStyle = '#00e697'
+      brush.fillRect(57, 124, 1, 1)
+    }
+    const message = trade ? 'The lamp now uses the next shade along. Look for a single green pixel at the top of the left mast.'
+      : count === 27 ? 'You found all 27 pixels in the lighthouse lamp. Try using a similar shade there and moving the green to the boat.'
+      : count.toLocaleString('en-GB') + ' pixels have turned green. Can you find the colour used by just 27 pixels?'
+    byId('total').textContent = message
+    canvas.setAttribute('aria-label', 'Sunset Bay. ' + message)
+    for (const [i, swatch] of [...byId('addresses').children].entries()) {
+      swatch.classList.toggle('selected', i === index)
+    }
+  }
+  for (const button of bits) button.onclick = () => {
+    const on = button.textContent === '0'
+    button.textContent = on ? '1' : '0'
+    button.setAttribute('aria-pressed', String(on))
+    pickColour()
+  }
+
+  const bay = byId('bay')
+  const boats = new Image()
+  boats.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAYCAYAAAC8/X7cAAABTElEQVR4AeXBQW0DMRRF0WsrBArAlczEEAqgGh5GEB5B8CEMjy5mEQCfgKXXLLKIRkk609iLqufw1wV+Iaeir8931g7HU6CDnIq+Pt9ZOxxPgZXIf5RTEQPlVMRGkZ3kJq7kJjprdRJXchM/iPxxkR3kJgZqdRI7RTaSm7hDbqKDVidxh9zEE5EN5CYGanUSvxTpQG5iILmJByI/kJsYqNVJvCDyhNzERnITO7U6iY3kJu6IPCA3MVCrk+gg0pHcxEByEyuRO+QmBmp1Ep1EVuQmBmp1Eh1FbshNvEhu4oFWJ/EiuYkbkf8opyIGyqmIjQIXchMDhLePwIXcxADh7SMErnIqoqPlPAdu5FRER8t5DlwEbuRURAfLeQ7ckVMRHSznOXAVWMmpiBcs5znwRE5FvGA5z4EbgQdancROh+MpsFGrk9jpcDwFVr4Bw8qhy575vVAAAAAASUVORK5CYII='
+  await Promise.all([bay.decode(), boats.decode()])
+  const scene = byId('scene')
+  const ctx = scene.getContext('2d')
+  ctx.drawImage(bay, 0, 0)
+  ctx.drawImage(boats, 0, 0, 24, 24, 44, 123, 24, 24)
+  ctx.save()
+  ctx.scale(-1, 1)
+  ctx.drawImage(boats, 24, 0, 24, 24, -167, 110, 24, 24)
+  ctx.restore()
+  const frame = ctx.getImageData(0, 0, scene.width, scene.height)
+  const rgb = colours.map(hex => parseInt(hex, 16))
+  const pixels = new Uint8Array(scene.width * scene.height)
+  for (let i = 0; i < pixels.length; i++) {
+    const p = i * 4
+    pixels[i] = rgb.indexOf(frame.data[p] << 16 | frame.data[p+1] << 8 | frame.data[p+2])
+  }
+  rgb.push(0x00e697) // Green is only used in the palette experiment.
+  function paint(canvas, map) {
+    for (let i = 0; i < pixels.length; i++) {
+      const colour = rgb[map[pixels[i]]]
+      frame.data[4*i] = colour >> 16
+      frame.data[4*i+1] = colour >> 8 & 255
+      frame.data[4*i+2] = colour & 255
+    }
+    canvas.getContext('2d').putImageData(frame, 0, 0)
+  }
+  // Use a 4×4 threshold pattern to vary the share of pale pixels in each band.
+  const threshold = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+  const lightDots = [0, 1, 1, 2, 4, 5, 0, 6, 10, 8, 1, 10, 12, 12, 14, 16]
+  const dotted = document.createElement('canvas')
+  dotted.width = scene.width
+  dotted.height = scene.height
+  const dots = dotted.getContext('2d')
+  for (let i = 0; i < pixels.length; i++) {
+    const x = i % scene.width, y = Math.floor(i / scene.width)
+    dots.fillStyle = '#' + colours[threshold[(y % 4) * 4 + x % 4] < lightDots[pixels[i]] ? 15 : 0]
+    dots.fillRect(x, y, 1, 1)
+  }
+  const zoomButtons = document.querySelectorAll('#ditherStudy button')
+  const dither = byId('dither')
+  function zoomSky(button) {
+    const scale = parseInt(button.textContent, 10)
+    const width = Math.round(scene.width / scale), height = Math.round(scene.height / scale)
+    dither.width = width
+    dither.height = height
+    const x = scale === 1 ? 0 : 109 - Math.floor(width / 2)
+    const y = scale === 1 ? 0 : 52 - Math.floor(height / 2)
+    dither.getContext('2d').drawImage(dotted, -x, -y)
+    for (const choice of zoomButtons) choice.setAttribute('aria-pressed', String(choice === button))
+    dither.setAttribute('aria-label', scale === 1 ? 'A striped lighthouse and sunset in two colours.'
+      : 'Magnified sky above the sun. Bands of pale dots grow denser towards the horizon.')
+  }
+  for (const button of zoomButtons) button.onclick = () => zoomSky(button)
+  zoomSky(zoomButtons[0])
+  byId('ditherStudy').hidden = false
+
+  // Read the same 8×8 area marked on the original boat, before any palette changes.
+  byId('boat').getContext('2d').drawImage(scene, -44, -123)
+  for (let y = 123; y < 131; y++) {
+    for (let x = 56; x < 64; x++) {
+      const index = pixels[y * scene.width + x]
+      const cell = document.createElement('span')
+      cell.textContent = index
+      cell.style.background = '#' + colours[index]
+      cell.style.color = index < 9 ? '#fff' : '#211d40'
+      byId('flag').append(cell)
+    }
+  }
+  byId('boatStudy').hidden = false
+  const choices = document.querySelectorAll('#controls button')
+  function show(count) {
+    const map = maps[count]
+    paint(scene, map)
+    strip(byId('palette'), [...new Set(map)].sort((a, b) => a - b))
+    scene.setAttribute('aria-label', count + ' colours. ' + ({
+      16: 'A shaded, striped lighthouse and two boats at sunset.',
+      8: 'Fewer shades in the sky, with the lighthouse still in shadow on the right.',
+      4: 'The lighthouse has stripes but no shadow.',
+      2: 'The sun remains and the stripes disappear.'
+    })[count])
+    for (const button of choices) button.setAttribute('aria-pressed', String(button.textContent === count))
+  }
+  for (const button of choices) button.onclick = () => show(button.textContent)
+  show('16')
+  paint(byId('sun'), maps[2])
+  paint(byId('tower'), maps.stripes)
+  pickColour()
+  byId('experiment').hidden = false
+  byId('fallback').hidden = true
+  bay.hidden = true
+  for (const id of ['scene', 'controls', 'pair']) byId(id).hidden = false
+</script>
+</body>
+</html>

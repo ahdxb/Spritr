@@ -1,4 +1,6 @@
 import { mixer, policies } from './blending'
+import type { TileGrid } from './tilemap'
+import { lightSampler, type LightingState, type Occluder, type ShadowGrid } from './lighting'
 export interface Grid { frameWidth: number; frameHeight: number }
 export interface Paint { opacity?: number }
 export interface Flip extends Paint { flipX?: boolean; flipY?: boolean }
@@ -10,6 +12,12 @@ export interface Draw {
   image(image: Picture, x: number, y: number, flip?: Flip): void
   sprite(sheet: Sheet, frame: number, x: number, y: number, flip?: Flip): void
   text(font: Font, value: string, x: number, y: number, paint?: Paint): void
+}
+export interface FrameDraw extends Draw {
+  tilemap(sheet: Sheet, grid: TileGrid, x: number, y: number, paint: Paint): number
+  blocker(sheet: Sheet, grid: ShadowGrid, x: number, y: number): void
+  setLit(lit: boolean): void
+  light(state: LightingState, camera: { x: number; y: number }): void
 }
 
 export function snap(value: number, mode: 'nearest' | 'floor') {
@@ -31,6 +39,7 @@ export function drawing(width: number, height: number, palette: number[], settin
   })
   const blend = mixer(palette, indices, settings.alphaBits)
   const assets = new Map<Asset<string>, Raster>()
+  const cleanups = new Set<() => void>()
   let buffer = new Uint32Array(width * height)
   let closed = false
   let active = false
@@ -80,14 +89,20 @@ export function drawing(width: number, height: number, palette: number[], settin
     return { handle: own(kind, raster), count: raster.pixels.length / raster.frameWidth / raster.frameHeight }
   }
 
-  function compose(callback: (draw: Draw) => void) {
+  function compose(callback: (draw: FrameDraw) => void) {
     check()
     if (active) throw Error('Nested frame.')
     const { pixelRounding: mode, quantizeBlending } = settings
     let valid = true
-    function get(asset: Asset<string>, kind: string) {
+    let blockers: Occluder[] | undefined
+    let sample: ReturnType<typeof lightSampler> | undefined
+    let lit = false, matchPalette = false
+    function checkFrame() {
       check()
       if (!valid) throw Error('Frame ended.')
+    }
+    function get(asset: Asset<string>, kind: string) {
+      checkFrame()
       const raster = assets.get(asset)
       if (!raster || asset.kind !== kind) throw Error('Invalid or disposed ' + kind)
       return raster
@@ -102,13 +117,15 @@ export function drawing(width: number, height: number, palette: number[], settin
       const start = frame % columns * w + Math.floor(frame / columns) * h * r.width
       x = snap(x, mode)
       y = snap(y, mode)
+      if (!opacity) return
       for (let j = Math.max(0, -y); j < Math.min(h, height-y); j++) {
         const row = start + (flip.flipY ? h-1-j : j) * r.width
         for (let i = Math.max(0, -x); i < Math.min(w, width-x); i++) {
           const pixel = r.pixels[row + (flip.flipX ? w-1-i : i)]
           if (pixel < 0) continue
           const at = (y+j)*width+x+i
-          const index = pixel & 65535
+          let index = pixel & 65535
+          if (lit && sample) index = blend.shade(index, sample(x+i, y+j), matchPalette)
           const alpha = (pixel >> 16) * opacity
           buffer[at] = alpha === 255 ? index : blend.mix(buffer[at], index, alpha, quantizeBlending)
         }
@@ -120,6 +137,35 @@ export function drawing(width: number, height: number, palette: number[], settin
       const result = callback({
         image: (asset,x,y,flip) => blit(get(asset,'image'),0,x,y,flip),
         sprite: (asset,frame,x,y,flip) => blit(get(asset,'sheet'),frame,x,y,flip),
+        blocker(asset, grid, x, y) {
+          const { frameWidth: w, frameHeight: h } = get(asset, 'sheet')
+          const maps = blockers ??= []
+          maps.push({ ...grid, x: snap(x, mode), y: snap(y, mode), w, h })
+        },
+        tilemap(asset, { columns, rows, cells }, x, y, paint) {
+          const r = get(asset,'sheet')
+          const { frameWidth: w, frameHeight: h } = r
+          x = snap(x, mode)
+          y = snap(y, mode)
+          const left = Math.max(0, Math.floor(-x / w)), right = Math.min(columns, Math.ceil((width - x) / w))
+          const top = Math.max(0, Math.floor(-y / h)), bottom = Math.min(rows, Math.ceil((height - y) / h))
+          let drawn = 0
+          for (let row = top; row < bottom; row++) {
+            for (let col = left; col < right; col++) {
+              const id = cells[row * columns + col]
+              if (id === -1) continue
+              blit(r, id, x + col * w, y + row * h, paint)
+              drawn++
+            }
+          }
+          return drawn
+        },
+        setLit(value) { lit = value },
+        light(state, camera) {
+          checkFrame()
+          sample = lightSampler(width, height, state, blockers ?? [], (value, axis) => snap(value - camera[axis], mode))
+          matchPalette = state.quantize
+        },
         text(asset,value,x,y,paint) {
           const r = get(asset,'font')
           const origin = snap(x, mode)
@@ -146,5 +192,20 @@ export function drawing(width: number, height: number, palette: number[], settin
       valid = active = false
     }
   }
-  return { settings, retain, register, compose, check, dispose() { closed = true; buffer = new Uint32Array(0); assets.clear(); indices.clear(); blend.clear() } }
+  return {
+    settings, retain, register, compose, check,
+    onDispose(cleanup: () => void) {
+      cleanups.add(cleanup)
+      return () => cleanups.delete(cleanup)
+    },
+    dispose() {
+      closed = true
+      cleanups.forEach(cleanup => cleanup())
+      cleanups.clear()
+      buffer = new Uint32Array(0)
+      assets.clear()
+      indices.clear()
+      blend.clear()
+    },
+  }
 }

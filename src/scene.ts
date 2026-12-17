@@ -1,8 +1,17 @@
-import type { Asset, Draw, Flip, Paint, drawing } from './drawing'
+import type { Asset, FrameDraw, Flip, Paint, drawing } from './drawing'
+import { copyMap, type TileGrid, type TilemapData } from './tilemap'
+import { particles, type ParticleOptions } from './particles'
+import { resolveLighting, shadowGrid, type Lighting, type LightingState, type ShadowGrid } from './lighting'
 
 interface Position extends Paint { x: number; y: number; visible?: boolean }
 interface Animation { frames: readonly number[]; fps?: number; loop?: boolean }
-interface Item { remove(): void; update(dt: number): void; draw(d: Draw): void }
+interface Item { remove(): void; update(dt: number): void; draw(d: FrameDraw): void; collect?(d: FrameDraw): void }
+interface LayerOptions {
+  lit?: boolean
+  space?: 'world' | 'screen'
+  scrollX?: number
+  scrollY?: number
+}
 
 function playback(count: number, initial: number) {
   const animations = new Map<string, Animation>()
@@ -62,50 +71,68 @@ function playback(count: number, initial: number) {
   }
 }
 
-export function createScene(store: ReturnType<typeof drawing>, present: (fn: (d: Draw) => void) => void) {
+export function createScene(store: ReturnType<typeof drawing>, present: (fn: (d: FrameDraw) => void) => void) {
   const camera = { x: 0, y: 0 }
-  const layers = new Set<Item>()
+  const layers = new Set<Item & { visible: boolean; lit: boolean; space: 'world' | 'screen' }>()
+  let lighting: LightingState | undefined
   let disposed = false
   function check() {
     store.check()
     if (disposed) throw Error('Scene disposed.')
   }
-  function addLayer({ space = 'world' }: { space?: 'world' | 'screen' } = {}) {
+  function addLayer({ space = 'world', lit = true, scrollX = 1, scrollY = 1 }: LayerOptions = {}) {
     check()
+    if (typeof lit !== 'boolean') throw RangeError('Invalid layer lighting.')
+    if (![scrollX, scrollY].every(Number.isFinite)) throw RangeError('Invalid layer scroll factor.')
+    const worldLit = space === 'world' && lit
     const items = new Set<Item>()
-    function add<K extends string, T extends { update(dt: number): void }>(
+    function add<K extends string, T extends { update(dt: number, x: number, y: number): void; dispose?(): void }>(
       kind: K, asset: Asset<K>, p: Position, init: (count: number) => T,
-      paint: (d: Draw, handle: Asset<K>, x: number, y: number, state: T & Paint) => void,
+      paint: (d: FrameDraw, handle: Asset<K>, x: number, y: number, state: T & Paint, offsetX: number, offsetY: number) => void,
+      collect?: (d: FrameDraw, handle: Asset<K>, x: number, y: number) => void,
     ) {
       check()
       if (!layers.has(layer)) throw Error('Layer removed.')
       const { handle, count } = store.retain(asset, kind)
       let state: T
       try { state = init(count) } catch (error) { handle.dispose(); throw error }
+      const unregister = state.dispose && store.onDispose(state.dispose)
       const node = Object.assign(state, {
         x: p.x, y: p.y, opacity: p.opacity ?? 1, visible: p.visible ?? true,
-        remove() { items.delete(item); handle.dispose() },
+        remove() {
+          if (!items.delete(item)) return
+          handle.dispose()
+          if (unregister?.()) state.dispose?.()
+        },
         bringToFront() { if (items.delete(item)) items.add(item) },
       })
       const item = {
-        update: node.update,
+        update(dt: number) { node.update(dt, node.x, node.y) },
         remove: node.remove,
-        draw(d: Draw) {
-          const offset = space === 'world' ? camera : { x: 0, y: 0 }
-          if (node.visible) paint(d, handle, node.x-offset.x, node.y-offset.y, node)
+        collect: collect && ((d: FrameDraw) => {
+          if (node.visible) collect(d, handle, node.x - camera.x, node.y - camera.y)
+        }),
+        draw(d: FrameDraw) {
+          if (!node.visible) return
+          const offsetX = space === 'world' && scrollX !== 0 ? camera.x * scrollX : 0
+          const offsetY = space === 'world' && scrollY !== 0 ? camera.y * scrollY : 0
+          paint(d, handle, node.x - offsetX, node.y - offsetY, node, offsetX, offsetY)
         },
       }
       items.add(item)
-      const exposed: Omit<typeof node, 'update'> = node
+      const exposed: Omit<typeof node, 'update' | 'dispose'> = node
       return exposed
     }
     const flips = (p: Flip) => ({ flipX: !!p.flipX, flipY: !!p.flipY })
     const layer = {
+      space,
+      get lit() { return worldLit },
+      collect(d: FrameDraw) { if (layer.visible && worldLit) items.forEach(i => i.collect?.(d)) },
       visible: true,
       remove() { layers.delete(layer); items.forEach(i => i.remove()) },
       bringToFront() { if (layers.delete(layer)) layers.add(layer) },
       update(dt: number) { items.forEach(i => i.update(dt)) },
-      draw(d: Draw) { if (layer.visible) items.forEach(i => i.draw(d)) },
+      draw(d: FrameDraw) { if (layer.visible) items.forEach(i => i.draw(d)) },
       addImage(asset: Asset<'image'>, p: Position & Flip) {
         return add('image', asset, p, () => ({ ...flips(p), update() {} }),
           (d,h,x,y,n) => d.image(h,x,y,n))
@@ -118,9 +145,50 @@ export function createScene(store: ReturnType<typeof drawing>, present: (fn: (d:
         return add('sheet', asset, p, count => Object.assign(playback(count,p.frame ?? 0), flips(p)),
           (d,h,x,y,n) => d.sprite(h,n.frame,x,y,n))
       },
+      addTilemap(asset: Asset<'sheet'>, map: TilemapData, p: Position) {
+        let tilesDrawn = 0
+        let grid: TileGrid | undefined
+        let shadows: ShadowGrid | undefined
+        return add('sheet', asset, p, count => {
+          if (map.solidTiles?.length) {
+            if (worldLit && (scrollX !== 1 || scrollY !== 1))
+              throw RangeError('Shadow-casting tilemaps require full world scroll.')
+            for (const id of map.solidTiles) {
+              if (!Number.isInteger(id) || id < 0 || id >= count) throw RangeError('Invalid solid tile ID.')
+            }
+          }
+          grid = copyMap(map, count)
+          if (worldLit && map.solidTiles?.length) shadows = shadowGrid(grid, new Set(map.solidTiles))
+          return {
+            get tilesDrawn() { return tilesDrawn },
+            update() {},
+            dispose() { grid = undefined; shadows = undefined },
+          }
+        }, (d,h,x,y,n) => { tilesDrawn = d.tilemap(h, grid!, x, y, n) },
+        (d,h,x,y) => { if (shadows) d.blocker(h, shadows, x, y) })
+      },
+      addEmitter(asset: Asset<'sheet'>, p: Position & ParticleOptions) {
+        let group: ReturnType<typeof particles>
+        let source: Position = p
+        const emitter = add('sheet', asset, p, count => {
+          group = particles(p, count)
+          return {
+            get count() { return group.count },
+            get emitting() { return group.emitting },
+            start() { check(); group.start() },
+            stop() { check(); group.stop() },
+            clear() { check(); group.clear() },
+            burst(amount: number) { check(); group.burst(amount, source.x, source.y) },
+            update: group.update,
+            dispose: group.dispose,
+          }
+        }, (d,h,_x,_y,n,offsetX,offsetY) => group.draw(d,h,offsetX,offsetY,n.opacity ?? 1))
+        source = emitter
+        return emitter
+      },
     }
     layers.add(layer)
-    const exposed: Omit<typeof layer, 'update' | 'draw'> = layer
+    const exposed: Omit<typeof layer, 'update' | 'draw' | 'space' | 'collect'> = layer
     return exposed
   }
   return {
@@ -130,10 +198,30 @@ export function createScene(store: ReturnType<typeof drawing>, present: (fn: (d:
       if (!Number.isFinite(dt) || dt < 0) throw RangeError('Invalid elapsed time.')
       layers.forEach(l => l.update(dt))
     },
-    draw() { check(); present(d => layers.forEach(l => l.draw(d))) },
-    dispose() { disposed = true; layers.forEach(l => l.remove()) },
+    setLighting(options?: Lighting) {
+      check()
+      lighting = options === undefined ? undefined : resolveLighting(options)
+    },
+    draw() {
+      check()
+      present(d => {
+        if (!lighting) { layers.forEach(l => l.draw(d)); return }
+        // Gather walls before drawing so later layers can shadow earlier ones.
+        for (const layer of layers) layer.collect?.(d)
+        d.light(lighting, camera)
+        for (const layer of layers) if (layer.space === 'world') {
+          d.setLit(layer.lit)
+          layer.draw(d)
+        }
+        d.setLit(false)
+        for (const layer of layers) if (layer.space === 'screen') layer.draw(d)
+      })
+    },
+    dispose() { disposed = true; lighting = undefined; layers.forEach(l => l.remove()) },
   }
 }
 export type Scene = ReturnType<typeof createScene>
 export type Layer = ReturnType<Scene['addLayer']>
 export type Sprite = ReturnType<Layer['addSprite']>
+export type Tilemap = ReturnType<Layer['addTilemap']>
+export type Emitter = ReturnType<Layer['addEmitter']>

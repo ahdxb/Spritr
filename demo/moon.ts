@@ -1,3 +1,4 @@
+import { displayPanel } from './display-panel'
 import { Spritr, type Sprite } from '../src'
 import { palette } from './moon-palette'
 import { round } from './round'
@@ -39,6 +40,7 @@ async function start() {
     score.value = '★ '+game.stars+' / 12'
     hearts.textContent = '♥'.repeat(game.lives)
     play.textContent = game.ended?'Replay':running?'Pause':started?'Resume':'Start'
+    message.classList.toggle('paused', !running && started && !game.ended)
     message.hidden = running || !started
     message.textContent = game.ended ? game.lives?'12 stars! You win':'Out of lives' : 'Paused'
   }
@@ -59,6 +61,9 @@ async function start() {
     el.onlostpointercapture = el.onpointercancel = el.onpointerup = e => held.delete(String(e.pointerId))
   }
   window.onkeydown = e=>{
+    if (e.target instanceof Element && e.target.closest('aside')) {
+      if (e.target.matches('input, select') || e.code === 'Space') return
+    }
     if (e.altKey || e.ctrlKey || e.metaKey) return
     if (e.code==='Space') {
       e.preventDefault()
@@ -85,12 +90,15 @@ async function start() {
   }
   control('snap',()=> (settings.pixelRounding = settings.pixelRounding==='floor'?'nearest':'floor')==='floor','Floor','Nearest')
   control('mix',()=> settings.quantizeBlending = !settings.quantizeBlending,'Palette','Free RGB')
+  const showScale = displayPanel(screen.setDisplay)
   let last = performance.now()
   function frame(now:number) {
     const dt = Math.min(.05,Math.max(0,(now-last)/1000))
     last = now
+    showScale(screen.viewport.scale)
     if (!screen.viewport.scale) {
       if (running) toggle()
+      message.classList.remove('paused')
       message.hidden = false
       message.textContent = 'Resize to fit 256 × 144 pixels'
     } else {

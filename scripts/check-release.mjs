@@ -51,6 +51,8 @@ try {
     await expect(page.locator('output')).toContainText('320×180')
     await page.goto(url + 'tests/safari.html')
     await expect(page.locator('pre')).toContainText('PASS all 10 palettes', { timeout: 15000 })
+    await page.goto(url + 'world.html?lab')
+    await expect(page.getByRole('button', { name: 'Collect star' })).toBeEnabled()
   })
 } finally {
   await browser.close()

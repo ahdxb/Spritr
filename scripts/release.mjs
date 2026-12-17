@@ -12,7 +12,7 @@ try {
   const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
   for (const file of files.split('\0').filter(Boolean)) {
     if (/^(src|demo|public|tests|docs|scripts)\//.test(file) ||
-        /^(LICENSE|README.md|PROJECT.md|package(-lock)?.json|tsconfig.json|.*\.config\.ts|index.html|bay.html|\.gitignore)$/.test(file)) {
+        /^(LICENSE|README.md|PROJECT.md|package(-lock)?.json|tsconfig.json|.*\.config\.ts|index.html|bay.html|world.html|\.gitignore)$/.test(file)) {
       cpSync(file, root + '/' + file)
     }
   }
