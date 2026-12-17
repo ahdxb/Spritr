@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How many colours do you really need? · Spritr</title>
+<meta name="description" content="Take a sunset from sixteen colours down to two. What survives, what disappears, and why might one extra colour cost so much?">
+<meta name="theme-color" content="#fbf7ee">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --ink: #282038;
+    --paper: #fbf7ee;
+    --accent: #b63c25;
+    --mute: #655c69;
+    --rule: #d9cfc4;
+    --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1.25rem/1.55 Georgia, serif }
+  main, footer { width: min(92%, 52rem); margin: auto }
+  header, footer, .controls, .choices, .brand, .bits, .folio { display: flex; align-items: center }
+  header, footer, .controls { justify-content: space-between }
+  header { padding: 1.25rem 0 1rem; border-bottom: 1px solid var(--rule) }
+  .brand { gap: .6rem; font: bold 1.24rem Arial, sans-serif; letter-spacing: -.04em }
+  .folio, .label, .number { font: bold .75rem/1.5 var(--mono); text-transform: uppercase; letter-spacing: .1em }
+  .folio { gap: .9rem }
+  .folio::after { content: ''; width: 3.5rem; height: .875rem;
+    background: linear-gradient(90deg, #433969 25%, #b65e87 25% 50%, #fc795e 50% 75%, #ffbb75 75%) }
+  h1, h2 { font-weight: normal; line-height: 1.03; letter-spacing: -.045em; text-wrap: balance }
+  h1 { font-size: clamp(2.45rem, 8.7vw, 4.85rem); margin: .52em 0 .32em; text-align: center }
+  h1 em { color: var(--accent) }
+  h2 { font-size: clamp(2rem, 5.5vw, 2.9rem); margin: 1.3em 0 .46em }
+  p { margin: 0 0 1em }
+  .intro { max-width: 34rem; margin: 0 auto 1.5rem; text-align: center; text-wrap: balance }
+  .copy { width: min(100%, 37rem); margin: auto }
+  figure { margin: 0 }
+  canvas, img { width: 100%; display: block; height: auto; image-rendering: pixelated }
+  [hidden] { display: none !important }
+  .strip { display: flex; height: 1.15rem; margin: .42rem 0 0 }
+  .strip span { flex: 1 }
+  .controls { padding: 1rem 0; gap: .75rem; flex-wrap: wrap; border-bottom: 1px solid var(--rule) }
+  .choices { gap: .38rem }
+  button { cursor: pointer; font: bold 1rem var(--mono); color: inherit; background: transparent;
+    border: 1px solid #b0a6a4; border-radius: .35rem; min-width: 3.25rem; min-height: 2.8rem }
+  button:hover { border-color: var(--ink) }
+  button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--paper) }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+  .label { color: var(--mute) }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; margin: 1.75rem auto }
+  figcaption, footer, .note { font: .94rem/1.5 system-ui, sans-serif; color: var(--mute) }
+  figcaption { margin-top: .65rem; text-wrap: pretty }
+  figcaption strong { color: var(--ink) }
+  .experiment { margin: 1.65rem 0; padding: 1.25rem 0; border-block: 1px solid var(--rule); text-align: center }
+  .bits { margin: 1rem 0 1.3rem; justify-content: center; gap: .5rem }
+  .bits button { font-size: 1.25rem; min-height: 3.25rem }
+  .number { margin-left: .6rem; font-size: .95rem; letter-spacing: .02em }
+  #preview { margin-top: 1.2rem }
+  #swap { padding: .45rem .95rem; margin-top: .8rem; font: 600 .95rem system-ui, sans-serif }
+  .experiment .strip { height: 2.25rem; margin: 0 .3rem .85rem }
+  .selected { outline: 2px solid var(--ink); outline-offset: 3px; z-index: 1 }
+  details { border-block: 1px solid var(--rule); margin-top: 2rem; padding: 1.1rem 0 }
+  summary { cursor: pointer; font: 600 1rem/1.5 system-ui, sans-serif }
+  details p { font-size: 1.1rem; margin: 1rem 0 0 }
+  a { color: var(--accent); text-underline-offset: .16em }
+  footer { font-size: .83rem; margin-top: 3.5rem; padding: 1.25rem 0 2rem; border-top: 1px solid var(--rule); gap: 1rem; flex-wrap: wrap }
+  footer a { color: inherit }
+  @media (min-width: 760px) and (max-height: 960px) {
+    h1 { font-size: clamp(3.3rem, 7.5vh, 4.4rem); margin: .4em 0 .26em }
+    .intro { margin-bottom: 1rem }
+    .hero { margin: 0 auto; max-width: max(36rem, calc((100vh - 24rem) * 16 / 9)) }
+  }
+  @media (max-width: 620px) {
+    body { font-size: 1.13rem }
+    .copy, .intro { width: 95% }
+    .pair { grid-template-columns: 1fr; gap: 1.4rem }
+    .label { font-size: .68rem }
+    button { min-width: 2.8rem }
+    header { padding: .9rem 0 }
+    h1 { margin: .75em 0 .45em; font-size: 9.5vw }
+    .intro { margin-bottom: 1.2rem }
+    .controls { gap: .4rem }
+    .bits { gap: .35rem }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="31" height="27" viewBox="0 0 31 27" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="#282038" d="M14 0h2v21h-2zM1 21h29v2h-2v2h-3v2H6v-2H3v-2H1z"/>
+        <path fill="#e35f45" d="M16 0h8v3h-8zM11 5h2v14H1v-2h2v-2h2v-3h2v-2h2V8h2z"/>
+        <path fill="#ffac57" d="M17 7h2v3h2v3h2v3h2v3h-8z"/>
+      </svg>
+      Spritr
+    </div>
+    <div class="folio">Essay 01</div>
+  </header>
+  <article>
+    <h1>How many colours<br>do you <em>really</em> need?</h1>
+    <p class="intro">Try reducing this sunset to four colours. Can you still see both boats and the stripes on the lighthouse?</p>
+    <figure class="hero">
+      <img id="bay" width="320" height="180" src="../../bay.png" alt="A striped lighthouse beside the sea at sunset.">
+      <canvas id="scene" width="320" height="180" hidden role="img" aria-label="Two sailing boats below a striped lighthouse at sunset."></canvas>
+      <div id="palette" class="strip" aria-hidden="true"></div>
+      <div class="controls" id="controls" hidden>
+        <span class="label" id="countLabel">Colours</span>
+        <div class="choices" role="group" aria-labelledby="countLabel">
+          <button aria-pressed="true">16</button>
+          <button aria-pressed="false">8</button>
+          <button aria-pressed="false">4</button>
+          <button aria-pressed="false">2</button>
+        </div>
+      </div>
+      <noscript><figcaption>Turn on JavaScript to add the boats and try the different palettes.</figcaption></noscript>
+    </figure>
+
+    <div class="copy">
+      <h2>What can you afford to lose?</h2>
+      <p>At sixteen colours, you can see the shaded side of the lighthouse. At four, the shadow has gone. The tower looks flat, but you can still count the red stripes.</p>
+      <p>Try two. The sun is still there. The stripes have vanished.</p>
+      <p>Have we found the limit? Before you give the picture another colour, take a look at these two versions.</p>
+    </div>
+    <div class="pair" hidden id="pair">
+      <figure>
+        <canvas id="sun" width="320" height="180" role="img" aria-label="A cream sun and a solid cream lighthouse against a dark sky."></canvas>
+        <figcaption><strong>Keep the sun.</strong> The red and white bands on the tower have merged.</figcaption>
+      </figure>
+      <figure>
+        <canvas id="tower" width="320" height="180" role="img" aria-label="Dark stripes on the lighthouse. The sun has merged with the pale sky."></canvas>
+        <figcaption><strong>Keep the stripes.</strong> Now the sun and the sky share the same pale colour.</figcaption>
+      </figure>
+    </div>
+    <div class="copy">
+      <p>Both pictures use exactly the same two colours. The difference is where we put them.</p>
+      <p>How many colours you need depends on what you want people to notice. Which version would you put on a postcard of the sunset? Which would you use in a guide to lighthouses?</p>
+
+      <h2>One colour, many jobs</h2>
+      <p>In the original sunset, the stars, the sun, the lighthouse lamp and the white sail on the left all use the same pale yellow. One colour does four different jobs.</p>
+      <p>The list of colours in a picture is called a <strong>palette</strong>. Spritr, the software behind Sunset Bay, numbers the sixteen colours from 0 to 15. Each tiny square in the picture, called a <strong>pixel</strong>, only needs to remember one of those numbers.</p>
+      <p>It’s like painting by numbers. Change one entry in the palette and every pixel with that number changes colour.</p>
+
+      <h2>Why 2, 4, 8 and 16?</h2>
+      <p>Imagine you and a friend have identical palettes. You have to tell your friend which colour to use for one pixel. All you can send is a row of zeros and ones.</p>
+      <p>Think of each digit as a switch. One switch gives you two choices. With two switches you can send <strong>00, 01, 10</strong> or <strong>11</strong>.</p>
+      <p>Add a third switch and each message splits into two possibilities. For instance, 01 becomes 010 or 011. That gives you eight choices in all. A fourth switch doubles the total again, to sixteen.</p>
+      <p>Each switch holds one <strong>bit</strong> of information. So four bits per pixel are enough to describe the original sunset.</p>
+
+      <h2>The price of a seventeenth colour</h2>
+      <p>Suppose you want to add a green light to the mast of one boat. Just one pixel will do.</p>
+      <p>All sixteen messages are taken. If every pixel gets the same number of bits, you now need a fifth bit for <em>every pixel in the picture</em>.</p>
+      <p>The sunset is 320 pixels across and 180 down. In this system, that one green dot costs an extra bit in each of 320 × 180 places. That’s <strong>57,600 extra bits</strong>.</p>
+      <p>Or you could free up a place in the palette. Which colour would you give up?</p>
+      <figure class="experiment" id="experiment" hidden>
+        <div class="label" id="switchLabel">Flip the switches to turn one colour green</div>
+        <div class="bits" role="group" aria-labelledby="switchLabel">
+          <button aria-label="First bit" aria-pressed="true">1</button>
+          <button aria-label="Second bit" aria-pressed="false">0</button>
+          <button aria-label="Third bit" aria-pressed="true">1</button>
+          <button aria-label="Fourth bit" aria-pressed="false">0</button>
+          <output class="number" id="slot"></output>
+        </div>
+        <div class="strip" id="addresses" aria-hidden="true"></div>
+        <canvas id="preview" width="320" height="180" role="img" aria-label="Sunset Bay with one palette colour replaced by green."></canvas>
+        <figcaption><output id="total"></output></figcaption>
+        <button id="swap" hidden>Try the trade</button>
+      </figure>
+      <p>You could repaint those 27 pixels in a similar shade from the palette and use the spare place for your green light. You’d still have sixteen colours. Would anyone notice what you’d changed?</p>
+
+      <details>
+        <summary>Going further · How much space does the picture take?</summary>
+        <p>At four bits per pixel, 320 × 180 × 4 gives 230,400 bits. Eight bits make a byte, so that’s 28,800 bytes. Five bits per pixel would take 36,000 bytes, an increase of 25%.</p>
+        <p>That counts only the colour numbers, packed together with no gaps. It leaves out the palette itself. A saved image can take much less space if it uses shortcuts like “repeat this colour 50 times”. That’s one idea behind <strong>compression</strong>.</p>
+        <p>Spritr supports palettes with 1, 2, 4, 8 or 16 bits per colour number. Five bits is a thought experiment. The program uses its own storage layout when drawing.</p>
+        <p>Curious about the code? Find the sixteen colours under <a href="https://github.com/ahdxb/Spritr/blob/v1.0.0/src/palette.ts#L11-L14">case 4 in Spritr’s palette</a>, then see <a href="https://github.com/ahdxb/Spritr/blob/v1.0.0/demo/sunset.ts">how the lighthouse was drawn</a>.</p>
+      </details>
+    </div>
+  </article>
+</main>
+<footer>
+  <span><a href="../../bay.html">Sunset Bay</a> artwork © 2026 ahdxb · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Colours adapted</span>
+  <a href="https://github.com/ahdxb/Spritr">Spritr on GitHub ↗</a>
+</footer>
+
+<script type="module">
+  const byId = id => document.getElementById(id)
+  const colours = [
+    '211d40', '383260', '433969', '57427c', '80518a', '875282', 'a84261', 'b65e87',
+    'b78592', 'e4757d', 'fc795e', 'ff976f', 'ffb15d', 'ffbb75', 'ffbf77', 'ffefb0'
+  ]
+  // Each row assigns all sixteen original colours to a smaller set of paint pots.
+  const maps = {
+    16: colours.map((_, i) => i),
+    8:  [0, 2, 2, 2, 4, 4, 6, 7, 4, 10, 10, 13, 13, 13, 13, 15],
+    4:  [0, 0, 0, 0, 7, 7, 10, 7, 15, 7, 10, 7, 7, 7, 10, 15],
+    2:  [0, 0, 0, 0, 0, 0, 15, 0, 15, 0, 15, 0, 15, 0, 15, 15],
+    stripes: [0, 15, 0, 15, 15, 0, 0, 15, 15, 15, 0, 15, 15, 15, 15, 15]
+  }
+  function strip(element, indices) {
+    element.replaceChildren(...indices.map(i => {
+      const swatch = document.createElement('span')
+      swatch.style.background = '#' + colours[i]
+      return swatch
+    }))
+  }
+
+  strip(byId('addresses'), maps[16])
+  const bits = [...document.querySelectorAll('.bits button')]
+  function pickColour(trade = false) {
+    const index = parseInt(bits.map(button => button.textContent).join(''), 2)
+    byId('slot').textContent = '→ No. ' + index
+    const preview = maps[16].slice()
+    preview[index] = trade ? 13 : 16
+    const canvas = byId('preview')
+    paint(canvas, preview)
+    const count = pixels.filter(i => i === index).length
+    const swap = byId('swap')
+    swap.hidden = count !== 27
+    swap.textContent = trade ? 'Show the 27 pixels again' : 'Try the trade'
+    swap.onclick = () => pickColour(!trade)
+    if (trade) {
+      const brush = canvas.getContext('2d')
+      brush.fillStyle = '#00e697'
+      brush.fillRect(57, 124, 1, 1)
+    }
+    const message = trade ? 'The lamp now uses the next shade along. Look for a single green pixel at the top of the left mast.'
+      : count === 27 ? 'You found all 27 pixels in the lighthouse lamp. Try using a similar shade there and moving the green to the boat.'
+      : count.toLocaleString('en-GB') + ' pixels have turned green. Can you find the colour used by just 27 pixels?'
+    byId('total').textContent = message
+    canvas.setAttribute('aria-label', 'Sunset Bay. ' + message)
+    for (const [i, swatch] of [...byId('addresses').children].entries()) {
+      swatch.classList.toggle('selected', i === index)
+    }
+  }
+  for (const button of bits) button.onclick = () => {
+    const on = button.textContent === '0'
+    button.textContent = on ? '1' : '0'
+    button.setAttribute('aria-pressed', String(on))
+    pickColour()
+  }
+
+  const bay = byId('bay')
+  const boats = new Image()
+  boats.src = '../../boats.png'
+  await Promise.all([bay.decode(), boats.decode()])
+  const scene = byId('scene')
+  const ctx = scene.getContext('2d')
+  ctx.drawImage(bay, 0, 0)
+  ctx.drawImage(boats, 0, 0, 24, 24, 44, 123, 24, 24)
+  ctx.save()
+  ctx.scale(-1, 1)
+  ctx.drawImage(boats, 24, 0, 24, 24, -167, 110, 24, 24)
+  ctx.restore()
+  const frame = ctx.getImageData(0, 0, scene.width, scene.height)
+  const rgb = colours.map(hex => parseInt(hex, 16))
+  const pixels = new Uint8Array(scene.width * scene.height)
+  for (let i = 0; i < pixels.length; i++) {
+    const p = i * 4
+    pixels[i] = rgb.indexOf(frame.data[p] << 16 | frame.data[p+1] << 8 | frame.data[p+2])
+  }
+  rgb.push(0x00e697) // Green is only used in the palette experiment.
+  function paint(canvas, map) {
+    for (let i = 0; i < pixels.length; i++) {
+      const colour = rgb[map[pixels[i]]]
+      frame.data[4*i] = colour >> 16
+      frame.data[4*i+1] = colour >> 8 & 255
+      frame.data[4*i+2] = colour & 255
+    }
+    canvas.getContext('2d').putImageData(frame, 0, 0)
+  }
+  const choices = document.querySelectorAll('.choices button')
+  function show(count) {
+    const map = maps[count]
+    paint(scene, map)
+    strip(byId('palette'), [...new Set(map)].sort((a, b) => a - b))
+    scene.setAttribute('aria-label', count + ' colours. ' + ({
+      16: 'A shaded, striped lighthouse and two boats at sunset.',
+      8: 'Fewer shades in the sky, with the lighthouse still in shadow on the right.',
+      4: 'The lighthouse has stripes but no shadow.',
+      2: 'The sun remains and the stripes disappear.'
+    })[count])
+    for (const button of choices) button.setAttribute('aria-pressed', String(button.textContent === count))
+  }
+  for (const button of choices) button.onclick = () => show(button.textContent)
+  show('16')
+  paint(byId('sun'), maps[2])
+  paint(byId('tower'), maps.stripes)
+  pickColour()
+  byId('experiment').hidden = false
+  bay.hidden = true
+  for (const id of ['scene', 'controls', 'pair']) byId(id).hidden = false
+</script>
+</body>
+</html>
