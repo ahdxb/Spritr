@@ -54,11 +54,11 @@ Replace `demo/lantern-workshop/shot.ts` with the retained version below. The kee
 
 <!-- workshop: replace demo/lantern-workshop/shot.ts -->
 ```ts
-import type { Spritr } from '../../src'
+import type { Screen } from '../../src'
 import { loadStory } from '../story-art'
 import { progress } from './timing'
 
-export async function buildShot(screen: Awaited<ReturnType<typeof Spritr.create>>) {
+export async function buildShot(screen: Screen) {
   const art = await loadStory(screen)
   const scene = screen.createScene()
   // Scenery

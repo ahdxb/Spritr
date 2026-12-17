@@ -4,9 +4,9 @@ Use a WebGPU-capable browser on localhost or trusted HTTPS. Start with current C
 
 ## From the release ZIP
 
-Download [spritr-2.0.0.zip](https://github.com/ahdxb/Spritr/releases/download/v2.0.0/spritr-2.0.0.zip) and extract it. The attached ZIP includes a ready-to-run browser module. GitHub's automatic source archives require a build.
+Download [spritr-2.1.0.zip](https://github.com/ahdxb/Spritr/releases/download/v2.1.0/spritr-2.1.0.zip) and extract it. The attached ZIP includes a ready-to-run browser module. GitHub's automatic source archives require a build.
 
-From the extracted spritr-2.0.0 folder, serve the example with Python 3 or any local static server.
+From the extracted folder, serve the example with Python 3 or any local static server.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory browser
@@ -21,6 +21,20 @@ For your own game copy `browser/spritr.js` and `browser/LICENSES.txt` together. 
 [Run the project locally](../README.md#run-locally) and open Sunset Bay. The entry point is [demo/main.ts](../demo/main.ts). [demo/bay.ts](../demo/bay.ts) loads the images and draws the scene. Try changing a boat position there.
 
 In a Vite project, copy the entire Spritr `src` directory to `src/spritr`, install `fast-png@8` and include `@webgpu/types` in your TypeScript types. Import from `./spritr` in `src/main.ts`. Copy the sample PNGs and font.json into the site's public directory to run the [first frame example](API.md#draw-a-frame).
+
+### Using declarations from the browser ZIP
+
+For TypeScript projects using bundler resolution, copy `spritr.js`, `spritr.d.ts`, the entire `types/` directory and `LICENSES.txt` from `browser/` into the same folder. Keep the directory structure intact.
+
+```ts
+import { Spritr, type Screen } from './spritr.js'
+
+const screen: Screen = await Spritr.create(document.querySelector('canvas')!, {
+  virtualWidth: 320, virtualHeight: 180, colorDepth: 4, palette: 'default',
+})
+```
+
+You can omit the annotation and let TypeScript infer the screen type. The name is especially useful for functions that receive a screen. See [the Bay loader](../demo/bay.ts).
 
 ## If the canvas stays blank
 

@@ -1,7 +1,9 @@
+/** Row-major sheet frame IDs, with -1 for empty cells. */
 export interface TilemapData {
   columns: number
   rows: number
   tiles: ArrayLike<number>
+  /** Frame IDs that cast hard shadows on lit world layers with full camera scroll. */
   solidTiles?: readonly number[]
 }
 

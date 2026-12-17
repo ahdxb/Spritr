@@ -1,3 +1,4 @@
+import { onPageExit } from './lifetime'
 import { Spritr } from '../src'
 import { colours, loadStory } from './story-art'
 import { stage } from './story-stage'
@@ -9,11 +10,7 @@ async function start() {
   const status = document.querySelector<HTMLElement>('#status')!
   const screen = await Spritr.create(canvas, { virtualWidth: 256, virtualHeight: 144, colorDepth: 4, palette: colours })
   let disconnect: (() => void) | undefined
-  function dispose() {
-    disconnect?.()
-    screen.dispose()
-  }
-  addEventListener('pagehide', event => { if (!event.persisted) dispose() })
+  const dispose = onPageExit(screen, () => disconnect?.())
   try {
     const draw = stage(screen, await loadStory(screen))
     disconnect = connectStoryPlayer(

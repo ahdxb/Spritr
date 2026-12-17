@@ -1,3 +1,4 @@
+/** Positive whole dimensions of the shared virtual pixel grid. */
 export interface Resolution {
   virtualWidth: number
   virtualHeight: number

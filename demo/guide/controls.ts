@@ -1,7 +1,6 @@
-import { Spritr } from '../../src'
+import { Spritr, type Screen } from '../../src'
 import { colours } from '../story-art'
 
-export type Screen = Awaited<ReturnType<typeof Spritr.create>>
 export type Exercise = (screen: Screen, ui: Controls) => Promise<void | (() => void)>
 
 export function openScreen(canvas: HTMLCanvasElement, palette = colours, alphaBits: 1 | 2 | 4 | 8 = 8) {

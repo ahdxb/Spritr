@@ -1,6 +1,6 @@
 {
   "name": "spritr",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,9 @@
     "release": "node scripts/release.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests/unit",
-    "test:chrome": "playwright test"
+    "test:chrome": "playwright test",
+    "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters --noFallthroughCasesInSwitch",
+    "format": "prettier --write"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
@@ -18,6 +20,7 @@
     "@types/pngjs": "^6.0.5",
     "@webgpu/types": "^0.1.74",
     "pngjs": "^7.0.0",
+    "prettier": "3.10.3",
     "typescript": "^7.0.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"

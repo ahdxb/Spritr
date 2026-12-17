@@ -1,15 +1,22 @@
 // Run with node --expose-gc tests/benchmark.mjs [git-revision]
-import { stripTypeScriptTypes } from 'node:module'
+import { registerHooks } from 'node:module'
 import { execFileSync } from 'node:child_process'
 const revision = process.argv[2]
-async function source(name) {
-  const path = 'src/' + name + '.ts'
-  if (!revision) return import('../' + path)
-  const code = execFileSync('git', ['show', revision + ':' + path])
-  return import('data:text/javascript;base64,' + Buffer.from(stripTypeScriptTypes(String(code))).toString('base64'))
-}
-const { mixer } = await source('blending')
-const { defaultPalette } = await source('palette')
+registerHooks({
+  resolve(specifier, context, next) {
+    if (context.parentURL?.includes('/src/') && /^\.\/\w+$/.test(specifier))
+      return next(specifier + '.ts', context)
+    return next(specifier, context)
+  },
+  load(url, context, next) {
+    const path = url.match(/\/(src\/\w+\.ts)$/)?.[1]
+    if (!revision || !path) return next(url, context)
+    const source = execFileSync('git', ['show', revision + ':' + path])
+    return { format: 'module-typescript', source, shortCircuit: true }
+  },
+})
+const { mixer } = await import('../src/blending.ts')
+const { defaultPalette } = await import('../src/palette.ts')
 const memory = () => {
   global.gc()
   const {heapUsed, arrayBuffers} = process.memoryUsage()

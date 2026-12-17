@@ -1,3 +1,4 @@
+import { onPageExit } from './lifetime'
 import { Spritr, type Display } from '../src'
 import { loadWorldArt, palette } from './world-art'
 import { distant, nearby, sky, terrain } from './world-map'
@@ -17,8 +18,7 @@ async function start() {
   alpha.value = String(alphaBits)
   const screen = await Spritr.create(canvas, { virtualWidth: 256, virtualHeight: 144, colorDepth: 4, palette, alphaBits })
   let frame = 0
-  const cleanup = () => { cancelAnimationFrame(frame); screen.dispose() }
-  addEventListener('pagehide', event => { if (!event.persisted) cleanup() })
+  const cleanup = onPageExit(screen, () => cancelAnimationFrame(frame))
   try {
     const { sheet, sprites, font } = await loadWorldArt(screen)
     const scene = screen.createScene()

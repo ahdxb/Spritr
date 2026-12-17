@@ -1,6 +1,12 @@
+import { expandChannel } from './palette'
+
+/** Shared drawing rules for a screen. Alpha depth is fixed at creation. */
 export interface Settings {
+  /** Opacity precision in bits. Defaults to 8. */
   alphaBits?: 1 | 2 | 4 | 8
+  /** Snap projected coordinates to the nearest virtual pixel by default. */
   pixelRounding?: 'nearest' | 'floor'
+  /** Match each blend to the nearest palette entry. Defaults to false. */
   quantizeBlending?: boolean
 }
 
@@ -28,7 +34,7 @@ export function policies({ alphaBits = 8, pixelRounding = 'nearest', quantizeBle
 // (including their rounding), advancing only on strict improvement.
 function channelTable(max: number) {
   let level = 0
-  const byte = (i: number) => Math.round(i * 255 / max)
+  const byte = (i: number) => expandChannel(i, max)
   return Uint8Array.from({ length: 256 }, (_, value) => {
     if (level < max && byte(level + 1) - value < value - byte(level)) level++
     return level
@@ -36,9 +42,8 @@ function channelTable(max: number) {
 }
 
 function is565(palette: number[]) {
-  const expand = (i: number, max: number) => Math.round((i & max) * 255 / max)
   return palette.every((c, i) => c ===
-    (expand(i >> 11, 31) << 16 | expand(i >> 5, 63) << 8 | expand(i, 31)))
+    (expandChannel(i >> 11, 31) << 16 | expandChannel(i >> 5, 63) << 8 | expandChannel(i, 31)))
 }
 
 type Tree = { min: number; max: number } & (

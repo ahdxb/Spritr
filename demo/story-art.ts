@@ -1,25 +1,15 @@
-import { encode } from 'fast-png'
-import type { Spritr } from '../src'
+import { indexedArt } from './png'
+import type { Screen } from '../src'
 
 // Night, sea, ice, fire. Transparent pixels leave the next plane visible.
 export const colours = [
   0x090e24, 0x141d3c, 0x23325a, 0x334d76, 0x496e91, 0x599ca9, 0x90ceca, 0xc7e6d7,
   0x442740, 0x80334c, 0xd54b48, 0xfa8553, 0xffb95a, 0xffdf8c, 0xfff3c7, 0xfffcf0,
 ]
-type Screen = Awaited<ReturnType<typeof Spritr.create>>
 
 function art(width: number, height: number) {
-  const data = new Uint8Array(width * height * 4)
-  function dot(x: number, y: number, ink: number, alpha = 255) {
-    x = Math.round(x)
-    y = Math.round(y)
-    if (x < 0 || x >= width || y < 0 || y >= height) return
-    const i = (x + y * width) * 4, c = colours[ink]
-    data[i] = c >> 16
-    data[i+1] = c >> 8
-    data[i+2] = c
-    data[i+3] = alpha
-  }
+  const image = indexedArt(width, height, colours)
+  const { dot } = image
   function box(x: number, y: number, w: number, h: number, ink: number, alpha = 255) {
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) dot(x+i, y+j, ink, alpha)
   }
@@ -29,9 +19,7 @@ function art(width: number, height: number) {
       box(x-span, y+j, span*2+1, 1, ink, alpha)
     }
   }
-  return { dot, box, disc, data, width, url() {
-    return URL.createObjectURL(new Blob([Uint8Array.from(encode({ width, height, data }))], { type: 'image/png' }))
-  } }
+  return { ...image, box, disc }
 }
 type Art = ReturnType<typeof art>
 

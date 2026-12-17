@@ -1,33 +1,20 @@
-# Spritr · Roadmap to v2
+# Spritr · Project overview
 
-Spritr is a lightweight TypeScript graphics framework for pixel art games in the browser. It is also a learning project in AI-assisted development.
+Spritr is a lightweight TypeScript library for drawing pixel art games in the browser with WebGPU. It is also a learning project in AI-assisted development.
 
 ## Current status
 
-**Released · 18 December 2026 (Dubai)** — [Spritr v2.0.0](https://github.com/ahdxb/Spritr/releases/tag/v2.0.0) shipped at `02461a1`. The [download](https://github.com/ahdxb/Spritr/releases/download/v2.0.0/spritr-2.0.0.zip), [Lantern Pass](https://ahdxb.github.io/Spritr/world.html), [scene lab](https://ahdxb.github.io/Spritr/world.html?lab) and [guide exercises](https://ahdxb.github.io/Spritr/docs/guide/play.html) are public. See the [release notes](docs/RELEASE.md) and [public verification](docs/TESTING.md#v2-publication).
+[Spritr v2.1.0](https://github.com/ahdxb/Spritr/releases/tag/v2.1.0) · 18 December 2026. See the [release notes](docs/RELEASE.md), [API reference](docs/API.md) and [verification results](docs/TESTING.md). The v2 roadmap, twelve-chapter [Developer Guide](docs/guide/index.md) and six [educational essays](docs/PRESENTATIONS.md) are complete. Physical iPhone and iPad checks remain [deferred](docs/TESTING.md#deferred-device-checks).
 
-**Previous release** — [v1.0.0](https://github.com/ahdxb/Spritr/releases/tag/v1.0.0) shipped on 17 December 2026 at `164a441`. The repository is public. [Moonwake](https://ahdxb.github.io/Spritr/) and [Sunset Bay](https://ahdxb.github.io/Spritr/bay.html) are live. Phases 0–6 are closed. The retrospective is off the roadmap. The standalone game is a separate project.
+The [v2.0.0 API](https://github.com/ahdxb/Spritr/blob/v2.0.0/docs/API.md) remains the compatibility baseline. Preserve public exports, TypeScript signatures, defaults and documented behaviour.
 
-**Developer Guide** — The agreed twelve-chapter [Lantern Pass guide](docs/guide/index.md) is published. Each chapter includes an illustration, runnable exercise and source. The illustrated exercises are independently runnable. The workshop grows one project from a blank screen to a complete short, and its checkpoints assemble from the written code.
+## v2.1.0 maintenance update
 
-**Phase 11 closed · 18 December 2026** — The [Spritr v2 public API](docs/API.md) is frozen. The freeze covers the public exports of [src/index.ts](src/index.ts), their TypeScript signatures, defaults and documented behaviour. Keep fixes and performance improvements compatible with this contract. Defer new API features until after v2. See the [independent review and regression results](docs/TESTING.md#pre-release-review).
+- The guide, API reference and test records now separate current usage from historical results.
+- The only public addition is the TypeScript `Screen` type. The release ZIP includes browser declarations and editor documentation. Packaging checks a separate TypeScript game against the extracted files.
+- Internal changes separate particle timing from storage, clarify retained object ownership and share drawing and demo helpers. The project now includes Prettier, extra TypeScript checks and a small CI workflow.
 
-**Next** — The agreed v2 roadmap is complete. No follow-up feature has been selected. Physical iPhone and iPad checks remain [deferred](docs/TESTING.md#deferred-device-checks) by agreement.
-
-**Separate workstream** — All six [educational essays](docs/PRESENTATIONS.md) and the [illustrated contents page](https://ahdxb.github.io/Spritr/essays/) are public. This completes the agreed collection. No further essays are scheduled.
-
-## Completed v2 phases
-
-| Phase | Scope | State |
-| --- | --- | --- |
-| [7](#phase-7--retro-display-effects) | Retro display effects | Closed |
-| [8](#phase-8--tilemaps-scrolling-worlds-and-parallax) | Tilemaps, scrolling worlds and parallax | Closed |
-| [9](#phase-9--particle-and-smoke-effects) | Particle and smoke effects | Closed |
-| [10](#phase-10--lighting-and-shadows) | Lighting and shadows | Closed |
-| 11 | Independent review, corrective work and public API freeze | Closed |
-| 12 | Mac browser, performance and memory verification | Closed |
-| 13 | Release candidate and clean installation checks | Closed |
-| 14 | GitHub release, Pages deployment and public verification | Closed |
+**Next** — Verify the published ZIP, CI run and Pages deployment. No further features are scheduled. The previous roadmaps are preserved at [v1.0.0](https://github.com/ahdxb/Spritr/blob/v1.0.0/PROJECT.md) and [v2.0.0](https://github.com/ahdxb/Spritr/blob/v2.0.0/PROJECT.md).
 
 ## Design principles
 
@@ -39,46 +26,8 @@ Spritr is responsible for correct, predictable rendering, sensible defaults and 
 
 Pixel Perfect magnifies the completed frame by a whole number. Optional display effects may simulate the appearance of a screen, but cannot reposition game layers or change their timing.
 
-## Starting point
+## Scope
 
-- **Direct drawing (A)** lets the game issue draw commands each frame. **Retained scenes (B)** manage objects, animations, layers and a camera. Both use the same drawing rules. WebGPU presents the virtual frame on a browser canvas.
-- **Pixel rules** include one palette per display, 1/2/4/8/16-bit indexed artwork, shared alpha depth, one final position snap and optional palette matching after each blend. The display centres the largest integer scale that fits and recovers after a resize. See the [frozen v2 API](docs/API.md).
-- **Scope** stays focused on rendering. The game owns time, input, rules and state. Physics, collision handling, audio, networking, editors and 3D are outside this roadmap.
-- **Browser targets** remain Safari 26+ on Apple Silicon Macs, iOS 26+ and iPadOS 26+, plus current stable Chrome on Apple Silicon Macs. Distinguish targets from [tested configurations](docs/TESTING.md).
-- **Licensing** remains [MIT](LICENSE) for code and documentation and [CC BY 4.0](public/ARTWORK.txt) for original artwork. Credit ahdxb.
+Spritr handles rendering. The game owns time, input, rules and state. Physics, collision handling, audio, networking, editors and 3D are outside the scope of the library.
 
-## Released implementation
-
-### Lantern Pass
-
-The default [Lantern Pass](world.html) is a self-playing 60-second story rendered by Spritr on a 256×144 virtual screen. A young keeper carries a fallen star to a dark beacon. The [stage](demo/story-stage.ts) derives movement, effects and bitmap captions from time. The [player](demo/story-player.ts) lets viewers pause, seek or replay without playing a game. The original interactive demonstration remains available through **Scene lab**.
-
-### Phase 7 · Retro display effects
-
-Agreed and implemented as a [module inside Spritr](src/display.ts). Pixel Perfect remains the default. Arcade CRT, RGB Monitor, Green Phosphor, Retro Handheld and Colour Handheld each offer a small set of [specific controls](docs/API.md#display-effects). No mixing controls across styles. Home Television, Amber Phosphor and Modern LCD were dropped.
-
-Both handheld styles are retained. Retro Handheld uses olive monochrome and Colour Handheld simulates a muted full-colour LCD.
-
-In Moonwake, start a round and pause with a star over the water. Select a style, tune it, then use **Show Pixel Perfect** and restore the style without moving the scene. **Reset** affects just the selected style. Check the moon highlights, the mine against the sky and the ticks above the water. Resume to judge the moving reflections.
-
-### Phase 8 · Tilemaps, scrolling worlds and parallax
-
-The local implementation uses finite, row-major maps and clips tile drawing to the viewport. Each world layer can use independent scroll factors. The Lantern Pass scene lab keeps its sky, stars and score fixed. The far ridge, near ridge and 96×9 terrain map scroll at 10, 15 and 30 virtual pixels per second respectively. At 60 Hz this gives a nominal step every six, four and two frames on the shared pixel grid. [The map example and pixel rules](docs/API.md#tilemaps-and-parallax) cover the tileset, empty cells and edges.
-
-Streaming sections, editors, procedural terrain and collision rules remain outside this scope.
-
-### Phase 9 · Particle and smoke effects
-
-A retained emitter owns a fixed-capacity group and reuses its storage. The Lantern Pass scene lab shows a burst when collecting a star and continuous smoke with controls for emission, cleanup, pause and alpha depth. [The emitter API](docs/API.md#particles) defines the seed, motion, opacity and overflow policy.
-
-### Phase 10 · Lighting and shadows
-
-World layers can opt out of lighting and shadows with `lit: false`. Lantern Pass uses this for its stars, sky and mountains. The foreground receives ambient light and additive point lights before screen-space layers and display effects. Full-scroll map cells can cast hard shadows. The scene lab combines a moving lantern, a wall and smoke. The lighting selector compares continuous falloff, nearest-palette shading and disabled lighting.
-
-The [CPU measurements](docs/TESTING.md#lighting-cost) support keeping the first lighting API to point lights and tile blockers. Defer soft shadows and additional light shapes. [The lighting API](docs/API.md#lighting-and-shadows) records the layer, palette and occlusion rules.
-
-## Release roadmap
-
-Phases 12 and 13 are documented in the [candidate checks](docs/TESTING.md#v2-release-candidate). Phase 14 closed after explicit approval and [public verification](docs/TESTING.md#v2-publication).
-
-For historical context, the [original v1 plan and architecture](https://github.com/ahdxb/Spritr/blob/v1.0.0/PROJECT.md) are preserved at the release tag.
+Target browsers are Safari 26+ on Apple Silicon Macs, iOS 26+ and iPadOS 26+, plus current stable Chrome on Apple Silicon Macs. See [tested configurations](docs/TESTING.md) for actual coverage.

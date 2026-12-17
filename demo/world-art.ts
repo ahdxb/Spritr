@@ -1,5 +1,5 @@
-import { encode } from 'fast-png'
-import type { Spritr } from '../src'
+import { indexedArt } from './png'
+import type { Screen } from '../src'
 
 export const palette = [
   0x090c17, 0x132036, 0x192c46, 0x24415a,
@@ -12,15 +12,9 @@ type Pixel = (x: number, y: number, ink: number, alpha?: number) => void
 type Cell = (pixel: Pixel) => void
 
 function atlas(w: number, h: number, cells: Cell[]) {
-  const data = new Uint8Array(w * h * cells.length * 4)
-  cells.forEach((cell, i) => cell((x, y, ink, alpha = 255) => {
-    const rgb = palette[ink]
-    const at = (y * w * cells.length + i * w + x) * 4
-    data.set([rgb >> 16, rgb >> 8 & 255, rgb & 255, alpha], at)
-  }))
-  return URL.createObjectURL(new Blob([Uint8Array.from(encode({ width: w * cells.length, height: h, data }))], {
-    type: 'image/png',
-  }))
+  const image = indexedArt(w * cells.length, h, palette)
+  cells.forEach((cell, i) => cell((x, y, ink, alpha) => image.dot(i * w + x, y, ink, alpha)))
+  return image.url()
 }
 
 function fill(pixel: Pixel, ink: (x: number, y: number) => number) {
@@ -96,7 +90,7 @@ const glyphs = {
   '9': ['111', '101', '111', '001', '111'],
 }
 
-export async function loadWorldArt(screen: Awaited<ReturnType<typeof Spritr.create>>) {
+export async function loadWorldArt(screen: Screen) {
   const fontImage = atlas(4, 6, Object.values(glyphs).map(rows => pixel =>
     rows.forEach((row, y) => Array.from(row).forEach((value, x) => { if (value === '1') pixel(x, y, 15) }))))
   const fontUrl = URL.createObjectURL(new Blob([JSON.stringify({

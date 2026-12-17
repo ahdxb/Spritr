@@ -4,7 +4,7 @@ Build **Lantern Pass**, a silent, one-minute pixel-art short. A young keeper car
 
 ## Run the exercises
 
-Use the v2 source checkout or extracted release ZIP, Node.js and npm (verified setup uses Node 26), and a WebGPU browser on an Apple Silicon Mac. Start with current Chrome or Safari 26+. The [test record](../TESTING.md#developer-guide) lists the configurations checked for this guide. Serve the checkout on localhost so modules and assets can load.
+Use the v2 source checkout or extracted release ZIP, Node.js and npm (verified setup uses Node 26), and a WebGPU browser on an Apple Silicon Mac. Start with current Chrome or Safari 26+. The [test record](../TEST-HISTORY.md#developer-guide) lists the configurations checked for this guide. Serve the checkout on localhost so modules and assets can load.
 
 ```sh
 npm ci
@@ -31,7 +31,7 @@ The command takes the exact marked code blocks from the guide and writes the wor
 
 ### Which version do I need?
 
-The published **v1.0.0** supports the core techniques in chapters 1–4, 7 and 11, plus world and screen layers and the basic camera in chapter 5. The exercises themselves run from this checkout and import its Spritr source. Per-layer scroll factors, tilemaps, emitters, lighting and display presets require the **local v2 preview**. Chapter 12 uses v2 parallax and lighting. The [v1 first-frame instructions](../START.md) cover the released browser ZIP.
+All twelve chapters are available in the [v2.1.0 ZIP](https://github.com/ahdxb/Spritr/releases/download/v2.1.0/spritr-2.1.0.zip). Follow the guide included with your copy of Spritr. This edition uses the new `Screen` type from v2.1.0. For v2.0.0 use the [matching guide](https://github.com/ahdxb/Spritr/blob/v2.0.0/docs/guide/index.md). The exercises import its TypeScript source directly. If you only want to draw a first frame with the bundled browser module, see [Getting started](../START.md).
 
 ## Contents
 

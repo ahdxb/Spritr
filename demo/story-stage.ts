@@ -1,4 +1,4 @@
-import type { Spritr } from '../src'
+import type { Screen } from '../src'
 import type { loadStory } from './story-art'
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n))
@@ -24,7 +24,7 @@ const lines: [number,number,string][] = [
 ]
 
 // Every position and effect is a function of story time, including after a seek.
-export function stage(screen: Awaited<ReturnType<typeof Spritr.create>>, art: Awaited<ReturnType<typeof loadStory>>) {
+export function stage(screen: Screen, art: Awaited<ReturnType<typeof loadStory>>) {
   const scene = screen.createScene()
   const background = (scrollX: number) => scene.addLayer({ scrollX, lit: false })
   const sky = background(0)

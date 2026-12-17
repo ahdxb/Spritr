@@ -29,9 +29,11 @@ try {
   execFileSync('unzip', ['-q', 'release/' + name + '.zip', '-d', temp])
   const assets = execFileSync('git', ['ls-files', '-z', '--', 'public/'], { encoding: 'utf8' })
     .split('\0').filter(Boolean).map(path => path.slice('public/'.length))
+  const declarations = execFileSync('git', ['ls-files', '-z', '--', 'src/*.ts'], { encoding: 'utf8' })
+    .split('\0').filter(Boolean).map(path => path.replace(/^src\//, 'types/').replace(/\.ts$/, '.d.ts'))
   for (const dir of ['public', 'browser']) {
     const root = temp + '/' + name + '/' + dir
-    const extra = dir === 'browser' ? ['LICENSES.txt', 'spritr.js', 'index.html'] : []
+    const extra = dir === 'browser' ? ['LICENSES.txt', 'spritr.js', 'spritr.d.ts', ...declarations, 'index.html'] : []
     const files = readdirSync(root, { recursive: true, withFileTypes: true })
       .filter(entry => !entry.isDirectory())
       .map(entry => relative(root, join(entry.parentPath, entry.name)))

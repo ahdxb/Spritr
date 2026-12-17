@@ -1,3 +1,4 @@
+import { onPageExit } from '../lifetime'
 import { Controls, openScreen, type Exercise } from './controls'
 import './guide.css'
 
@@ -36,11 +37,7 @@ async function start() {
   const { run } = await load()
   const screen = await openScreen(canvas)
   let disconnect: (() => void) | void
-  function dispose() {
-    disconnect?.()
-    screen.dispose()
-  }
-  addEventListener('pagehide', event => { if (!event.persisted) dispose() })
+  const dispose = onPageExit(screen, () => disconnect?.())
   try {
     disconnect = await run(screen, new Controls(document.querySelector('#controls')!))
     document.querySelector('fieldset')!.disabled = false

@@ -1,6 +1,6 @@
-import type { Spritr } from '../src'
+import type { Screen } from '../src'
 
-export async function loadBay(screen: Awaited<ReturnType<typeof Spritr.create>>) {
+export async function loadBay(screen: Screen) {
   const bay = await screen.loadImage(import.meta.env.BASE_URL + 'bay.png')
   const boats = await screen.loadSpriteSheet(import.meta.env.BASE_URL + 'boats.png', { frameWidth: 24, frameHeight: 24 })
   const font = await screen.loadBitmapFont(import.meta.env.BASE_URL + 'font.json')

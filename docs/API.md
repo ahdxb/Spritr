@@ -1,16 +1,20 @@
 # Spritr API
 
-**The v2 public API was frozen on 18 December 2026.** v2 retains the v1 drawing paths and adds [display effects](#display-effects), [tilemaps](#tilemaps-and-parallax), [particles](#particles) and [lighting](#lighting-and-shadows).
+Use [direct drawing](#drawing-and-lifetime) to issue commands each frame or [retained scenes](#retained-scenes) to keep objects between frames. Both paths share a virtual pixel grid, palette, assets and settings. Your game owns time and input.
 
-Import from [src/index.ts](../src/index.ts). Other source modules are internal.
+Import from [src/index.ts](../src/index.ts) or the browser module `spritr.js`. Other source modules are internal.
 
-- Runtime exports are `Spritr`, `defaultPalette` and `displayDefaults`.
-- Public types are `Depth`, `Mode`, `Settings`, `Asset`, `Grid`, `Paint`, `Flip`, `Draw`, `Scene`, `Layer`, `Sprite`, `Display`, `Tilemap`, `TilemapData`, `Emitter`, `ParticleOptions`, `Lighting` and `PointLight`.
-- Use `Awaited<ReturnType<typeof Spritr.create>>` for the display.
+| Area | Runtime exports | Types |
+| --- | --- | --- |
+| [Create a display](#create-a-display) | `Spritr` | `Screen`, `Settings`, `Mode`, `Depth` |
+| [Palette](#one-palette-per-display) and [display effects](#display-effects) | `defaultPalette`, `displayDefaults` | `Display` |
+| [Drawing and lifetime](#drawing-and-lifetime) | | `Asset`, `Grid`, `Draw`, `Paint`, `Flip` |
+| [Retained scenes](#retained-scenes) | | `Scene`, `Layer`, `Sprite` |
+| [Tilemaps and parallax](#tilemaps-and-parallax) | | `Tilemap`, `TilemapData` |
+| [Particles](#particles) | | `Emitter`, `ParticleOptions` |
+| [Lighting and shadows](#lighting-and-shadows) | | `Lighting`, `PointLight` |
 
-A and B take the same asset kinds (`image`, `sheet`, `font`). A takes x and y as arguments. B takes an object with required x and y and optional opacity and visible (default true). Image and sprite options include both flips (default false). A requires the sprite frame on every draw. B accepts an initial frame and can advance it through playback.
-
-Use direct drawing (A) or retained scenes (B). Your game owns time and input.
+**Version note.** Spritr v2.1.0 adds the `Screen` type and browser declarations. When copying the browser module for TypeScript with bundler resolution, keep `spritr.d.ts`, the `types/` directory and `LICENSES.txt` beside `spritr.js`. The published v2.0.0 ZIP predates both. The rendering rules below apply to both versions.
 
 ## Draw a frame
 
@@ -37,18 +41,51 @@ Release an asset with `boats.dispose()` once you no longer need to draw it. Call
 
 ## Create a display
 
+**`Spritr.create(canvas: HTMLCanvasElement, options): Promise<Screen>`**
+
+| Creation field | Values | Default |
+| --- | --- | --- |
+| `virtualWidth`, `virtualHeight` | Positive safe integers in virtual pixels | Required |
+| `colorDepth` | `1`, `2`, `4`, `8` or `16` bits | Required |
+| `palette` | `'default'` or a [palette array](#one-palette-per-display) | Required |
+| `alphaBits` | `1`, `2`, `4` or `8` bits | `8` |
+| `pixelRounding` | `'nearest'` or `'floor'` | `'nearest'` |
+| `quantizeBlending` | Boolean | `false` |
+
+`Mode` groups the colour depth and palette. `Settings` groups the last three fields.
+
+| Screen member | Purpose |
+| --- | --- |
+| `viewport` | Read the physical size, integer scale and image position. |
+| `settings` | Read the alpha depth or change [rounding and blending](#shared-settings). |
+| `loadImage()`, `loadSpriteSheet()`, `loadBitmapFont()` | Load [assets](#drawing-and-lifetime) for this screen. |
+| `drawFrame(callback)` | Draw a complete frame with [direct commands](#draw-a-frame). |
+| `createScene(): Scene` | Create a [retained scene](#retained-scenes). |
+| `setDisplay(options: Display)` | Apply a [display effect](#display-effects) immediately. |
+| `dispose()` | Release this screen and free the canvas for reuse. |
+
+### Virtual pixels and resizing
+
 The virtual resolution fixes the grid for every game layer. Camera and object coordinates can be fractional. Spritr snaps their final projected positions to whole virtual pixels, composes one frame, then presents it at integer scale. Changing canvas size or display density cannot introduce intermediate positions. In Pixel Perfect, every virtual pixel at 4× covers one uniform 4×4 block. Display presets affect only the appearance of the finished frame.
 
-`await Spritr.create(canvas, options)` takes an HTML canvas and four required settings. Set `virtualWidth` and `virtualHeight` in game pixels. Choose `colorDepth` and `palette` as described below. Creation rejects on startup failure. See the [demo](../demo/moon.ts) for visible error handling.
+Creation rejects on startup failure. See the [demo](../demo/moon.ts) for visible error handling.
 
 - Give the canvas an explicit CSS size independent of its backing buffer. Use `canvas { image-rendering: pixelated }` to prevent browser smoothing at fractional CSS positions or sizes, as in [Moonwake](../demo/moon.css). Use positive integers for both virtual dimensions.
 - Each canvas can have one Spritr instance. A second `create` call rejects even while the first is starting. A failed startup or `dispose()` frees the canvas for reuse.
-- `viewport.width` and `height` are the physical canvas size. Within GPU limits, the scale is the floor of the smaller of width / virtualWidth and height / virtualHeight. At positive scales, `x` and `y` are the image's top-left corner. Extra odd pixels go on the right and bottom. A canvas too small for 1× clears to black.
-- If either physical dimension exceeds the GPU limit, `viewport.tooLarge` becomes true and `viewport.scale` becomes zero. Spritr suspends display and keeps the latest frame. Reduce the canvas size to resume automatically. A virtual resolution that exceeds the limit still fails at startup.
-- Spritr observes canvas size and display density. It keeps the last image in a virtual-size GPU texture and reads whole texels without filtering. Resizing restores the image automatically. Call `dispose()` after stopping the game loop to release the observer and device.
-- Startup checks cover configuration, secure context, GPU availability, adapter, context, device and texture limits. Stay within the device's maximum 2D texture size. Automatic recovery from device loss is outside this demo.
+- Startup checks cover configuration, secure context, GPU availability, adapter, context, device and texture limits. A virtual resolution above the device's maximum 2D texture size fails at startup. Spritr does not recover automatically from device loss.
+
+| `screen.viewport` field | Meaning |
+| --- | --- |
+| `width`, `height` | Physical canvas dimensions in pixels. |
+| `scale` | Largest whole-number scale that fits both dimensions, or zero when the image cannot be shown. A canvas too small for 1× clears to black. |
+| `x`, `y` | Image's top-left corner at positive scales. Extra odd pixels go on the right and bottom. |
+| `tooLarge` | True when either physical dimension exceeds the GPU limit. Spritr suspends presentation and sets the scale to zero. |
+
+Spritr observes canvas size and display density. It restores the latest frame without filtering when the canvas fits again. Stop the game loop before calling `screen.dispose()`.
 
 ## Display effects
+
+**`screen.setDisplay(options: Display): void`**
 
 Both drawing paths start in Pixel Perfect. Call `screen.setDisplay(options)` after creation to present the stored frame immediately, including while paused. The choice applies to future frames and survives resizing and temporary suspension. The call leaves game time, artwork, palette and blending unchanged.
 
@@ -77,6 +114,8 @@ The renderer applies the style after resolving palette indices and blended colou
 
 ## One palette per display
 
+**`defaultPalette(depth: Depth): number[]`**
+
 Pass `colorDepth` and `palette` to `Spritr.create`. Use `'default'` or an array of exactly 2ⁿ integers (n = colour depth) from 0x000000 through 0xffffff in index order. For example, `{ colorDepth: 1, palette: [0x211d40, 0xffefb0] }` gives dark purple and cream. Spritr copies the array. The first matching entry wins for duplicates. Import `defaultPalette(depth)` to get an editable copy before creation.
 
 | Bits | Entries in order |
@@ -91,18 +130,49 @@ For each grid channel, round its level × 255 / maximum level to the nearest int
 
 ## Drawing and lifetime
 
-- Load lossless sRGB PNGs from the same origin or a server allowing CORS. Spritr uses `fast-png` to read straight RGB and alpha before blending. Supply sRGB samples directly. Embedded colour profiles are not applied. Every nonzero-alpha pixel must match a palette colour exactly, even at low opacity. Alpha zero skips the pixel regardless of RGB.
-- `loadImage(url)` loads a background or single sprite. `loadSpriteSheet(url, grid)` requires positive integer cell dimensions dividing the image exactly. Frames start at zero, left to right then top to bottom.
-- `loadBitmapFont(url)` reads [JSON](../public/font.json) with an image path relative to the JSON, the same grid fields and a string of unique characters in frame order. Each Unicode code point advances one cell. Include spaces explicitly. A newline starts the next row. Missing glyphs throw.
-- `drawFrame(callback)` clears to index zero. Load assets before drawing. An async callback causes a synchronous error and the frame is discarded. Later opaque pixels cover earlier ones. Coordinates are top left, clipped to the display. Both image and sprite accept optional `{ flipX, flipY }` within their own bounds. Invalid frame numbers throw.
-- Handles belong to their creating display. Call `dispose()` on each when finished to release its ownership. The last uploaded frame survives asset disposal and resizing. Stopping the loop and calling `screen.dispose()` releases remaining assets, observers, both shared textures, the canvas configuration and the GPU device. Disposal is repeatable. Drawing with released handles or completing a load after shutdown throws.
-- The [demo](../demo/bay.ts) draws one static frame. Regenerate its PNGs and font metadata with `node demo/assets.mjs` on Node 26.
+### Load assets
+
+| Screen method | Resolves to | Input |
+| --- | --- | --- |
+| `loadImage(url)` | `Asset<'image'>` | One PNG, such as a background. |
+| `loadSpriteSheet(url, grid)` | `Asset<'sheet'>` | A PNG and a `Grid` with positive integer `frameWidth` and `frameHeight` dividing the image exactly. Frames start at zero, left to right then top to bottom. |
+| `loadBitmapFont(url)` | `Asset<'font'>` | [JSON](../public/font.json) with an `image` path relative to the JSON, the same grid fields and a `characters` string of unique code points in frame order. |
+
+Use URL strings for same-origin or CORS-enabled resources. Supply lossless PNGs with straight sRGB samples. Spritr reads RGB and alpha without applying embedded colour profiles. Every nonzero-alpha pixel must match a palette colour exactly, even at low opacity. Alpha zero skips the pixel regardless of RGB.
+
+### Direct commands
+
+**`screen.drawFrame(callback: (draw: Draw) => void): void`**
+
+Load assets before drawing. Each frame clears to palette index zero. Issue commands synchronously inside the callback. An async callback causes a synchronous error and the frame is discarded. Later opaque pixels cover earlier ones.
+
+| Draw method | Behaviour |
+| --- | --- |
+| `draw.image(image, x, y, flip?)` | Draw the entire image. |
+| `draw.sprite(sheet, frame, x, y, flip?)` | Draw one frame. Invalid frame indices throw. |
+| `draw.text(font, value, x, y, paint?)` | Draw a string. Each code point advances one cell. Include spaces explicitly in the font. A newline starts the next row. Missing glyphs throw. |
+
+Use finite top-left coordinates in virtual pixels. Spritr clips to the display. The optional `Paint` object accepts [`opacity`](#shared-settings). `Flip` adds `flipX` and `flipY`, both false by default. Flipping preserves the bounds of the image or frame.
+
+### Disposal
+
+Each handle exposes a read-only `kind` and a `dispose()` method.
+
+Handles belong to their creating display. Call `dispose()` on each when finished to release its ownership. The last uploaded frame survives asset disposal and resizing. Stopping the loop and calling `screen.dispose()` releases remaining assets, observers, textures, the canvas configuration and the GPU device. Disposal is repeatable. Drawing with released handles or completing a load after shutdown throws.
+
+The [demo](../demo/bay.ts) draws one static frame. Regenerate its PNGs and font metadata with `node demo/assets.mjs` on Node 26.
 
 ## Shared settings
 
-Optional creation fields are `alphaBits` (1, 2, 4 or default 8), `pixelRounding` (default `'nearest'` with half ties toward positive infinity, or `'floor'`) and `quantizeBlending` (default false). Alpha depth is fixed. Change the other two independently through `screen.settings` before drawing. Pass only the callback to `drawFrame`. Only final screen positions snap.
+| `screen.settings` member | After creation | Behaviour |
+| --- | --- | --- |
+| `alphaBits` | Read-only | Sets the number of opacity levels to 2 raised to this power. |
+| `pixelRounding` | Writable | `'nearest'` rounds half ties toward positive infinity. `'floor'` rounds down. Only final projected positions snap. |
+| `quantizeBlending` | Writable | When true, match each blend to the nearest palette entry. |
 
-Pass a trailing `{ opacity: 0.5 }` to image, sprite or text, alongside any flips for images or sprites. Opacity defaults to 1 and must be finite in [0,1]. Multiply PNG alpha by opacity and round to the nearest of 2ⁿ evenly spaced levels. Zero skips and one replaces. For intermediate values, mix over the current opaque pixel in encoded RGB and round channels to bytes. With quantisation enabled, immediately choose the closest palette entry by squared RGB distance, first on ties. The RGB565 grid uses exact per-channel tables. Other 16-bit palettes build a search tree on the first strict lookup that misses the palette. Smaller modes keep a linear scan. The latter two paths cache up to 65,536 matches per display. See [first-use timings](TESTING.md#phase-5). WebGPU scales a 32-bit frame containing indices or flagged RGB values and looks up indices in the shared palette texture.
+Change the two writable settings independently before drawing. See [examples](#feature-examples).
+
+Pass a trailing `{ opacity: 0.5 }` to image, sprite or text, alongside any flips for images or sprites. Opacity defaults to 1 and must be finite in [0,1]. Multiply PNG alpha by opacity and round to the nearest of 2ⁿ evenly spaced levels. Zero skips and one replaces. For intermediate values, mix over the current opaque pixel in encoded RGB and round channels to bytes. With quantisation enabled, immediately choose the closest palette entry by squared RGB distance, first on ties.
 
 ## Retained scenes
 
@@ -122,9 +192,60 @@ scene.update(0.5)
 scene.draw()
 ```
 
-- Call update with finite nonnegative seconds. Only update advances time, even for hidden objects. Playback accumulates fractional frames across calls and loops. At 10 fps, six updates of 1/60 second reach the next frame, just like one update of 0.1 second. Draw replaces the full frame. World layers subtract camera x and y. Screen layers ignore it.
-- Layers and objects draw in insertion order. Both support `visible`, `bringToFront()` within their parent and permanent `remove()`. Change x, y, opacity, image/sprite flipX and flipY, or text.text directly. Each object retains its own handle. Removing a layer or calling scene.dispose() releases its children. Release original handles separately. Display disposal invalidates all scenes.
-- Sprite frame defaults to zero. Setting frame ends playback. Animation names must be unique with valid nonempty frames. Defaults are one fps and no looping. Repeated play of the current name preserves progress, pause or completion. Use pause(), resume(), stop() (rewind), playing and play(name, true) to restart. One-shot playback holds the last frame.
+### Scene
+
+| Member | Behaviour |
+| --- | --- |
+| `camera.x`, `camera.y` | World offset in virtual pixels. Both start at zero. |
+| `addLayer(options?): Layer` | Append a layer using the options below. |
+| `update(seconds)` | Advance animations and particles, including hidden objects. Supply finite nonnegative seconds. |
+| `draw()` | Replace the whole frame without advancing time. |
+| `setLighting(options?: Lighting)` | Set [lighting and shadows](#lighting-and-shadows) or omit the argument to disable lighting. |
+| `dispose()` | Remove all layers and release their objects. Disposing the screen invalidates all scenes. |
+
+### Layer options
+
+| Option | Default | Values and effect |
+| --- | --- | --- |
+| `space` | `'world'` | `'world'` subtracts the camera offset. `'screen'` ignores it. |
+| `scrollX`, `scrollY` | `1` | Finite [camera multipliers](#tilemaps-and-parallax) for each world axis. |
+| `lit` | `true` | Set to false to exclude a world layer from lighting and shadow casting. The read-only `layer.lit` is always false for screen layers. |
+
+### Layer methods
+
+| Method | Result |
+| --- | --- |
+| `addImage(image, options)` | Image with optional flips. |
+| `addSprite(sheet, options)` | [Sprite](#sprite-animation) with optional flips and initial `frame` (default 0). |
+| `addText(font, text, options)` | Label with a writable `text` string. |
+| `addTilemap(sheet, map, options)` | [Tilemap](#tilemaps-and-parallax) using `TilemapData`. |
+| `addEmitter(sheet, options)` | [Emitter](#particles) with `ParticleOptions` in the same options object. |
+
+All five methods require `x` and `y` in `options`. Each object retains its own asset handle. Release the original separately.
+
+| Member | Applies to | Behaviour |
+| --- | --- | --- |
+| `x`, `y` | Objects | Writable top-left coordinates in virtual pixels. |
+| `opacity` | Objects | Writable number from 0 to 1, initially 1 unless supplied. |
+| `flipX`, `flipY` | Images and sprites | Writable booleans, initially false unless supplied. |
+| `visible` | Layers and objects | Defaults to true. Set to false to hide. Objects also accept this at creation. |
+| `bringToFront()` | Layers and objects | Move to the end of the parent's drawing order. |
+| `remove()` | Layers and objects | Permanently remove and release retained handles, including children. |
+
+Layers and objects draw in insertion order, subject to [lighting order](#lighting-and-shadows).
+
+### Sprite animation
+
+| Sprite member | Behaviour |
+| --- | --- |
+| `frame` | Setting a valid sheet index ends playback. |
+| `playing` | Read-only boolean indicating active playback. |
+| `addAnimation(name, { frames, fps, loop })` | Supply a unique name and a nonempty array of valid sheet indices. Optional `fps` must be finite and positive (default 1). Optional `loop` defaults to false. |
+| `play(name, restart?)` | Start a registered animation. Repeating the current name preserves progress, pause or completion. Pass true to restart. Unknown names throw. |
+| `pause()`, `resume()` | Suspend and continue an unfinished animation. |
+| `stop()` | Rewind to the animation's first frame and end playback. |
+
+One-shot playback holds the last frame. Playback accumulates fractional frames across updates and loops. At 10 fps, six updates of 1/60 second reach the next frame, just like one update of 0.1 second.
 
 ## Feature examples
 
@@ -162,7 +283,15 @@ For a complete direct example see [Sunset Bay](../demo/bay.ts). The [comparison]
 
 ## Tilemaps and parallax
 
-Load tiles as a sprite sheet. Supply a finite map with positive integer `columns` and `rows` and exactly `columns * rows` tile IDs, in row order. ID 0 selects the sheet's first frame. Use −1 for an empty cell. The sheet grid determines the tile size. Cells outside the map are empty. Spritr copies the tile IDs when adding the map.
+**`layer.addTilemap(sheet, map: TilemapData, options): Tilemap`**
+
+Load tiles as a sprite sheet. The grid sets the tile size. Spritr copies the IDs when you add the map. Cells outside the map are empty.
+
+| TilemapData field | Required | Values |
+| --- | --- | --- |
+| `columns`, `rows` | Yes | Positive safe integers with a safe integer product. |
+| `tiles` | Yes | Array-like sequence of exactly `columns * rows` integers in row order. Use −1 for empty or a valid frame index starting at 0, up to 2³¹−1. |
+| `solidTiles` | No | Array of valid frame indices that [cast shadows](#lighting-and-shadows). |
 
 ```ts
 const tiles = await screen.loadSpriteSheet('terrain.png', { frameWidth: 16, frameHeight: 16 })
@@ -181,7 +310,30 @@ Maps support the existing position, opacity, visibility, order and removal contr
 
 ## Particles
 
-A retained emitter draws one sheet frame per live particle. A burst starts immediately. Continuous emission starts with the first full elapsed interval after `start()`. Call `scene.update(seconds)` to age and move particles. Repeated draws at the same time leave the simulation unchanged.
+**`layer.addEmitter(sheet, options): Emitter`**
+
+Each live particle draws one sheet frame. Combine the [object options](#layer-methods) with the following `ParticleOptions` fields.
+
+| Field | Default | Values |
+| --- | --- | --- |
+| `lifetime` | Required | More than 0 and at most 60 seconds. A particle expires when its age reaches this value. |
+| `capacity` | 128 | Integer from 1 to 4,096. New particles replace the oldest when full. |
+| `rate` | 0 | Integer from 0 to 4,096 particles per second. |
+| `frame` | 0 | Valid sheet frame index. |
+| `velocityX`, `velocityY` | 0 | Finite velocities in virtual pixels per second. |
+| `spreadX`, `spreadY` | 0 | Finite nonnegative maximum velocity variation per axis, in the same units. |
+| `seed` | 0 | Integer from 0 to 2³²−1. The same seed and emission sequence reproduce the same samples. |
+
+| Emitter member | Behaviour |
+| --- | --- |
+| `count`, `emitting` | Read-only live count and continuous emission state. Initially zero and false. |
+| `burst(amount)` | Spawn immediately. Supply a nonnegative safe integer. |
+| `start()` | Begin continuous emission after the first full interval. Repeatable. Has no effect at rate zero. |
+| `stop()` | Stop new emissions and reset the interval. Live particles keep moving and fading on update. |
+| `clear()` | Remove all live particles without changing the emission state. |
+| `remove()` | Release the group and its retained sheet reference. |
+
+With a loaded effects sheet named `effectsSheet` and the terrain layer above, try the following sequence.
 
 ```ts
 const smoke = terrain.addEmitter(effectsSheet, {
@@ -195,13 +347,28 @@ smoke.stop() // current particles keep moving and fading on update
 smoke.clear() // remove live particles immediately
 ```
 
-- `capacity` is an integer from 1 to 4,096 and defaults to 128. At capacity, new particles replace the oldest. The emitter exposes `count` and `emitting`.
-- `rate` is a whole number of particles per second from 0 to 4,096. It defaults to zero. `start()` is repeatable and has no effect at rate zero. `stop()` resets the emission interval. `clear()` keeps the current start or stop state. `remove()` releases the group and its sheet reference.
-- Supply a lifetime greater than zero and at most 60 seconds. A particle expires when its age reaches the lifetime. Frame, velocity, spread and seed default to zero. Each velocity varies by up to the nonnegative spread on its axis. Velocities and spreads use pixels per second. A seed from 0 to 2³²−1 reproduces the same random samples for the same emission sequence.
-- Particles spawn at the emitter's position at the call to `burst()` or `scene.update()`. Moving the emitter changes future births. Existing particles keep their own positions and follow the layer's scroll factor. Opacity fades linearly from the emitter's opacity and uses the existing PNG alpha, alpha depth and blending rules.
-- Skip scene updates to pause both emission and aging. A hidden emitter still updates. See the [star and smoke example](../demo/world.ts).
+Particles spawn at the emitter's position at the call to `burst()` or `scene.update()`. Moving the emitter changes future births. Existing particles keep their own positions and follow the layer's scroll factor. Opacity fades linearly from the emitter's opacity and uses the existing PNG alpha, alpha depth and blending rules.
+
+Call `scene.update(seconds)` to advance the simulation. Repeated draws leave it unchanged. Skip scene updates to pause both emission and aging. A hidden emitter still updates. See the [star and smoke example](../demo/world.ts).
 
 ## Lighting and shadows
+
+**`scene.setLighting(options?: Lighting): void`**
+
+Lighting starts disabled. Call without arguments to disable it again. Pass an object to enable lighting. Spritr copies the settings and lights on each call. To move a lantern, supply its current coordinates before each draw.
+
+| Lighting field | Default | Values |
+| --- | --- | --- |
+| `ambient` | 0.25 | Base strength from 0 to 1. |
+| `mode` | `'palette'` | `'palette'` or `'continuous'`. |
+| `lights` | `[]` | Up to 16 point lights. |
+
+| PointLight field | Default | Values |
+| --- | --- | --- |
+| `x`, `y` | Required | Finite world coordinates. |
+| `radius` | Required | More than 0 and at most 1,024 virtual pixels. |
+| `strength` | 1 | Number from 0 to 1. |
+| `shadows` | `true` | Set to false to ignore blockers. |
 
 ```ts
 const wallTiles = await screen.loadSpriteSheet('terrain.png', { frameWidth: 16, frameHeight: 16 })
@@ -218,12 +385,20 @@ scene.draw()
 scene.setLighting() // disable
 ```
 
-Lighting is off by default. Set lighting before drawing. Spritr copies the settings and lights on each call. Pass the current point coordinates each frame to move a lantern. World layers receive lighting by default. Use `scene.addLayer({ lit: false })` to keep a layer’s original colours and exclude its tiles from shadow casting. The layer still scrolls, blends and draws in world order. The read-only `layer.lit` flag is always false for screen layers. With lighting enabled, screen layers are drawn afterward in their own insertion order. With lighting disabled, the scene uses the original insertion order across all layers. The display preset applies to the finished frame.
+### Lighting order
+
+With lighting enabled, world layers draw first, then screen layers. Each group preserves insertion order. With lighting disabled, the scene uses the original insertion order across all layers. The display preset applies to the finished frame.
+
+Use `scene.addLayer({ lit: false })` to preserve a world layer’s original colours and exclude its tiles from shadow casting. The layer still scrolls, blends and draws in world order.
 
 Spritr shades each lit source pixel before alpha blending. Unlit source colours and the clear colour at palette index zero are unaffected by shading. For example, smoke can darken in shadow while the unlit scenery seen through it keeps its colour. An empty layer has no effect on the frame.
 
-Each point uses world coordinates, a positive radius up to 1,024 virtual pixels, and optional strength from 0 to 1 (default 1). Ambient strength also uses 0 to 1 (default 0.25). Use up to 16 lights. Spritr projects each light with the camera and current rounding, then samples from pixel centre to pixel centre. Light strength falls linearly to zero at the radius. Contributions add to ambient and cap at 1.
+Spritr projects each light with the camera and current rounding, then samples from pixel centre to pixel centre. Light strength falls linearly to zero at the radius. Contributions add to ambient and cap at 1.
+
+### Shadow casting
 
 List solid frame IDs in `solidTiles` on tilemaps. Visible maps on lit layers cast shadows from those cells independently of their texture or opacity, and require full scroll on both axes when `solidTiles` is supplied with IDs. Screen layers and unlit world layers accept valid solid IDs and ignore them when rendering. Sprites and particles follow their layer’s lighting setting. A ray crossing an intervening cell or touching its corner is blocked. The source and destination cells are exempt so a light can illuminate the wall surface and emit from its own cell. Set `shadows: false` on a light to ignore blockers. Map edges are open.
+
+### Colour matching
 
 `continuous` rounds shaded encoded RGB channels to bytes. `palette` (the default) maps those bytes to the nearest palette colour at the shading step using the same match as strict blending. All blending follows `screen.settings.quantizeBlending`. For palette membership across the final game pixels, use palette lighting, strict blending and Pixel Perfect together. [The Lantern Pass scene lab](../demo/world.ts) exposes all three controls.

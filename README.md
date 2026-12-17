@@ -2,9 +2,11 @@
 
 Spritr is a TypeScript library for drawing pixel art in a browser with WebGPU. Choose a virtual resolution and one of five indexed colour depths. Draw backgrounds, sprites and bitmap text from a shared palette. Spritr scales the scene in whole steps to keep pixels sharp.
 
-[Play Moonwake](https://ahdxb.github.io/Spritr/) · [Download v2.0.0](https://github.com/ahdxb/Spritr/releases/download/v2.0.0/spritr-2.0.0.zip) · [Getting started](docs/START.md) · [API reference](docs/API.md) · [Essays](https://ahdxb.github.io/Spritr/essays/)
+[Play Moonwake](https://ahdxb.github.io/Spritr/) · [Download v2.1.0](https://github.com/ahdxb/Spritr/releases/download/v2.1.0/spritr-2.1.0.zip) · [Getting started](docs/START.md) · [API reference](docs/API.md) · [Essays](https://ahdxb.github.io/Spritr/essays/)
 
-**v2.0.0** adds five retro display effects, tilemaps, parallax, particles and lighting with hard shadows. See the [release notes and v1 upgrade guide](docs/RELEASE.md). The [test record](docs/TESTING.md) covers Mac results and simulated screen sizes. Physical iPhone and iPad checks remain deferred.
+**v2.1.0** adds browser TypeScript declarations, editor documentation and a named `Screen` type. Existing drawing code, timing and display defaults stay the same. See the [release notes and upgrade guide](docs/RELEASE.md) and [test results](docs/TESTING.md). Physical iPhone and iPad checks remain deferred.
+
+The GitHub release ZIP includes TypeScript source and a ready-to-use browser module. Copy `browser/spritr.js` and `browser/LICENSES.txt` together. For TypeScript, also copy `browser/spritr.d.ts` and the entire `browser/types/` folder. There is no official npm package.
 
 [Watch Lantern Pass](https://ahdxb.github.io/Spritr/world.html) or try its [scene lab](https://ahdxb.github.io/Spritr/world.html?lab). Follow the [Developer Guide](docs/guide/index.md) to build the one-minute story in twelve chapters.
 
@@ -41,13 +43,13 @@ npm run build:pages
 node scripts/check-release.mjs
 ```
 
-The first command creates `release/spritr-2.0.0.zip` with source, documentation, a browser module and a first frame example. It packages working copies of tracked project files. The second replaces `dist/` with the GitHub Pages site for `/Spritr/`. The last checks both outputs in installed Chrome. These commands publish nothing.
+The first command creates a versioned ZIP under `release/` with source, documentation, a browser module and a first frame example. It packages working copies of tracked project files. The second replaces `dist/` with the GitHub Pages site for `/Spritr/`. The last checks both outputs in installed Chrome. These commands publish nothing.
 
 ## Documentation
 
-- [API reference and first frame](docs/API.md) covers the frozen v2 interface.
+- [API reference and first frame](docs/API.md) covers the interface in this checkout. See also the [v2.1.0 reference](https://github.com/ahdxb/Spritr/blob/v2.1.0/docs/API.md).
 - [Tests and device results](docs/TESTING.md) includes the outstanding iPhone and iPad checks.
-- [Project history](PROJECT.md) explains the design principles and v2 roadmap.
+- [Project overview](PROJECT.md) explains the design principles, scope and current status.
 
 ## Licensing
 

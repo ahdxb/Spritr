@@ -1,13 +1,16 @@
 import type { TileGrid } from './tilemap'
 
+/** A world-space source with linear falloff. Strength defaults to 1 and shadows to true. */
 export interface PointLight {
   x: number
   y: number
+  /** Positive radius up to 1,024 virtual pixels. */
   radius: number
   strength?: number
   shadows?: boolean
 }
 
+/** Ambient strength (default 0.25) and up to 16 additive lights. Defaults to palette shading. */
 export interface Lighting {
   ambient?: number
   lights?: readonly PointLight[]

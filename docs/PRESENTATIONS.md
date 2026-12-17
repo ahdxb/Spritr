@@ -25,4 +25,4 @@ Keep each slider and its live result in view together. Show the result at the po
 
 ## Publication
 
-All seven pages were published together on 17 December 2026 in [Pages commit a370168](https://github.com/ahdxb/Spritr/commit/a37016849285e07e893f415d09812d7d51aca7d6). The local Pages build includes the tracked contents page and essay index files. See the [verification record](TESTING.md#educational-essays).
+All seven pages were published together on 17 December 2026 in [Pages commit a370168](https://github.com/ahdxb/Spritr/commit/a37016849285e07e893f415d09812d7d51aca7d6). The local Pages build includes the tracked contents page and essay index files. See the [verification record](TEST-HISTORY.md#educational-essays).

@@ -108,11 +108,11 @@ In `demo/lantern-workshop/shot.ts`, add the star using the supplied [PNG helper]
 
 <!-- workshop: create demo/lantern-workshop/shot.ts -->
 ```ts
-import type { Spritr } from '../../src'
+import type { Screen } from '../../src'
 import { colours } from '../story-art'
 import { loadPng } from '../guide/png'
 
-export async function buildShot(screen: Awaited<ReturnType<typeof Spritr.create>>) {
+export async function buildShot(screen: Screen) {
   const star = await loadPng(screen, colours, 3, 3, [
     [1, 0, 13], [0, 1, 13], [1, 1, 15], [2, 1, 13], [1, 2, 13],
   ])

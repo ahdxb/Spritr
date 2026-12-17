@@ -1,16 +1,16 @@
 // Run with node --expose-gc tests/world-benchmark.mjs on Node 26.
 import { registerHooks } from 'node:module'
 import { execFileSync } from 'node:child_process'
-import { palette } from '../demo/world-art.ts'
 
 registerHooks({
   resolve(specifier, context, next) {
-    if (context.parentURL?.includes('/src/') && /^\.\/\w+$/.test(specifier))
+    if (context.parentURL?.match(/\/(src|demo)\//) && /^\.\/\w+$/.test(specifier))
       return next(specifier + '.ts', context)
     return next(specifier, context)
   },
 })
 
+const { palette } = await import('../demo/world-art.ts')
 const { drawing } = await import('../src/drawing.ts')
 const { policies } = await import('../src/blending.ts')
 const { createScene } = await import('../src/scene.ts')

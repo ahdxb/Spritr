@@ -38,7 +38,7 @@ Remove items or layers when their work is finished. Dispose the scene for a comp
 - Keep PNG encoding and loading outside the render loop. Reuse the same sheet across sprites. If a game loads only a subset of the artwork, give it a loader for that subset. The tutorial uses a shared story bundle for convenience.
 - Reuse scene objects and mutate their coordinates, opacity and frame. In the film, the 100 firefly sprites are allocated once and updated from story time. Emitters similarly have a fixed-capacity pool.
 - Use the map’s `tilesDrawn` and an emitter’s `count` to understand live work. Compare lighting off and on at the same timestamp and scene layout. Test at the intended virtual resolution and presentation size. A CPU measurement of `scene.draw()` includes composition and command submission, with GPU work still asynchronous.
-- At 60 Hz the whole frame budget is about 16.7 ms. It includes browser work and the rest of your game. The [lighting measurements](../TESTING.md#lighting-cost) record CPU comparisons on one Mac at 256×144. Measure on target devices before setting a scene budget.
+- At 60 Hz the whole frame budget is about 16.7 ms. It includes browser work and the rest of your game. The [lighting measurements](../TEST-HISTORY.md#lighting-cost) record CPU comparisons on one Mac at 256×144. Measure on target devices before setting a scene budget.
 
 **Try it.** Remove the keeper, then release the scene. Resize the window. The same last frame returns at the new integer scale because the display still owns it. Reload the chapter to recreate the scene and its cast.
 

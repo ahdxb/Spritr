@@ -1,13 +1,13 @@
 import { displayUniforms, type Display } from './display'
 export { displayDefaults, type Display } from './display'
 import { policies, type Settings } from './blending'
-import { createScene } from './scene'
+import { createScene, type Scene } from './scene'
 export type { Settings } from './blending'
 export type { Scene, Layer, Sprite, Tilemap, Emitter } from './scene'
 export type { TilemapData } from './tilemap'
 export type { ParticleOptions } from './particles'
 export type { Lighting, PointLight } from './lighting'
-import { drawing, type Grid, type Draw, type FrameDraw } from './drawing'
+import { drawing, type Asset, type Grid, type Draw, type FrameDraw } from './drawing'
 import { decode, fetchAsset } from './load'
 import { resolvePalette, type Mode } from './palette'
 export { defaultPalette, type Depth, type Mode } from './palette'
@@ -17,8 +17,32 @@ import { fit, physicalSize, type Resolution } from './viewport'
 
 const ownedCanvases = new WeakSet<HTMLCanvasElement>()
 
+/** A virtual screen with its own palette, assets and WebGPU canvas. */
+export type Screen = {
+  /** Current canvas bounds and integer scale. A scale of zero means the frame cannot fit. */
+  readonly viewport: ReturnType<typeof fit>
+  /** Load a palette-compatible PNG for this screen. */
+  loadImage(url: string): Promise<Asset<'image'>>
+  /** Split a PNG into equal frames numbered from zero in row order. */
+  loadSpriteSheet(url: string, grid: Grid): Promise<Asset<'sheet'>>
+  /** Load a font descriptor and resolve its image relative to the descriptor URL. */
+  loadBitmapFont(url: string): Promise<Asset<'font'>>
+  /** Clear to palette index zero and draw one frame synchronously. */
+  drawFrame(callback: (draw: Draw) => void): void
+  /** Re-present the last frame with a new display preset. */
+  setDisplay(options: Display): void
+  /** Rounding and blending can change between frames. Alpha depth is fixed at creation. */
+  settings: ReturnType<typeof policies>
+  /** Create a retained scene sharing this screen's assets and settings. */
+  createScene(): Scene
+  /** Release all screen resources and make the canvas available for reuse. Safe to repeat. */
+  dispose: () => void
+}
+
+/** Entry point for creating a Spritr screen. */
 export const Spritr = {
-  async create(canvas: HTMLCanvasElement, options: Resolution & Mode & Settings) {
+  /** Reserve a canvas and initialise WebGPU for the chosen virtual resolution and palette. */
+  async create(canvas: HTMLCanvasElement, options: Resolution & Mode & Settings): Promise<Screen> {
     const size = { virtualWidth: options.virtualWidth, virtualHeight: options.virtualHeight }
     for (const [name, value] of Object.entries(size)) {
       if (!Number.isSafeInteger(value) || value < 1) throw RangeError(name + ' must be a positive integer.')

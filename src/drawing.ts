@@ -1,16 +1,24 @@
 import { mixer, policies } from './blending'
 import type { TileGrid } from './tilemap'
 import { lightSampler, type LightingState, type Occluder, type ShadowGrid } from './lighting'
+/** Positive frame dimensions in pixels. Frames must divide the PNG exactly. */
 export interface Grid { frameWidth: number; frameHeight: number }
+/** Opacity from 0 to 1, multiplied by PNG alpha. Defaults to 1. */
 export interface Paint { opacity?: number }
+/** Optional reflection within the frame. Both axes default to false. */
 export interface Flip extends Paint { flipX?: boolean; flipY?: boolean }
+/** Screen-owned handle. Dispose it when finished. Retained objects keep their own references. */
 export interface Asset<K extends string> { readonly kind: K; dispose(): void }
 type Picture = Asset<'image'>
 type Sheet = Asset<'sheet'>
 type Font = Asset<'font'>
+/** Direct drawing commands, valid only inside the synchronous drawFrame callback. */
 export interface Draw {
+  /** Draw a complete image at its top-left corner in virtual pixels. */
   image(image: Picture, x: number, y: number, flip?: Flip): void
+  /** Draw a zero-based sheet frame in virtual pixels. */
   sprite(sheet: Sheet, frame: number, x: number, y: number, flip?: Flip): void
+  /** Draw bitmap text at the supplied virtual coordinates. */
   text(font: Font, value: string, x: number, y: number, paint?: Paint): void
 }
 export interface FrameDraw extends Draw {
@@ -89,6 +97,26 @@ export function drawing(width: number, height: number, palette: number[], settin
     return { handle: own(kind, raster), count: raster.pixels.length / raster.frameWidth / raster.frameHeight }
   }
 
+  // Clip once at the snapped map origin. Every cell shares that projection.
+  function drawTiles(
+    r: Raster, { columns, rows, cells }: TileGrid, x: number, y: number, paint: Paint,
+    blit: (r: Raster, frame: number, x: number, y: number, paint: Paint) => void,
+  ) {
+    const { frameWidth: w, frameHeight: h } = r
+    const left = Math.max(0, Math.floor(-x / w)), right = Math.min(columns, Math.ceil((width - x) / w))
+    const top = Math.max(0, Math.floor(-y / h)), bottom = Math.min(rows, Math.ceil((height - y) / h))
+    let drawn = 0
+    for (let row = top; row < bottom; row++) {
+      for (let col = left; col < right; col++) {
+        const id = cells[row * columns + col]
+        if (id === -1) continue
+        blit(r, id, x + col * w, y + row * h, paint)
+        drawn++
+      }
+    }
+    return drawn
+  }
+
   function compose(callback: (draw: FrameDraw) => void) {
     check()
     if (active) throw Error('Nested frame.')
@@ -142,23 +170,9 @@ export function drawing(width: number, height: number, palette: number[], settin
           const maps = blockers ??= []
           maps.push({ ...grid, x: snap(x, mode), y: snap(y, mode), w, h })
         },
-        tilemap(asset, { columns, rows, cells }, x, y, paint) {
+        tilemap(asset, grid, x, y, paint) {
           const r = get(asset,'sheet')
-          const { frameWidth: w, frameHeight: h } = r
-          x = snap(x, mode)
-          y = snap(y, mode)
-          const left = Math.max(0, Math.floor(-x / w)), right = Math.min(columns, Math.ceil((width - x) / w))
-          const top = Math.max(0, Math.floor(-y / h)), bottom = Math.min(rows, Math.ceil((height - y) / h))
-          let drawn = 0
-          for (let row = top; row < bottom; row++) {
-            for (let col = left; col < right; col++) {
-              const id = cells[row * columns + col]
-              if (id === -1) continue
-              blit(r, id, x + col * w, y + row * h, paint)
-              drawn++
-            }
-          }
-          return drawn
+          return drawTiles(r, grid, snap(x, mode), snap(y, mode), paint, blit)
         },
         setLit(value) { lit = value },
         light(state, camera) {

@@ -1,9 +1,17 @@
+// Extract a packed channel, then expand to the nearest byte for both palette creation and matching.
+export function expandChannel(value: number, mask: number) {
+  return Math.round((value & mask) * 255 / mask)
+}
+
+/** Indexed colour depth in bits per pixel. */
 export type Depth = 1 | 2 | 4 | 8 | 16
+/** Select a built-in palette or provide exactly `2 ** colorDepth` packed RGB colours. */
 export interface Mode {
   colorDepth: Depth
   palette: 'default' | readonly number[]
 }
 
+/** Return a fresh array of 0xRRGGBB colours for the chosen depth. */
 export function defaultPalette(depth: Depth): number[] {
   switch (depth) {
     case 1: return [0, 0xffffff]
@@ -15,9 +23,8 @@ export function defaultPalette(depth: Depth): number[] {
     case 8:
     case 16: {
       const [r,g,b] = depth === 8 ? [7,7,3] : [31,63,31]
-      const level = (value: number, max: number) => Math.round((value & max) * 255 / max)
       return Array.from({ length: 2 ** depth }, (_, i) =>
-        level(i / ((b+1)*(g+1)), r) << 16 | level(i / (b+1), g) << 8 | level(i, b))
+        expandChannel(i / ((b+1)*(g+1)), r) << 16 | expandChannel(i / (b+1), g) << 8 | expandChannel(i, b))
     }
     default: throw RangeError('Invalid colorDepth.')
   }
