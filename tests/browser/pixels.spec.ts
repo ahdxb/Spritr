@@ -42,6 +42,13 @@ test('exact fit, odd bars, too small and automatic recovery', async ({ page }) =
 for (const [width,height,dpr] of [[390,844,3],[820,1180,2]]) {
   test.describe('simulated ' + width, () => {
     test.use({ deviceScaleFactor: dpr, viewport: { width, height } })
+    test('A/B at both viewport sizes', async ({page}) => {
+      await page.goto('/tests/safari.html?viewport')
+      await expect(page.locator('pre')).toContainText('PASS all 10 palettes', {timeout:15000})
+      await page.setViewportSize({width:height,height:width})
+      await page.reload()
+      await expect(page.locator('pre')).toContainText('PASS all 10 palettes', {timeout:15000})
+    })
     test('portrait, landscape, small and restore', async ({ page }) => {
       await page.goto('/bay.html')
       await expect(page.locator('p')).toBeHidden()

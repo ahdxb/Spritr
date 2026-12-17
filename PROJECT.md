@@ -2,7 +2,7 @@
 
 Spritr is a lightweight TypeScript graphics framework for pixel art games. It gives developers a configurable virtual display with a fixed resolution and a shared palette. This is a learning project in AI-assisted development that we plan to share on GitHub and LinkedIn.
 
-**Current status** — Phases 1–4 are complete. The [Moonwake showcase](README.md#run-locally) is playable. The [v0.4 API](docs/API.md) includes direct drawing, retained scenes and shared rendering settings. [Physical iPhone and iPad checks](docs/TESTING.md#deferred-device-checks) remain deferred.
+**Current status** — Phase 5 is complete. The v0.9 release candidate is ready for Phase 6 publication work. The [Moonwake showcase](README.md#run-locally) is playable. The [frozen v1 API](docs/API.md) includes direct drawing, retained scenes and shared rendering settings. [Physical iPhone and iPad checks](docs/TESTING.md#deferred-device-checks) remain deferred.
 
 **Success for v1** means the same interactive game runs with pixel-perfect rendering at multiple canvas sizes on every target. Safari 26+ on Apple Silicon Macs, iOS 26+ and iPadOS 26+ is primary. Current stable Chrome on Apple Silicon Macs is secondary. The demo checks for WebGPU at startup. Native macOS support can be reconsidered after v1.
 
@@ -62,7 +62,7 @@ See [direct drawing](docs/API.md#draw-a-frame) and [retained scenes](docs/API.md
 | 2 · v0.2 | Rendering library A, five indexed modes, asset loading and disposal, Sunset Bay demo | Complete |
 | 3 · v0.3 | Graphics framework B and game-wide rendering settings. See [Phase 3 checks](#phase-3-checks). | Complete |
 | 4 · v0.4 | Build a playable showcase with touch controls, animated background and independent toggles for rounding and blend quantisation. Include small feature examples. Use the demo to identify awkward API calls. | Complete |
-| 5 · v0.9 | Check the demo and A/B pixel equivalence on every target, including both mobile orientations. Benchmark frame time and resource use, optimise where needed, review consistency and freeze the public API. | 3–5 days |
+| 5 · v0.9 | Check the demo and A/B pixel equivalence on every target, including both mobile orientations. Benchmark frame time and resource use, optimise where needed, review consistency and freeze the public API. | Complete, physical mobile checks deferred |
 | 6 · v1.0 | Publish a licensed GitHub repository, downloadable release, live demo, getting started guide, build instructions, API reference and LinkedIn retrospective. | 1–2 days |
 
 ### Phase 3 checks
@@ -78,4 +78,10 @@ Keep dependencies minimal. Use npm, Vite, TypeScript, Vitest and Playwright with
 
 [Moonwake](demo/moon.ts) uses B for the lake, animated sky, boat and falling objects. The demo owns input, elapsed time, HTML controls and [round rules](demo/round.ts). Pausing time while continuing to draw makes the two switches easy to compare. Shared artwork worked well for spawning and removing stars. The demo must keep the sheet handle for spawning, while it can release the background handles immediately.
 
-**Proposal for later review.** New stars repeat the same animation definition. Consider reusable animation definitions if more games repeat this pattern. No API change is agreed. Performance, mobile validation and API freeze remain Phase 5 work.
+**Proposal for later review.** New stars repeat the same animation definition. Consider reusable animation definitions if more games repeat this pattern. This proposal stays outside v1.
+
+### Phase 5 findings
+
+The [API review](docs/API.md) kept the v0.4 entry point and signatures. A and B share opacity, flips, settings and asset kinds. Direct draws supply a frame each time and retained sprites own playback. Keeping this distinction avoids a second animation API. The v1 contract is frozen.
+
+[Measurements and target coverage](docs/TESTING.md#phase-5) include exact 16-bit lookup, first-use costs, gameplay and both simulated orientations. Chrome and Mac Safari passed A/B comparisons. Physical mobile Safari remains unverified. No release has been published.

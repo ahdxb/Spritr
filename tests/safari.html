@@ -29,8 +29,13 @@ report.textContent = navigator.userAgent + '\nDPR ' + devicePixelRatio + '\n'
 try {
   const size = { virtualWidth: 320, virtualHeight: 180 }
   // Measure layout independently so we can diagnose simulators without a GPU.
-  const sizes = [[320,180],[501,301],[64,40],[660,390]]
-  for (const [w,h] of sizes) {
+  // Separate static readback from resize checks when Safari suspends animation frames.
+  const fixed = location.search === '?fixed'
+  const sizes = fixed ? [[390,844],[844,390],[820,1180],[1180,820]]
+    : [[320,180],[501,301],[64,40],[660,390]]
+  if (fixed) report.textContent += 'Fixed canvases only, no resize checks\n'
+  if (location.search === '?viewport') sizes.push([innerWidth,innerHeight])
+  if (!fixed) for (const [w,h] of sizes) {
     canvas.style.width = w + 'px'
     canvas.style.height = h + 'px'
     const box = await new Promise(resolve => {
@@ -49,13 +54,18 @@ try {
   }
   report.textContent += 'Checking WebGPU pixels…\n'
   const image = reference(await pixels('boats'), await pixels('font'))
-  const spritr = await Spritr.create(canvas, { ...size, colorDepth: 4, palette: 'default' })
-  const draw = await loadBay(spritr)
+  let spritr, draw
   for (const [w,h] of sizes) {
     canvas.style.width = w + 'px'
     canvas.style.height = h + 'px'
-    await frame()
-    await frame()
+    if (!spritr || fixed) {
+      spritr = await Spritr.create(canvas, { ...size, colorDepth: 4, palette: 'default' })
+      draw = await loadBay(spritr)
+    }
+    if (!fixed) {
+      await frame()
+      await frame()
+    }
     const width = Math.round(w * devicePixelRatio)
     const height = Math.round(h * devicePixelRatio)
     const scale = Math.floor(Math.min(width / 320, height / 180))
@@ -78,10 +88,17 @@ try {
       }
     }
     report.textContent += `PASS ${width}×${height} at ${scale}×\n`
+    if (fixed) {
+      await compare(spritr,canvas)
+      report.textContent += 'PASS A/B and repeat draws\n'
+      spritr.dispose()
+    }
   }
-  await compare(spritr,canvas)
-  report.textContent += 'PASS A/B and repeat draws\n'
-  spritr.dispose()
+  if (!fixed) {
+    await compare(spritr,canvas)
+    report.textContent += 'PASS A/B and repeat draws\n'
+    spritr.dispose()
+  }
   await checkAlpha(canvas)
   report.textContent += 'PASS translucent PNGs\n'
   await checkModes()

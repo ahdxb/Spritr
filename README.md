@@ -2,7 +2,9 @@
 
 Spritr is a TypeScript library for drawing pixel art in a browser with WebGPU. Choose a virtual resolution and one of five indexed colour depths. Draw backgrounds, sprites and bitmap text from a shared palette. Spritr scales the scene in whole steps to keep pixels sharp.
 
-**v0.4 · Moonwake** is a 256×144 game with an original 16-colour palette. Catch 12 gold stars and avoid pink mines. Three hits end the round.
+**v0.9 release candidate** freezes the v1 API and speeds up strict blending for RGB565 and custom 16-bit palettes. See the [benchmark and browser results](docs/TESTING.md#phase-5), including first-use costs and outstanding physical device checks.
+
+**Moonwake** is a 256×144 game with an original 16-colour palette. Catch 12 gold stars and avoid pink mines. Three hits end the round.
 
 ![Moonwake running in Chrome](docs/screenshots/moonwake.png)
 
@@ -29,6 +31,6 @@ Run `npm run build` to build the demo and browser checks in `dist/`. Serve that 
 
 ## Documentation
 
-- [API reference and first frame](docs/API.md) covers the working v0.4 library.
+- [API reference and first frame](docs/API.md) covers the frozen v1 interface.
 - [Tests and device results](docs/TESTING.md) includes the outstanding iPhone and iPad checks.
 - [Project plan](PROJECT.md) covers the v1 goals, architecture and roadmap.

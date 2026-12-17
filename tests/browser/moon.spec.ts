@@ -31,8 +31,8 @@ test('play, catch, pause and independently compare rendering policies', async ({
   if (process.env.CAPTURE) await page.screenshot({path:'docs/screenshots/moonwake.png'})
 })
 
-test.describe('simulated touch',()=>{
-  test.use({hasTouch:true,viewport:{width:390,height:844},deviceScaleFactor:3})
+for (const [width,height,dpr] of [[390,844,3],[820,1180,2]]) test.describe('simulated touch '+width,()=>{
+  test.use({hasTouch:true,viewport:{width,height},deviceScaleFactor:dpr})
   test('steer, pause and rotate',async({page})=>{
     await page.goto('/')
     await expect(page.locator('#play')).toBeEnabled()
@@ -52,8 +52,8 @@ test.describe('simulated touch',()=>{
       const {width,height} = await canvas.evaluate((c:HTMLCanvasElement)=>({width:c.width,height:c.height}))
       const scale = Math.floor(Math.min(width/256,height/144))
       expect(scale).toBeGreaterThan(0)
-      const left = Math.round(box.x*3)+Math.floor((width-256*scale)/2)
-      const top = Math.round(box.y*3)+Math.floor((height-144*scale)/2)
+      const left = Math.round(box.x*dpr)+Math.floor((width-256*scale)/2)
+      const top = Math.round(box.y*dpr)+Math.floor((height-144*scale)/2)
       const shot = PNG.sync.read(await page.screenshot({scale:'device'}))
       let outside = 0
       for(let y=top+2*scale;y<top+38*scale;y++) {
@@ -65,9 +65,41 @@ test.describe('simulated touch',()=>{
       expect(outside).toBe(0)
     }
     await checkSky()
-    await page.setViewportSize({width:844,height:390})
+    await page.setViewportSize({width:height,height:width})
     await checkSky()
     await expect(page.locator('#left')).toBeInViewport()
     await expect(page.locator('canvas')).toBeInViewport()
+    await page.locator('#play').tap()
+    await page.locator('#left').tap()
+    await expect(page.locator('#play')).toHaveText('Pause')
   })
+})
+
+test('finish a round, replay and report frame intervals',async({page})=>{
+  test.setTimeout(60000)
+  // Centre all drops. Two stars per mine means defeat after six catches.
+  await page.addInitScript(()=>{ Math.random = ()=>.5 })
+  await page.goto('/')
+  await page.locator('#play').click()
+  for (const mode of ['free','strict']) {
+    if (mode==='strict') await page.locator('#mix').click()
+    const times = await page.evaluate(async()=>{
+      const intervals: number[] = []
+      let last = await new Promise<number>(requestAnimationFrame)
+      for (let i=0;i<120;i++) {
+        const now = await new Promise<number>(requestAnimationFrame)
+        intervals.push(now-last)
+        last = now
+      }
+      return intervals.sort((a,b)=>a-b)
+    })
+    console.log(mode, 'rAF ms median/p95/max', times[59], times[113], times[119])
+  }
+  await expect(page.locator('#play')).toHaveText('Replay',{timeout:30000})
+  await expect(page.locator('output')).toContainText('6 / 12')
+  await expect(page.locator('p')).toHaveText('Out of lives')
+  await page.locator('#play').click()
+  await expect(page.locator('output')).toContainText('0 / 12')
+  await expect(page.locator('strong')).toHaveText('♥♥♥')
+  await expect(page.locator('#play')).toHaveText('Pause')
 })

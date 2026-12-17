@@ -13,6 +13,52 @@ npm run test:chrome
 
 The build writes the pages to `dist/`. Playwright uses installed Google Chrome and starts Vite if needed. The screenshot tests compare every RGB pixel with the original image or black bars. Open [the Safari checks](http://127.0.0.1:5173/tests/safari.html) in Safari with the development server running. The page first checks physical canvas measurements and integer scales at four sizes. It then presents at each size and compares canvas readback with the source. Look for four size passes followed by PASS A/B and repeat draws, PASS translucent PNGs and PASS all 10 palettes. Layout lines alone confirm sizing.
 
+## Phase 5
+
+17 December 2026 · v0.9 release candidate · Apple Silicon Mac. Type check, production build, 70 unit tests and 16 installed Chrome tests passed. Run `npm run test:chrome -- --workers=1` for the recorded configuration.
+
+- Chrome headless passed Sunset Bay screenshot comparisons, resize recovery, startup and lifecycle checks. Moonwake caught a star, paused, changed pixels independently with each switch, restored the original frame and resumed. A controlled round with centred drops ended at six stars and zero lives. Replay restored zero stars and three lives. Unit tests cover both outcomes.
+- Chrome **simulations** used 390×844 DPR 3 and 820×1180 DPR 2 and their landscape counterparts. Both demos resized live. Moonwake passed strict sky sampling in both orientations and resumed in landscape. The [viewport check](http://127.0.0.1:5173/tests/safari.html?viewport) adds a full viewport canvas and runs A/B after a fresh load in each orientation. [A/B](../tests/equivalence.ts) compares all RGBA bytes at two animation times with fractional camera offsets, both rounding rules and both blend modes, drawing each retained frame twice.
+- **After the bounding-box fix**, installed Mac Safari 27.2 at DPR 2 passed the unchanged [fixed canvas checks](http://127.0.0.1:5173/tests/safari.html?fixed). Sunset Bay reference pixels, A/B equivalence and repeat draws passed at every simulated size. Phone portrait and landscape measured 780×1688 (2×) and 1688×780 (4×). Tablet portrait and landscape measured 1640×2360 (5×) and 2360×1640 (7×). Each size used a fresh display on the Mac. Translucent PNGs and all ten palettes passed.
+- **Live resize rerun.** The standard page stalled before the first layout report on repeated attempts. A diagnostic in Safari reported a hidden document, zero animation frames and a working ResizeObserver. A temporary copy resolved layout directly from ResizeObserver and replaced each animation-frame wait with a 250 ms timer. The same display passed layout and RGB readback at 640×360 (2×), 1002×602 (3×), 128×80 (0×) and 1320×780 (4×), including recovery. A/B and repeat draws at the final size, translucent PNGs and all ten palettes passed. The unmodified animation-frame sequence remains unconfirmed after the fix.
+- **16-bit search rerun.** A temporary Safari probe imported the updated mixer and ran the 13 strict planes batches described below. The checksum was 560049920. All 442 queries sampled at every 31st offset in each batch matched an exhaustive scan. This directly exercised the custom search alongside the 4-bit A/B scene.
+- **Before the fix**, Mac Safari passed the standard live resize sequence and restored Sunset Bay from 0× to 8×. Moonwake caught the first star, paused and changed both switch states. Right arrow started another round and missed the centre star. After left input the round eventually ended at five stars. Replay reset the score and all lives. Independent switch pixel effects in Moonwake were confirmed in Chrome only.
+- No new iOS or iPadOS simulator runs. [Physical device verification](#deferred-device-checks) remains deferred, including touch, live rotation and device performance.
+
+### Performance
+
+Run from the project root with Node 26.14.0 and the baseline commit available locally. The first command reads the original modules with Git without changing the checkout.
+
+```sh
+node --expose-gc tests/benchmark.mjs b6b5bcd
+node --expose-gc tests/benchmark.mjs
+```
+
+[CPU benchmark](../tests/benchmark.mjs), milliseconds per stage or batch of 1,024 blends. Each palette runs in a fresh Node process with 8-bit alpha. The **split** rows record the uncommitted Phase 5 implementation measured before the review fix. The two commands reproduce v0.4 and the current **box** implementation. Each row is one run. Memory is approximate retained heap plus array buffer growth after forced GC, including palette, index map and cache, before clearing. It excludes GPU and peak temporary allocations.
+
+- RGB565 and custom (low 24 bits of i × 0x9e3779) start with `mix((i*97)%65536,65535,128,true)` for i = 0…1023. Warm immediately repeats cold. The next 100 batches vary both indices.
+- Planes uses red 0 for the first half and 255 for the second, green i mod 256 and blue round(((i >> 8) & 127) × 255 / 127). For f = 0…12 the benchmark times `mix(i*97%32768,65535,122+f,true)`. Batch zero is cold. Changing statistics cover the next 12 batches, so nearest-rank p95 equals maximum. Warm repeats batch zero after all 13. Free repeats batch zero unrestricted for each palette.
+
+| Palette | Palette + map | Mixer setup | Cold | Warm | Changing median / p95 / max | Free | MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| RGB565 v0.4 | 3.84 | 0.020 | 38.05 | 0.075 | 33.64 / 37.85 / 38.52 | 0.094 | 3.23 |
+| RGB565 split | 3.74 | 0.530 | 0.20 | 0.082 | 0.014 / 0.037 / 0.161 | 0.067 | 2.37 |
+| RGB565 box | 3.91 | 0.579 | 0.19 | 0.083 | 0.015 / 0.036 / 0.169 | 0.067 | 2.37 |
+| Custom v0.4 | 3.61 | 0.017 | 36.81 | 0.083 | 33.79 / 36.28 / 36.85 | 0.080 | 3.23 |
+| Custom split | 3.58 | 0.049 | 8.81 | 0.104 | 0.400 / 0.554 / 1.784 | 0.064 | 3.92 |
+| Custom box | 3.74 | 0.077 | 9.51 | 0.080 | 0.407 / 0.616 / 2.221 | 0.166 | 4.02 |
+| Planes v0.4 | 3.79 | 0.015 | 41.83 | 0.089 | 41.03 / 41.41 / 41.41 | 0.086 | 2.79 |
+| Planes split | 3.75 | 0.044 | 79.59 | 0.138 | 71.55 / 73.19 / 73.19 | 0.090 | 3.31 |
+| Planes box | 3.77 | 0.035 | 7.04 | 0.077 | 0.342 / 0.611 / 0.611 | 0.069 | 3.38 |
+
+The original split test ignored distance already required on other axes. Halfway between red planes it searched much of each plane. The fix stores two packed RGB corners per subtree, visits the nearer box first and prunes only when the minimum squared distance exceeds the best match. Equal bounds remain eligible for earlier indices. The spread-out custom workload gained about 100 KiB and showed a slightly higher changing median. RGB565 bypasses both searches.
+
+Checksums matched across versions (RGB565 34457814528, custom 31969443210 and planes 560049920 for the 13 strict batches). [Regression tests](../tests/unit/quantization.test.ts) compare individual indices against a full scan across all depths, including ties across a partition, duplicates and a modified grid. The planes test checks the full checksum, samples each batch against brute force and counts palette reads on fresh queries to catch excessive traversal without a timing threshold. RGB565 detection checks every entry and allocates 512 bytes of channel tables. The custom tree uses at most 128 KiB of index storage plus tree nodes, with depth at most 24. Its build is included in cold time. Custom and smaller palettes clear the result cache at 65,536 entries before inserting another. Unrestricted blending skips search.
+
+The initial independent v0.4 RGB565 probe took 37.0 ms cold and 0.070 ms warm. Timings vary with JIT and machine load. A separate pre-review v0.9 custom cold run reached 18.34 ms, enough to miss a 60 Hz frame. Sparse or adversarial distributions can force visits to many leaves, potentially all entries. The sampled palette and batch size cannot guarantee a frame budget.
+
+[Moonwake](../tests/browser/moon.spec.ts) recorded 120 requestAnimationFrame intervals per policy during play in Chrome. Median / p95 / maximum were 16.7 / 16.7 / 16.8 ms unrestricted and 16.7 / 16.7 / 16.8 ms strict. These measure browser cadence for the 4-bit game. The Node batches isolate 16-bit mixing. Neither measures GPU execution time. Moonwake's 256×144 frame costs 144 KiB each for the CPU buffer and GPU frame texture. A full 16-bit palette texture adds 256 KiB.
+
 ## Phase 3 and 4 regression review · 17 December 2026
 
 All three failures were reproduced before the fixes. After the final playback review, type checking, production build, 56 unit tests and 12 installed Chrome tests passed. The Mac Safari results below predate the final playback changes.

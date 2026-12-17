@@ -1,4 +1,8 @@
-# Spritr v0.4 API
+# Spritr v1 API
+
+Frozen in v0.9 with the v0.4 signatures and defaults. Import from [src/index.ts](../src/index.ts). The runtime exports are `Spritr` and `defaultPalette`. Public types are `Depth`, `Mode`, `Settings`, `Asset`, `Grid`, `Paint`, `Flip`, `Draw`, `Scene`, `Layer` and `Sprite`. Use `Awaited<ReturnType<typeof Spritr.create>>` for the display. Other source modules are internal.
+
+A and B take the same asset kinds (`image`, `sheet`, `font`). A takes x and y as arguments. B takes an object with required x and y and optional opacity and visible (default true). Image and sprite options include both flips (default false). A requires the sprite frame on every draw. B accepts an initial frame and can advance it through playback.
 
 Use direct drawing (A) or retained scenes (B). Your game owns time and input.
 
@@ -61,9 +65,9 @@ For each grid channel, round its level × 255 / maximum level to the nearest int
 
 ## Shared settings
 
-Optional creation fields are `alphaBits` (1, 2, 4 or default 8), `pixelRounding` (default `'nearest'` with half ties toward positive infinity, or `'floor'`) and `quantizeBlending` (default false). Alpha depth is fixed. Change the other two independently through `screen.settings` before drawing. This replaces the second argument to drawFrame. Only final screen positions snap.
+Optional creation fields are `alphaBits` (1, 2, 4 or default 8), `pixelRounding` (default `'nearest'` with half ties toward positive infinity, or `'floor'`) and `quantizeBlending` (default false). Alpha depth is fixed. Change the other two independently through `screen.settings` before drawing. Pass only the callback to `drawFrame`. Only final screen positions snap.
 
-Pass a trailing `{ opacity: 0.5 }` to image, sprite or text, alongside any flips for images or sprites. Opacity defaults to 1 and must be finite in [0,1]. Multiply PNG alpha by opacity and round to the nearest of 2ⁿ evenly spaced levels. Zero skips and one replaces. For intermediate values, mix over the current opaque pixel in encoded RGB and round channels to bytes. With quantisation enabled, immediately choose the closest palette entry by squared RGB distance, first on ties. The CPU caches matches. WebGPU scales a 32-bit frame containing indices or flagged RGB values and looks up indices in the shared palette texture.
+Pass a trailing `{ opacity: 0.5 }` to image, sprite or text, alongside any flips for images or sprites. Opacity defaults to 1 and must be finite in [0,1]. Multiply PNG alpha by opacity and round to the nearest of 2ⁿ evenly spaced levels. Zero skips and one replaces. For intermediate values, mix over the current opaque pixel in encoded RGB and round channels to bytes. With quantisation enabled, immediately choose the closest palette entry by squared RGB distance, first on ties. The RGB565 grid uses exact per-channel tables. Other 16-bit palettes build a search tree on the first strict lookup that misses the palette. Smaller modes keep a linear scan. The latter two paths cache up to 65,536 matches per display. See [first-use timings](TESTING.md#phase-5). WebGPU scales a 32-bit frame containing indices or flagged RGB values and looks up indices in the shared palette texture.
 
 ## Retained scenes
 
