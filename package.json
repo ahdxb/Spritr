@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/notices.mjs",
-    "build:pages": "vite build --base=/Spritr/ && node scripts/notices.mjs",
-    "release": "npm run build && node scripts/release.mjs",
+    "build": "vite build && node scripts/write-notices.mjs",
+    "build:pages": "node scripts/pages.mjs",
+    "release": "node scripts/release.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests/unit",
     "test:chrome": "playwright test"

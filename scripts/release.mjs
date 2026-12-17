@@ -1,5 +1,6 @@
+import { licences } from './notices.mjs'
 import { build } from 'vite'
-import { cpSync, mkdirSync, mkdtempSync, renameSync, rmSync, readFileSync } from 'node:fs'
+import { writeFileSync, cpSync, mkdirSync, mkdtempSync, renameSync, rmSync, readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version
@@ -22,7 +23,7 @@ try {
       lib: { entry: 'src/index.ts', formats: ['es'], fileName: () => 'spritr.js' },
     },
   })
-  cpSync('dist/LICENSES.txt', root + '/browser/LICENSES.txt')
+  writeFileSync(root + '/browser/LICENSES.txt', licences)
   // Use the tracked assets staged above, never the working public directory.
   cpSync(root + '/public', root + '/browser', { recursive: true })
   cpSync('scripts/first-frame.html', root + '/browser/index.html')
