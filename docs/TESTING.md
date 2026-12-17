@@ -1,5 +1,15 @@
 # Testing Spritr
 
+## v2.1.0 publication
+
+18 December 2026 (Dubai) · The [v2.1.0 tag](https://github.com/ahdxb/Spritr/releases/tag/v2.1.0) resolves to `5a9e62b4d23003bbc0c63d54b549e914bfe4f347`. The [main](https://github.com/ahdxb/Spritr/actions/runs/50176340960) and [tag](https://github.com/ahdxb/Spritr/actions/runs/50176369924) CI runs passed.
+
+- **Clean builds.** A fresh clone and the extracted ZIP each passed clean installs with install scripts disabled, lint with type checking, 113 unit tests and production builds. Both production trees matched. The strict TypeScript consumer, ZIP inventory and local Pages preview passed. All 149 packaged tracked files matched the source. The browser module matched the candidate after accounting for temporary directory and version comments.
+- **Mac browsers.** Installed headless Chrome passed all 37 checks from the final ZIP, including display timings, exact 4× magnification and all twelve exercises. Phone and tablet viewports were simulations. Installed Safari 27.2 at DPR 2 passed the four resize and pixel checks, direct and retained equivalence, repeated draws, translucent PNGs and all ten palettes in a visible iframe. Seeking to 0:32 worked. The six styles had distinct checksums and switching back restored Pixel Perfect. Physical iPhone and iPad checks remain [deferred](#deferred-device-checks).
+- **Public download.** The [release ZIP](https://github.com/ahdxb/Spritr/releases/download/v2.1.0/spritr-2.1.0.zip) downloaded without authentication matched the local ZIP byte for byte. Its SHA-256 matched GitHub’s digest of `e7164236448945974235902d4b11d4528e04a41ba42fb800f2df7e1e2bb13525`.
+- **Pages.** [Deployment](https://github.com/ahdxb/Spritr/actions/runs/50176479404) of `4693287` succeeded. All 60 public files matched the verified archive byte for byte, excluding the deployment marker.
+- **Signed-out Chrome.** The live site passed Moonwake start and pause, Sunset Bay navigation, palette checks, Lantern Pass seeking, scene lab star collection, all twelve guide exercise starts, chapter 12 replay and essay index navigation. The release page, tagged README, setup, API, guide index, test record and release notes returned HTTP 200.
+
 ## v2.1.0 release candidate
 
 **2.1.0-rc.1 · 18 December 2026**. See the [development checks](TEST-HISTORY.md#v210-development-build) for the particle comparisons and workshop verification.

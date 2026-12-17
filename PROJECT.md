@@ -4,7 +4,7 @@ Spritr is a lightweight TypeScript library for drawing pixel art games in the br
 
 ## Current status
 
-[Spritr v2.1.0](https://github.com/ahdxb/Spritr/releases/tag/v2.1.0) · 18 December 2026. See the [release notes](docs/RELEASE.md), [API reference](docs/API.md) and [verification results](docs/TESTING.md). The v2 roadmap, twelve-chapter [Developer Guide](docs/guide/index.md) and six [educational essays](docs/PRESENTATIONS.md) are complete. Physical iPhone and iPad checks remain [deferred](docs/TESTING.md#deferred-device-checks).
+[Spritr v2.1.0](https://github.com/ahdxb/Spritr/releases/tag/v2.1.0) shipped on 18 December 2026 at `5a9e62b`. See the [release notes](docs/RELEASE.md), [API reference](docs/API.md) and [verification results](docs/TESTING.md). The v2 roadmap, twelve-chapter [Developer Guide](docs/guide/index.md) and six [educational essays](docs/PRESENTATIONS.md) are complete. Physical iPhone and iPad checks remain [deferred](docs/TESTING.md#deferred-device-checks).
 
 The [v2.0.0 API](https://github.com/ahdxb/Spritr/blob/v2.0.0/docs/API.md) remains the compatibility baseline. Preserve public exports, TypeScript signatures, defaults and documented behaviour.
 
@@ -14,7 +14,7 @@ The [v2.0.0 API](https://github.com/ahdxb/Spritr/blob/v2.0.0/docs/API.md) remain
 - The only public addition is the TypeScript `Screen` type. The release ZIP includes browser declarations and editor documentation. Packaging checks a separate TypeScript game against the extracted files.
 - Internal changes separate particle timing from storage, clarify retained object ownership and share drawing and demo helpers. The project now includes Prettier, extra TypeScript checks and a small CI workflow.
 
-**Next** — Verify the published ZIP, CI run and Pages deployment. No further features are scheduled. The previous roadmaps are preserved at [v1.0.0](https://github.com/ahdxb/Spritr/blob/v1.0.0/PROJECT.md) and [v2.0.0](https://github.com/ahdxb/Spritr/blob/v2.0.0/PROJECT.md).
+**Next** — [Publication and verification](docs/TESTING.md#v210-publication) are complete. No further work is scheduled. The previous roadmaps are preserved at [v1.0.0](https://github.com/ahdxb/Spritr/blob/v1.0.0/PROJECT.md) and [v2.0.0](https://github.com/ahdxb/Spritr/blob/v2.0.0/PROJECT.md).
 
 ## Design principles
 
