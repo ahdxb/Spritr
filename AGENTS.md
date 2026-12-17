@@ -1,5 +1,5 @@
 # Working on Spritr
 
-Read [PROJECT.md](PROJECT.md) at the start of every Spritr chat. Use it as the shared reference for the agreed v1 scope, deliverables and roadmap. Keep proposals separate from agreed decisions.
+Read [PROJECT.md](PROJECT.md) at the start of each Spritr chat for the agreed direction and roadmap. Check [the current API](docs/API.md) and [test record](docs/TESTING.md) for implemented behaviour and verification. Keep proposals separate from agreed decisions.
 
-Keep explanations short and in plain English. For design discussions, present one decision at a time.
+Handle routine implementation choices independently. When a product decision needs user input, explain the trade-off briefly in plain English and ask about one decision at a time.

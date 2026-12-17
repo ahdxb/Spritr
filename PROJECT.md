@@ -1,45 +1,16 @@
-# Spritr — Project plan for v1.0
+# Spritr · Project plan for v1
 
-**Phase 2 (v0.2) is implemented.** Type checking, build, Vitest, Chrome pixel checks and Mac Safari checks passed. Physical iPhone and iPad testing remains deferred. See the [demo and test record](README.md#verify).
+Spritr is a lightweight TypeScript graphics framework for pixel art games. It gives developers a configurable virtual display with a fixed resolution and a shared palette. This is a learning project in AI-assisted development that we plan to share on GitHub and LinkedIn.
 
-Spritr is a lightweight 2D graphics framework for pixel art games. A game draws in a fixed virtual resolution, and Spritr presents it at a whole-number scale with crisp pixels and the original aspect ratio.
+**Current status** — Phases 1 and 2 are implemented. The [v0.2 API](docs/API.md) covers direct drawing. Phase 3 adds scene management and blending. [Physical iPhone and iPad checks](docs/TESTING.md#deferred-device-checks) remain deferred.
 
-**Success means the same interactive TypeScript game runs in Safari and Chrome on an Apple Silicon Mac and in Safari on iPhone and iPad, with pixel-perfect rendering verified at multiple canvas sizes on each target.** Native macOS support can be revisited after v1.
+**Success for v1** means the same interactive game runs with pixel-perfect rendering at multiple canvas sizes on every target. Safari 26+ on Apple Silicon Macs, iOS 26+ and iPadOS 26+ is primary. Current stable Chrome on Apple Silicon Macs is secondary. The demo checks for WebGPU at startup. Native macOS support can be reconsidered after v1.
 
-This is a small learning project for practising AI-assisted software development and sharing the results on GitHub and LinkedIn.
+## Scope and architecture
 
-## Scope
-
-### A — Rendering library
-
-The game tells Spritr what to draw each frame.
-
-- Set a fixed, configurable virtual resolution. Preserve its aspect ratio and scale by a whole number without smoothing.
-- Choose an indexed display mode and one global palette for the whole virtual screen.
-- Draw backgrounds, sprites and bitmap text. Support sprite sheets, flipping and transparency.
-- Expose a TypeScript drawing API and keep the WebGPU code behind it so another backend can be considered later.
-
-### B — Graphics framework
-
-The game creates graphical objects and tells Spritr what changes. Spritr remembers the objects and draws the visible ones each frame using A.
-
-- Create, update and remove graphical objects.
-- Advance sprite animations using the elapsed time supplied by the game and provide playback controls.
-- Manage layers, drawing order, camera position and scrolling.
-- Manage image and bitmap font resources.
-
-Keep the API simple and minimise dependencies. Game logic, physics, collision detection, input handling, audio, networking, asset editors and 3D rendering are outside the framework. The v1 drawing API covers traditional pixel art operations. Arbitrary rotation, fractional scaling, colour tinting and programmable shader effects are outside v1.
-
-## Agreed design
-
-- **Compatibility targets** — Safari 26 or newer is the primary v1 target on Apple Silicon Macs, iPhones running iOS 26 or newer and iPads running iPadOS 26 or newer. Current stable Chrome on Apple Silicon Macs is secondary. [Safari 26 introduced WebGPU on all three platforms](https://webkit.org/blog/17333/webkit-features-in-safari-26-0/#webgpu). Other browser and device combinations can try the demo if WebGPU is available. The demo checks WebGPU at startup and explains when it cannot start.
-- **Language** — TypeScript for Spritr and the game-facing API.
-- **Renderer** — Browser WebGPU. A draws at the virtual resolution and presents the result on the canvas.
-- **Scaling** — Measure the canvas in physical pixels and choose the largest whole-number scale that fits the fixed virtual resolution. Centre the result without smoothing and fill the unused space with bars. If 1× cannot fit, report that the canvas is too small so the game can prompt the player to enlarge it.
-- **Pixel alignment** — Keep fractional game positions and snap the final screen coordinates at draw time. B subtracts the camera position before handing world-layer coordinates to A. A uses one snapping function for both APIs, with nearest pixel as the default and a Round Down option in the showcase. Switching the showcase toggle leaves the game position as it is.
-- **Frame loop** — The game schedules frames with `requestAnimationFrame`, handles input and updates game state. With A, it draws directly. With B, it calls `scene.update(dt)` to advance animations by the elapsed time in seconds and `scene.draw()` to render the current state without advancing time.
-- **Tools** — npm for dependencies and scripts, Vite for running and building the demo, and `tsc` for type checking.
-- **Testing** — Use Vitest for scaling, pixel alignment, animation timing and layer order. Run Playwright with Chrome on the Mac and test Safari directly on a Mac, iPhone and iPad. In v0.1, check pixels in Chrome and verify integer scaling at multiple canvas sizes on each target. Include portrait and landscape on mobile. Extend the rendering checks as features land. Playwright's WebKit build is separate from Safari. [Playwright browser documentation](https://playwright.dev/docs/browsers)
+- **A · Rendering library.** The game draws each frame directly. A handles backgrounds, sprites, sprite sheets, flips, transparency, bitmap text and scaling. Keep WebGPU behind the public API so another backend can be added later.
+- **B · Graphics framework.** The game creates, changes and removes objects. B manages shared resources, animations and playback, layers, drawing order and camera scrolling. It sends visible objects to A.
+- **Game responsibilities.** The game owns the frame loop, input and game state. Game logic, physics, collisions, audio, networking, asset editors and 3D are outside Spritr. V1 also excludes arbitrary rotation, fractional scaling, colour tinting and programmable shader effects.
 
 ```mermaid
 flowchart TD
@@ -60,27 +31,29 @@ flowchart TD
     GPU --> Canvas["Browser canvas"]
 ```
 
-### Indexed display modes
+## Rendering rules
 
-Every v1 game selects a colour depth and a global palette at initialisation. Each mode includes one built-in default palette. A game can select that default or supply its own palette of the same size. Backgrounds, sprites and bitmap text all share it.
+- **Scale.** Pick the largest integer scale that fits the physical canvas. Centre the image with bars and no smoothing. Report when 1× cannot fit. Preserve the [v0.2 resize and recovery behaviour](docs/API.md#create-a-display).
+- **Align.** Keep fractional positions in game state. B subtracts the camera offset for world layers. A snaps final screen coordinates once for both APIs. Changing the rounding rule leaves game positions intact.
+- **Index.** Use one mandatory palette for all source artwork. Each of the five indexed modes (1, 2, 4, 8 and 16 bits) offers one [built-in palette](docs/API.md#one-palette-per-display) or a custom palette of the same size. Even 16-bit pixels address palette entries.
 
-| Bits per pixel index | Palette entries | Built-in default |
-| --- | ---: | --- |
-| 1 | 2 | Black and white |
-| 2 | 4 | Four shades from black to white |
-| 4 | 16 | A hand-picked set of retro colours |
-| 8 | 256 | RGB332 colour grid (8 red × 8 green × 4 blue levels) |
-| 16 | 65,536 | RGB565 colour grid (32 red × 64 green × 32 blue levels) |
+### Game-wide settings for v1
 
-Each pixel stores an index into the global palette, including in 16-bit mode. The RGB grids describe how to generate default palette entries. The renderer can still use RGBA8 for display. See the [final colours and entry order](README.md#one-palette-per-display).
+Configure the virtual resolution, colour depth, palette, alpha bit depth, pixel rounding and blend quantisation once per game through its Spritr instance. A and B share these settings across all scenes, layers, sprites and text. Individual objects cannot override them. Alpha bit depth determines how many opacity levels are available across the game. Different objects can still appear at different opacities.
+
+| Setting | Default | Strict retro alternative |
+| --- | --- | --- |
+| Pixel rounding | Nearest Pixel | Round Down |
+| Blended colours | Unrestricted blending | Round to the nearest global palette colour |
+| Alpha bit depth | 8-bit (256 opacity levels) | 1-bit (2 levels), 2-bit (4 levels) or 4-bit (16 levels) |
+
+Games that omit `alphaBits` use 8-bit alpha regardless of the palette size. Pixel rounding and blend quantisation can be switched independently at runtime for the whole game. Source artwork always uses the chosen palette. Unrestricted blending allows the result of mixing two colours to fall outside that palette. Both modes respect the game's alpha bit depth. Use one shared colour-mixing function for A and B.
+
+In v0.2 the palette is already global, pixel rounding is selected per frame and transparency is binary. The Phase 3 API review will cover moving rounding to the game settings and adding blending.
 
 ## API preview
 
-Both examples show the same scene. The hero walks across a scrolling background while the score stays fixed on screen. Each example uses the shared setup and supplies its own `draw` callback. The game provides `canvas`, `state` and `updateGame`.
-
-### Shared setup and game loop
-
-This v1 preview explicitly selects the built-in 4-bit palette. The [v0.2 demo](README.md#phase-2-api-review) uses A. B is planned for Phase 3.
+**Planned for Phase 3.** The [working v0.2 example](docs/API.md#draw-a-frame) shows direct drawing. These sketches show the planned game settings and scene API.
 
 ```ts
 const spritr = await Spritr.create(canvas, {
@@ -88,112 +61,54 @@ const spritr = await Spritr.create(canvas, {
   virtualHeight: 180,
   colorDepth: 4,
   palette: "default",
-});
-const hills = await spritr.loadImage("hills.png");
-const hero = await spritr.loadSpriteSheet("hero.png", {
-  frameWidth: 16,
-  frameHeight: 16,
-});
-const font = await spritr.loadBitmapFont("font.json");
-
-function start(draw: (game: GameState, dt: number) => void) {
-  let previous: number | undefined;
-
-  function frame(now: number) {
-    const dt = (now - (previous ?? now)) / 1000;
-    previous = now;
-    updateGame(state, dt); // Read input and update position, camera and score.
-    draw(state, dt);
-    requestAnimationFrame(frame);
-  }
-
-  requestAnimationFrame(frame);
-}
+  alphaBits: 8,
+  pixelRounding: "nearest",
+  quantizeBlending: false,
+})
 ```
 
-### A — Draw each frame directly
-
-The game chooses the sprite frame, applies the camera offset and specifies draw order.
+Assume the game has loaded a background, a five-frame hero sheet and a bitmap font with score lettering and digits. The camera scrolls the world while the score stays fixed on screen.
 
 ```ts
-let walkTime = 0;
+const scene = spritr.createScene()
+const world = scene.addLayer({ space: "world" })
+const hud = scene.addLayer({ space: "screen" })
+world.addImage(hills, { x: 0, y: 0 })
+const player = world.addSprite(hero, { x: 0, y: 128 })
+player.addAnimation("idle", { frames: [0] })
+player.addAnimation("walk", { frames: [1, 2, 3, 4], fps: 8, loop: true })
+const score = hud.addText(font, "", { x: 8, y: 8 })
 
-start((game, dt) => {
-  walkTime = game.moving ? walkTime + dt : 0;
-  const spriteFrame = game.moving ? 1 + Math.floor(walkTime * 8) % 4 : 0;
-
-  spritr.drawFrame(draw => {
-    draw.image(hills, -game.cameraX, 0);
-    draw.sprite(hero, spriteFrame, game.heroX - game.cameraX, 128);
-    draw.text(font, `Score ${game.score}`, 8, 8);
-  });
-});
+// Inside the game's requestAnimationFrame loop, after updating game state
+player.x = game.heroX
+player.play(game.moving ? "walk" : "idle")
+scene.camera.x = game.cameraX
+score.text = `Score ${game.score}`
+scene.update(dt)
+scene.draw()
 ```
 
-### B — Create the scene once and update what changes
+Repeating `play()` for the current animation keeps it running. Only `scene.update(dt)` advances animations, with elapsed time in seconds. Redrawing alone must leave animation state unchanged.
 
-The game supplies the hero position, animation choice, camera position and score. Spritr advances the animation, applies the camera to the world layer and keeps the HUD fixed. Calling `play()` with the current animation lets it continue.
+## Roadmap and deliverables
 
-```ts
-const scene = spritr.createScene();
-const world = scene.addLayer({ space: "world" });
-const hud = scene.addLayer({ space: "screen" });
+| Phase | Deliverable and checks | Status or estimated effort |
+| --- | --- | --- |
+| 0 · Design | Architecture, technology choices and API previews | Complete |
+| 1 · v0.1 | First pixels, integer scaling and resize recovery | Implemented, physical mobile checks deferred |
+| 2 · v0.2 | Rendering library A, five indexed modes, asset loading and disposal, Sunset Bay demo | Complete |
+| 3 · v0.3 | Graphics framework B and game-wide rendering settings. See [Phase 3 checks](#phase-3-checks). | 7–12 days |
+| 4 · v0.4 | Build a playable showcase with touch controls, animated background and independent toggles for rounding and blend quantisation. Include small feature examples. Use the demo to identify awkward API calls. | 2–3 days |
+| 5 · v0.9 | Check the demo and A/B pixel equivalence on every target, including both mobile orientations. Benchmark frame time and resource use, optimise where needed, review consistency and freeze the public API. | 3–5 days |
+| 6 · v1.0 | Publish a licensed GitHub repository, downloadable release, live demo, getting started guide, build instructions, API reference and LinkedIn retrospective. | 1–2 days |
 
-world.addImage(hills, { x: 0, y: 0 });
-const player = world.addSprite(hero, { x: 0, y: 128 });
-player.addAnimation("idle", { frames: [0] });
-player.addAnimation("walk", { frames: [1, 2, 3, 4], fps: 8, loop: true });
-const score = hud.addText(font, "", { x: 8, y: 8 });
+**Planning estimate for Phases 3–6** — 13–22 focused working days, assuming one small showcase. Phase 3 allows 4–6 days for the framework and a provisional 3–6 for blending. Revisit the estimate after reviewing palette quantisation and testing its cost.
 
-start((game, dt) => {
-  player.x = game.heroX;
-  player.play(game.moving ? "walk" : "idle");
-  scene.camera.x = game.cameraX;
-  score.text = `Score ${game.score}`;
-  scene.update(dt);
-  scene.draw();
-});
-```
+### Phase 3 checks
 
-## Deliverables
+1. Review a short usage example before implementation. Settle how A and B specify opacity, how partial asset alpha is handled and when overlapping colours are quantised. Keep the agreed game-wide defaults.
+2. Implement game-wide pixel rounding, configurable alpha depth and both blending options in A. Test all four alpha depths, fully transparent and opaque endpoints, and intermediate values. Verify that quantised output stays in the selected palette.
+3. Demonstrate object management, animation controls, layers, camera scrolling and shared resource disposal in B. Verify that releasing one object preserves assets still in use.
+4. Compare A and B pixel for pixel with equivalent scenes, animation times, camera offsets and rendering settings. Check that repeated draws without an update produce the same frame.
 
-| Area | What to deliver |
-| --- | --- |
-| Design | Architecture overview and API previews for A and B |
-| Software | Spritr Core (A), Spritr Framework (B), a browser WebGPU renderer and one default palette for each of the five indexed modes |
-| Demos | Small feature examples and a live, interactive web showcase |
-| Quality | Automated logic and browser rendering tests, plus benchmarks for rendering speed and resource use |
-| Documentation | README, build instructions, getting started guide and API reference |
-| Publication | GitHub repository, licence, downloadable v1.0 release and a LinkedIn retrospective |
-
-## Roadmap and estimates
-
-Phases 1–6 total an estimated **14–23 focused working days** through release. The estimates include tests and documentation alongside features and assume one small showcase with simple assets.
-
-### API design reviews
-
-The [API previews](#api-preview) reflect three agreed choices. Set the virtual resolution with `virtualWidth` and `virtualHeight`, select an indexed mode and global palette, and keep `scene.update(dt)` separate from `scene.draw()`. The palette and immediate drawing API are implemented in v0.2.
-
-The [Phase 1](README.md#phase-1-api-review) and [Phase 2](README.md#phase-2-api-review) API reviews are complete. At the start of Phase 3, draft usage examples and agree on the API before implementing it. Then test and document the agreed behaviour.
-
-| Phase | Review focus |
-| --- | --- |
-| 1 — First pixels | Review initialisation, configuration, virtual resolution, scaling and how the game learns about errors or a canvas that is too small. |
-| 2 — Rendering library | Review palette selection, default colours, asset loading and disposal, drawing commands, sprite sheets and bitmap fonts. Define how to handle transparency and colours outside the global palette. |
-| 3 — Graphics framework | Review scenes, objects, layers, animations and cameras. Verify that redrawing a scene without updating it leaves animations unchanged. |
-| 4 — Showcase | Use the API to build the showcase. Identify and address awkward or confusing calls. |
-| 5 — Release candidate | Check naming, parameters and behaviour across A and B. Resolve inconsistencies and freeze the public API for v1.0. |
-
-### Milestones
-
-| Phase | Version | Milestone | Estimated effort |
-| --- | --- | --- | --- |
-| 0 | — | **Technical design — complete.** Agreed on the targets, stack, architecture and frame loop. Reviewed both API previews and recorded the estimates. | 0.5–1 day for final review and write-up |
-| 1 | v0.1 | **First pixels — physical mobile checks deferred.** Draw at the virtual resolution. Verify integer scaling at multiple canvas sizes on all targets, including after rotating the iPhone and iPad. Use Playwright in Chrome to check pixels and verify that Spritr reports when the canvas is too small. | 1–2 days |
-| 2 | v0.2 | **Rendering library — complete.** Implement all five indexed modes. Test each default and a custom palette, including the first and last indices. Demonstrate backgrounds, sprites, sprite sheets, flipping, transparency and bitmap text through A using one shared palette. Define and implement how to release images, fonts and their GPU resources. | 3–5 days |
-| 3 | v0.3 | **Graphics framework.** Demonstrate object management, animation, layers, cameras and resources through B. Implement and test resource disposal in B, including shared assets. Check that A and B produce identical pixels for the same scene and animation state. | 4–6 days |
-| 4 | v0.4 | **Showcase.** Build a playable browser demo with its own input handling, including touch controls on iPhone and iPad. Include an animated background, a Nearest Pixel / Round Down toggle and small feature examples. | 2–3 days |
-| 5 | v0.9 | **Release candidate.** Verify gameplay and repeat the A and B pixel comparison on every target. Check touch controls in both orientations on iPhone and iPad. Benchmark frame time and resource use, and optimise where measurements show a need. | 3–5 days |
-| 6 | v1.0 | **Public release.** Finish the docs, publish the GitHub release and live demo, and share the LinkedIn retrospective. | 1–2 days |
-
-WebGPU availability in the browser test environment is the main uncertainty. The v0.1 checks verify it early. Throughout development, record design decisions, AI-assisted development lessons, screenshots and short clips for the retrospective.
+Keep dependencies minimal. Use npm, Vite, TypeScript, Vitest and Playwright with Chrome, plus actual Safari checks. Maintain the [API reference](docs/API.md) and [test record](docs/TESTING.md) as features land. Capture decisions, screenshots, short clips and lessons about AI-assisted development for the retrospective.
