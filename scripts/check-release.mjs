@@ -1,7 +1,8 @@
+import { join, relative } from 'node:path'
 import { preview } from 'vite'
 import { chromium, expect } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, readFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, readFileSync, readdirSync } from 'node:fs'
 
 const name = 'spritr-' + JSON.parse(readFileSync('package.json', 'utf8')).version
 const temp = mkdtempSync('release/check-')
@@ -26,6 +27,20 @@ async function check(outDir, base, run) {
 }
 try {
   execFileSync('unzip', ['-q', 'release/' + name + '.zip', '-d', temp])
+  const assets = execFileSync('git', ['ls-files', '-z', '--', 'public/'], { encoding: 'utf8' })
+    .split('\0').filter(Boolean).map(path => path.slice('public/'.length))
+  for (const dir of ['public', 'browser']) {
+    const root = temp + '/' + name + '/' + dir
+    const extra = dir === 'browser' ? ['LICENSES.txt', 'spritr.js', 'index.html'] : []
+    const files = readdirSync(root, { recursive: true, withFileTypes: true })
+      .filter(entry => !entry.isDirectory())
+      .map(entry => relative(root, join(entry.parentPath, entry.name)))
+    expect(files.sort()).toEqual([...assets, ...extra].sort())
+    for (const asset of assets) {
+      expect(readFileSync(root + '/' + asset)).toEqual(readFileSync('public/' + asset))
+    }
+  }
+  expect(readFileSync(temp + '/' + name + '/browser/LICENSES.txt')).toEqual(readFileSync('dist/LICENSES.txt'))
   await check(temp + '/' + name + '/browser', '/', async page => {
     await expect(page.locator('body')).toHaveAttribute('data-ready', 'true')
   })

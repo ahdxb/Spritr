@@ -30,7 +30,7 @@ The build writes the pages to `dist/`. Playwright uses installed Google Chrome a
 Run from the project root with Node 26.14.0 and the baseline commit available locally. The first command reads the original modules with Git without changing the checkout.
 
 ```sh
-node --expose-gc tests/benchmark.mjs b6b5bcd
+node --expose-gc tests/benchmark.mjs 4bce50e
 node --expose-gc tests/benchmark.mjs
 ```
 

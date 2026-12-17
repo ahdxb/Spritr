@@ -23,7 +23,8 @@ try {
     },
   })
   cpSync('dist/LICENSES.txt', root + '/browser/LICENSES.txt')
-  cpSync('public', root + '/browser', { recursive: true })
+  // Use the tracked assets staged above, never the working public directory.
+  cpSync(root + '/public', root + '/browser', { recursive: true })
   cpSync('scripts/first-frame.html', root + '/browser/index.html')
   execFileSync('zip', ['-q', '-X', '-r', name + '.zip', name], { cwd: temp })
   renameSync(temp + '/' + name + '.zip', 'release/' + name + '.zip')
