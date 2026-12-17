@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to search 65,536 colours without looking at them all · Spritr</title>
+<meta name="description" content="Which dot is closest to the star? Before you start measuring, see how many dots you can rule out in one go.">
+<meta name="theme-color" content="#fbf7ee">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --ink: #282038;
+    --paper: #fbf7ee;
+    --accent: #b63c25;
+    --mute: #655c69;
+    --rule: #d9cfc4;
+    --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1.25rem/1.55 Georgia, serif }
+  main, footer { width: min(92%, 52rem); margin: auto }
+  header, footer, .controls, .choices, .brand, .bits, .folio { display: flex; align-items: center }
+  header, footer, .controls { justify-content: space-between }
+  header { padding: 1.25rem 0 1rem; border-bottom: 1px solid var(--rule) }
+  .brand { gap: .6rem; font: bold 1.24rem Arial, sans-serif; letter-spacing: -.04em }
+  .folio, .label, .number { font: bold .75rem/1.5 var(--mono); text-transform: uppercase; letter-spacing: .1em }
+  .folio { gap: .9rem }
+  .folio::after { content: ''; width: 3.5rem; height: .875rem;
+    background: linear-gradient(90deg, #433969 25%, #b65e87 25% 50%, #fc795e 50% 75%, #ffbb75 75%) }
+  h1, h2 { font-weight: normal; line-height: 1.03; letter-spacing: -.045em; text-wrap: balance }
+  h1 { font-size: clamp(2.45rem, 8.7vw, 4.85rem); margin: .52em 0 .32em; text-align: center }
+  h1 em { color: var(--accent) }
+  h2 { font-size: clamp(2rem, 5.5vw, 2.9rem); margin: 1.3em 0 .46em }
+  p { margin: 0 0 1em }
+  .intro { max-width: 34rem; margin: 0 auto 1.5rem; text-align: center; text-wrap: balance }
+  .copy { width: min(100%, 37rem); margin: auto }
+  figure { margin: 0 }
+  canvas, img { width: 100%; display: block; height: auto; image-rendering: pixelated }
+  [hidden] { display: none !important }
+  .strip { display: flex; height: 1.15rem; margin: .42rem 0 0 }
+  .strip span { flex: 1 }
+  .controls { padding: 1rem 0; gap: .75rem; flex-wrap: wrap; border-bottom: 1px solid var(--rule) }
+  .choices { gap: .38rem }
+  button { cursor: pointer; font: bold 1rem var(--mono); color: inherit; background: transparent;
+    border: 1px solid #b0a6a4; border-radius: .35rem; min-width: 3.25rem; min-height: 2.8rem }
+  button:hover { border-color: var(--ink) }
+  button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--paper) }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+  .label { color: var(--mute) }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; margin: 1.75rem auto }
+  figcaption, footer, .note { font: .94rem/1.5 system-ui, sans-serif; color: var(--mute) }
+  figcaption { margin-top: .65rem; text-wrap: pretty }
+  figcaption strong { color: var(--ink) }
+  .study { margin: 1.6rem 0 }
+  .study .controls { padding: .75rem 0 0; border: 0 }
+  details { border-block: 1px solid var(--rule); margin-top: 2rem; padding: 1.1rem 0 }
+  summary { cursor: pointer; font: 600 1rem/1.5 system-ui, sans-serif }
+  details p { font-size: 1.1rem; margin: 1rem 0 0 }
+  a { color: var(--accent); text-underline-offset: .16em }
+  footer { font-size: .83rem; margin-top: 3.5rem; padding: 1.25rem 0 2rem; border-top: 1px solid var(--rule); gap: 1rem; flex-wrap: wrap }
+  footer a { color: inherit }
+  @media (min-width: 760px) and (max-height: 960px) {
+    h1 { font-size: clamp(3.3rem, 7.5vh, 4.4rem); margin: .4em 0 .26em }
+    .intro { margin-bottom: 1rem }
+    .hero { margin: 0 auto; max-width: max(36rem, calc((100vh - 24rem) * 16 / 9)) }
+  }
+  @media (max-width: 620px) {
+    body { font-size: 1.13rem }
+    .copy, .intro { width: 95% }
+    .pair { grid-template-columns: 1fr; gap: 1.4rem }
+    .label { font-size: .68rem }
+    button { min-width: 2.8rem }
+    header { padding: .9rem 0 }
+    h1 { margin: .75em 0 .45em; font-size: 9.5vw }
+    .intro { margin-bottom: 1.2rem }
+    .controls { gap: .4rem }
+    .bits { gap: .35rem }
+  }
+  .art { background: #211d40; color: #ffefb0; overflow: hidden }
+  svg.diagram { display: block; width: 100%; height: auto; font: 17px var(--mono) }
+  .diagram text { fill: currentColor }
+  .diagram .soft { fill: #ffd39a }
+  .diagram .hot { fill: #ff8966 }
+  .lab { margin: 1.6rem auto 2rem }
+  .lab .controls { padding: .8rem 0; gap: .6rem }
+  .lab button { padding: .45rem .82rem; font-size: .94rem }
+  .choices { flex-wrap: wrap }
+  input[type=range] { display: block; width: 100%; margin: 0; height: 2.6rem; min-width: 0; accent-color: var(--accent); cursor: pointer }
+  .slide { display: grid; grid-template-columns: auto 1fr auto; gap: .8rem; align-items:center; margin: .4rem 0 }
+  output, .readout { font: bold .92rem/1.5 var(--mono); font-variant-numeric: tabular-nums }
+  .readout { display: block; padding: .6rem 0; text-align: center; border-block: 1px solid var(--rule) }
+  table { width: 100%; border-collapse: collapse; font: .97rem/1.4 var(--mono); text-align: right; font-variant-numeric: tabular-nums }
+  td, th { padding: .65rem .3rem; border-bottom: 1px solid var(--rule) }
+  th { font: 600 .9rem/1.35 system-ui,sans-serif }
+  th:first-child,td:first-child { text-align: left }
+  tr.highlight { background: #ffe4bd }
+  .formula { text-align: center; font: 600 clamp(.94rem,3.2vw,1.2rem)/1.6 var(--mono); color: #fff4cb; background:#282038; padding: 1.1rem .5rem; margin: 1.4rem 0 }
+  .key { display: inline-block; width: .95em; height: .95em; vertical-align: -.1em; margin-right: .35em; border:1px solid #28203833 }
+  .compare { display:grid; grid-template-columns: 1fr 1fr; gap:.5rem }
+  .compare .label { display:block; text-align:center; margin: .35rem 0 }
+  .short { font: .94rem/1.5 system-ui,sans-serif; color:var(--mute) }
+  article h1 { font-size: clamp(2.1rem, 7.8vw, 4.5rem) }
+  .intro { max-width: 37rem }
+  .hero { max-width: 47rem }
+  .lab.hero { margin-top: .8rem }
+  @media(max-width:620px){
+    table,th { font-size: .78rem }
+    .lab button { font-size: .83rem; padding: .4rem .65rem }
+    .slide { gap:.5rem }
+    output, .readout { font-size: .8rem }
+    .diagram text { font-size: 1.16em }
+    article h1 { font-size: 9vw }
+  }
+  article h1 {font-size:clamp(1.7rem,7.65vw,4.15rem)}
+  #sky {cursor:crosshair}
+  #samples {margin:.85rem 0}
+  #samples span {display:block;height:5rem}
+  #samples div {text-align:center;font:.85rem/1.8 var(--mono)}
+  #solve {background:#282038;color:#ffefb0}
+  @media(max-width:420px){#places button,#solve {font-size:.765rem;padding:.4rem .45rem}}
+  .lab.hero {max-width:37rem}
+  /* Keep the result and its control together, with a fixed track while digits change. */
+  .slider {
+    display:grid; grid-template-columns: auto auto minmax(0,1fr);
+    align-items:center; column-gap:.55rem; padding:.65rem .8rem 0;
+    background:#f3ecdf; border-bottom:1px solid var(--rule);
+  }
+  .slider input {grid-column:1/-1;grid-row:2;height:2.8rem;scroll-margin-block:5rem}
+  .slider .outcome {text-align:right;line-height:1.4}
+  .slider .value {color:var(--accent)}
+  .slider:focus-within {background:#f7e9d4}
+  @media(max-width:540px){
+    .slider {column-gap:.38rem;padding:.55rem .5rem 0}
+    .slider.wide .outcome {grid-column:1/-1;grid-row:1;text-align:center}
+    .slider.wide input {grid-column:2;grid-row:2}
+    .slider.wide .value {grid-column:3;grid-row:2;width:4ch;text-align:right}
+    .slider.wide {grid-template-columns:auto minmax(0,1fr) auto}
+  }
+  @media(max-height:390px){#slices{max-height:60svh}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="31" height="27" viewBox="0 0 31 27" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="#282038" d="M14 0h2v21h-2zM1 21h29v2h-2v2h-3v2H6v-2H3v-2H1z"/>
+        <path fill="#e35f45" d="M16 0h8v3h-8zM11 5h2v14H1v-2h2v-2h2v-3h2v-2h2V8h2z"/>
+        <path fill="#ffac57" d="M17 7h2v3h2v3h2v3h2v3h-8z"/>
+      </svg>
+      Spritr
+    </div>
+    <div class="folio">Essay 04</div>
+  </header>
+  <article>
+    <h1>How to search <em>65,536</em><br>colours without looking<br>at them all</h1>
+    <p class="intro">Which dot is closest to the star? Before you start measuring, see how many dots you can rule out in one go.</p>
+    <figure class="lab hero">
+      <svg id="sky" class="diagram art" viewBox="0 0 480 310" role="img" aria-label="Four groups of eight dots. Choose a star position, then reveal which groups need checking."></svg>
+      <div class="controls"><div class="choices" id="places" role="group" aria-label="Star location"><button>Inside</button><button>Gap</button><button>Centre</button></div><button id="solve">Show search</button></div>
+      <output id="answer" class="readout"></output>
+      <figcaption>Try all three positions. You can also tap anywhere on the map to move the star. A ring marks the winning dot.</figcaption>
+    </figure>
+    <div class="copy">
+      <h2>One measurement, eight answers</h2>
+      <p>For the first star, you probably ignored most of the dots on the right. You could see at a glance that they were too far away. That glance is doing something quite clever.</p>
+      <p>Imagine putting a fence around each group of eight dots. Once you’ve found a promising dot, draw a circle around the star that just reaches it. Any dot that can beat it must be inside that circle.</p>
+      <p>Now look at a distant fence. If the whole fenced area lies outside the circle, you can forget every dot inside that fence. One measurement has settled eight questions.</p>
+      <figure class="lab">
+        <svg class="diagram art" viewBox="0 0 480 230" role="img" aria-label="A star sits 30 steps left and 40 below the nearest corner of a rectangle. The rectangle is at least 50 steps away. The current best dot is 45 steps away.">
+          <rect x="242" y="16" width="209" height="58" fill="#65518d" stroke="#ffefb0" stroke-width="2"/>
+          <g fill="#ffbd75"><circle cx="255" cy="41" r="5"/><circle cx="310" cy="67" r="5"/><circle cx="364" cy="30" r="5"/><circle cx="404" cy="56" r="5"/><circle cx="440" cy="35" r="5"/></g>
+          <circle cx="206" cy="122" r="54" stroke="#ff976f" stroke-width="2" fill="#ff976f12"/>
+          <circle cx="152" cy="122" r="6" fill="#fc795e"/>
+          <path d="M152 122H206L242 74" stroke="#ffefb0" stroke-width="2" fill="none"/>
+          <path d="M206 122H242V74" stroke="#ffbb75" stroke-dasharray="3 4" fill="none"/>
+          <path d="M206 109l3 9h10l-8 6 3 10-8-6-8 6 3-10-8-6h10z" fill="#ffefb0"/>
+          <text x="102" y="128">45</text><text x="213" y="149">30</text><text x="266" y="106">40</text>
+          <text x="37" y="40" class="soft">Closest corner</text><path d="M201 42L242 74" fill="none" stroke="#ffbb75"/>
+          <text x="240" y="210" text-anchor="middle">30² + 40² = 50²</text>
+        </svg>
+        <figcaption>The best dot is 45 steps away. Even an imaginary dot squeezed into the nearest corner of the box would be 50 steps away.</figcaption>
+      </figure>
+      <p>That distance of 50 is a <strong>lower bound</strong>. It’s a promise that the answer for this group can’t be any smaller. The promise holds even if you don’t know where a single dot inside the box sits.</p>
+
+      <h2>What if the circle touches a box?</h2>
+      <p>Choose <strong>Gap</strong> above. The left box is closer to the star, but the nearest dot is in the right box. How can that happen?</p>
+      <p>A box can have a great deal of empty space in it. A nearby corner tells us that a group is worth investigating. We still have to find a real dot. Each time we find a closer one, we can shrink the circle.</p>
+      <p>There’s a delicate case when the circle just touches a box. A dot on the boundary could tie the current winner. Spritr gives ties to whichever colour comes first in the artist’s list. So it checks that box too.</p>
+
+      <h2>From a flat map to a room</h2>
+      <p>In this game we describe a colour with three numbers, the amounts of red, green and blue. Imagine using them as coordinates in a room. A colour becomes a dot. A new mixture becomes the star. The circle becomes a ball.</p>
+      <p>In Spritr, a game can have a list of 65,536 colours. To organise a custom list, the program draws a box around all the dots. It finds the longest side and cuts across it halfway along.</p>
+      <p>Each half gets a new box that fits its dots snugly. Then each box gets its own pair of smaller boxes. Spritr keeps going until the smallest groups contain at most sixteen different colours each.</p>
+      <figure class="lab">
+        <svg class="diagram art" id="slices" viewBox="0 0 480 205" role="img" aria-label="A flat example of repeated cuts into smaller and smaller groups of coloured dots."></svg>
+        <div class="slider">
+          <label class="label" for="cuts">Rounds of cuts</label>
+          <output class="value" id="rounds" for="cuts"></output>
+          <output class="outcome" id="groups" for="cuts"></output>
+          <input type="range" min="0" max="5" id="cuts" value="2" aria-describedby="groups">
+        </div>
+        <figcaption>Each cut divides the space. The two sides can end up with quite different numbers of dots.</figcaption>
+      </figure>
+      <p>The boxes form a branching diagram called a <strong>tree</strong>. We call the two boxes inside a larger one its children. On a search, we visit the closer child first. By the time we come back, our circle may have shrunk enough to skip the other child and every box inside it.</p>
+
+      <h2>Try all 65,536</h2>
+      <p>Here’s an actual search through a made-up palette of 65,536 distinct colours. Pick a target. Then check the result the slow way, measuring the distance to every single colour.</p>
+      <figure class="lab">
+        <div class="choices" id="queries" role="group" aria-label="Target colour"><button>Sunset</button><button>Sea</button><button>Ink</button></div>
+        <div class="compare" id="samples"></div>
+        <output class="readout" id="work"></output>
+        <div class="controls"><button id="verify">Check all 65,536</button><output id="proof"></output></div>
+        <figcaption>The count separates individual colour comparisons from box checks. The boxes have already been built.</figcaption>
+      </figure>
+      <p>For the sunset colour, we compared just thirteen individual colours. We also checked 32 boxes. Those checks cost something, but each one can save us hundreds or even thousands of comparisons.</p>
+      <p>Here’s the catch in the title. Somebody did have to look at every colour once to build the boxes. We can reuse that work for the next search, and the next thousand after that.</p>
+      <p>The best part of this shortcut is what happens when it works badly. If too many boxes touch the ball, we may have to check almost everything. We still get the right answer.</p>
+      <details><summary>Going further · When can you skip the tree?</summary>
+        <p>Spritr’s standard 16-bit palette has a special pattern. Every combination of 32 red levels, 64 green levels and 32 blue levels is available. Multiply them and you get 65,536.</p>
+        <p>Choose the nearest available red, green and blue separately. The combination is guaranteed to exist, and changing any one choice can only increase the distance or leave it unchanged. An artist’s custom palette makes no such promise.</p>
+        <p>Explore the <a href="https://github.com/ahdxb/Spritr/blob/v1.0.0/src/blending.ts">two search methods in Spritr</a>. The name for the strategy of ruling out entire branches with a distance limit is <strong>branch and bound</strong>.</p>
+      </details>
+    </div>
+  </article>
+</main>
+<footer>
+  <span>Illustrations for Spritr · © 2026 ahdxb</span>
+  <a href="https://github.com/ahdxb/Spritr">Spritr on GitHub ↗</a>
+</footer>
+<script type="module">
+  const $ = id => document.getElementById(id)
+  const num = value => value.toLocaleString('en-GB')
+  function choices(id, callback, initial = 0) {
+    const buttons = [...$(id).querySelectorAll('button')]
+    function select(index) {
+      buttons.forEach((b,i) => b.setAttribute('aria-pressed', String(i === index)))
+      callback(index)
+    }
+    buttons.forEach((b,i) => b.onclick = () => select(i))
+    select(initial)
+  }
+  function range(id, callback) {
+    const slider = $(id)
+    slider.oninput = () => callback(Number(slider.value))
+    slider.oninput()
+  }
+  function bounds(list) {
+    const lo=list[0].slice(), hi=lo.slice()
+    for(const p of list) for(let k=0;k<p.length;k++){
+      lo[k]=Math.min(lo[k],p[k])
+      hi[k]=Math.max(hi[k],p[k])
+    }
+    return {lo,hi}
+  }
+  const distance=(a,b)=>a.reduce((s,x,k)=>s+(x-b[k])**2,0)
+  const bound=(q,{lo,hi})=>q.reduce((s,x,k)=>s+Math.max(0,lo[k]-x,x-hi[k])**2,0)
+  const rect=({lo,hi},colour)=>'<rect x="'+lo[0]+'" y="'+lo[1]+'" width="'+(hi[0]-lo[0])+'" height="'+(hi[1]-lo[1])+'" stroke="'+colour+'" stroke-width="2" fill="'+colour+'" fill-opacity=".08"/>'
+  const circle=([x,y],r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
+  const areas=[
+    [[30,50],[58,108],[73,30],[94,84],[130,50],[142,126],[164,98],[210,35]],
+    [[260,100],[281,41],[312,62],[326,122],[380,91],[388,30],[420,110],[447,56]],
+    [[33,214],[58,260],[98,276],[96,218],[143,234],[160,185],[182,254],[207,218]],
+    [[268,188],[297,241],[335,208],[343,281],[380,261],[408,188],[431,227],[451,276]]
+  ].map(list=>({...bounds(list),list}))
+  let star, solved=false
+  function map() {
+    const checked=new Set()
+    let best=Infinity, winner, svg=''
+    for(const area of [...areas].sort((a,b)=>bound(star,a)-bound(star,b))){
+      if(bound(star,area)>best)continue
+      checked.add(area)
+      for(const p of area.list){
+        const d=distance(p,star)
+        if(d<best){best=d;winner=p}
+      }
+    }
+    for(const area of areas){
+      const dim=solved&&!checked.has(area)
+      if(solved)svg+=rect(area,dim?'#766892':'#ffbb75')
+      svg+=area.list.map(p=>circle(p,5,dim?'#88799e':'#ffefb0')).join('')
+    }
+    if(solved){
+      svg+='<circle cx="'+star[0]+'" cy="'+star[1]+'" r="'+Math.sqrt(best)+'" stroke="#ff976f" stroke-dasharray="5 4" stroke-width="2" fill="none"/>'
+      svg+='<circle cx="'+winner[0]+'" cy="'+winner[1]+'" r="10" fill="none" stroke="#80ffe2" stroke-width="3"/>'
+    }
+    svg+='<path transform="translate('+star.join(' ')+')" d="M0 -14L3 -4H14L5 2L9 13L0 6L-9 13L-5 2L-14 -4H-3Z" fill="#ff795e" stroke="#211d40"/>'
+    $('sky').innerHTML=svg
+    $('answer').textContent=solved?checked.size*8+' dots checked · '+(4-checked.size)*8+' skipped':'32 dots · Which is closest?'
+    $('solve').textContent=solved?'Hide search':'Show search'
+  }
+  choices('places',i=>{star=[[114,68],[232,100],[240,155]][i];map()})
+  $('solve').onclick=()=>{solved=!solved;map()}
+  $('sky').onclick=e=>{
+    const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('sky').getScreenCTM().inverse())
+    star=[Math.min(465,Math.max(15,p.x)),Math.min(295,Math.max(15,p.y))]
+    for(const b of $('places').children)b.setAttribute('aria-pressed','false')
+    map()
+  }
+  function divide(list,box){
+    const widths=box.hi.map((v,k)=>v-box.lo[k])
+    const axis=widths.indexOf(Math.max(...widths)), mid=box.lo[axis]+widths[axis]/2
+    return [list.filter(p=>p[axis]<=mid),list.filter(p=>p[axis]>mid)]
+  }
+  const flat=Array.from({length:112},(_,i)=>[20+(i*73%441),15+((i*43+i*i*17)%176)])
+  range('cuts',n=>{
+    let groups=[flat]
+    for(let j=0;j<n;j++)groups=groups.flatMap(g=>g.length>1?divide(g,bounds(g)):[g])
+    $('slices').innerHTML=groups.map(g=>rect(bounds(g),'#b78592')+g.map(p=>circle(p,3.5,'#ffda94')).join('')).join('')
+    $('rounds').textContent=n
+    $('groups').textContent=groups.length+(groups.length===1?' box':' boxes')
+  })
+  const colours=Array.from({length:65536},(_,i)=>{
+    const v=i*0x9e3779
+    return [v>>16&255,v>>8&255,v&255]
+  })
+  const order=new Map(colours.map((p,i)=>[p,i]))
+  function tree(list) {
+    const box=bounds(list)
+    if(list.length<=16)box.points=list
+    else box.children=divide(list,box).map(tree)
+    return box
+  }
+  const root=tree(colours)
+  function search(target,node) {
+    let best=Infinity, winner, tests=0, boxes=0
+    function visit(group) {
+      if(group.points){
+        for(const p of group.points){
+          tests++
+          const d=distance(p,target)
+          if(d<best || d===best && order.get(p)<order.get(winner)){best=d;winner=p}
+        }
+      } else {
+        boxes+=2
+        const options=group.children.map(child=>[bound(target,child),child]).sort((a,b)=>a[0]-b[0])
+        for(const [limit,child] of options)if(limit<=best)visit(child)
+      }
+    }
+    visit(node)
+    return {winner,tests,boxes}
+  }
+  choices('queries',i=>{
+    const target=[[252,121,94],[48,101,139],[33,29,64]][i]
+    const {winner,tests,boxes}=search(target,root)
+    $('samples').innerHTML=[target,winner].map((p,i)=>'<div><span style="background:rgb('+p.join(',')+')"></span>'+(i?'Match':'Target')+'<br>'+p.join(', ')+'</div>').join('')
+    $('work').textContent=num(tests)+' colours checked · '+num(boxes)+' box checks'
+    $('proof').textContent=''
+    $('verify').onclick=()=>{
+      const full=search(target,{points:colours})
+      $('proof').textContent=full.winner===winner?'Same match · '+num(full.tests)+' checked':'Different match'
+    }
+  })
+</script>
+</body>
+</html>
