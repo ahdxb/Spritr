@@ -2,7 +2,7 @@
 
 Spritr is a lightweight TypeScript graphics framework for pixel art games. It gives developers a configurable virtual display with a fixed resolution and a shared palette. This is a learning project in AI-assisted development that we plan to share on GitHub and LinkedIn.
 
-**Current status** — Phase 6 is in progress. The v1.0.0 release is being prepared locally for GitHub and GitHub Pages. The [Moonwake showcase](README.md#run-locally) is playable. The [frozen v1 API](docs/API.md) includes direct drawing, retained scenes and shared rendering settings. [Physical iPhone and iPad checks](docs/TESTING.md#deferred-device-checks) remain deferred.
+**Current status** — [Spritr v1.0.0](https://github.com/ahdxb/Spritr/releases/tag/v1.0.0) includes a browser module and a [first frame example](docs/START.md). The [Moonwake showcase](README.md#run-locally) is playable. The [frozen v1 API](docs/API.md) includes direct drawing, retained scenes and shared rendering settings. [Physical iPhone and iPad checks](docs/TESTING.md#deferred-device-checks) remain deferred.
 
 **Phase 6 licensing decision.** Credit ahdxb. Use [MIT](LICENSE) for all project code and documentation and [CC BY 4.0](public/ARTWORK.txt) for original artwork.
 
@@ -65,7 +65,7 @@ See [direct drawing](docs/API.md#draw-a-frame) and [retained scenes](docs/API.md
 | 3 · v0.3 | Graphics framework B and game-wide rendering settings. See [Phase 3 checks](#phase-3-checks). | Complete |
 | 4 · v0.4 | Build a playable showcase with touch controls, animated background and independent toggles for rounding and blend quantisation. Include small feature examples. Use the demo to identify awkward API calls. | Complete |
 | 5 · v0.9 | Check the demo and A/B pixel equivalence on every target, including both mobile orientations. Benchmark frame time and resource use, optimise where needed, review consistency and freeze the public API. | Complete, physical mobile checks deferred |
-| 6 · v1.0 | Publish a licensed GitHub repository, downloadable release, live demo, getting started guide, build instructions, API reference and LinkedIn retrospective. | 1–2 days |
+| 6 · v1.0 | Publish a licensed GitHub repository, downloadable release, live demo, getting started guide, build instructions, API reference and LinkedIn retrospective. | v1.0.0 · [Live demo](https://ahdxb.github.io/Spritr/) · LinkedIn post deferred |
 
 ### Phase 3 checks
 
@@ -86,4 +86,4 @@ Keep dependencies minimal. Use npm, Vite, TypeScript, Vitest and Playwright with
 
 The [API review](docs/API.md) kept the v0.4 entry point and signatures. A and B share opacity, flips, settings and asset kinds. Direct draws supply a frame each time and retained sprites own playback. Keeping this distinction avoids a second animation API. The v1 contract is frozen.
 
-[Measurements and target coverage](docs/TESTING.md#phase-5) include exact 16-bit lookup, first-use costs, gameplay and both simulated orientations. Chrome and Mac Safari passed A/B comparisons. Physical mobile Safari remains unverified. No release has been published.
+[Measurements and target coverage](docs/TESTING.md#phase-5) include exact 16-bit lookup, first-use costs, gameplay and both simulated orientations. Chrome and Mac Safari passed A/B comparisons. Physical mobile Safari remains unverified. Phase 5 ended before publication.
