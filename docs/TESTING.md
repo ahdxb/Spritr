@@ -9,6 +9,15 @@ npm test
 npm run test:chrome
 ```
 
+## v2 publication
+
+18 December 2026 (Dubai) · The annotated [v2.0.0 tag](https://github.com/ahdxb/Spritr/releases/tag/v2.0.0) resolves to `02461a10d655028eedeb5e1060dfb007cc29a3db`. GitHub reported a published, non-prerelease build. The [ZIP](https://github.com/ahdxb/Spritr/releases/download/v2.0.0/spritr-2.0.0.zip) downloaded without authentication matched the approved file byte for byte. GitHub and the local SHA-256 agreed on `48c82c1da907e89276bca09ac6ee5b831eeff53a4504c7ce91e639f104d5d1bb`.
+
+- **Clean installs.** A fresh clone and the extracted ZIP each passed npm ci, type checking, 113 unit tests and a production build. The production trees matched byte for byte. The final workshop checkpoint assembled and type checked. Checked 221 local Markdown references, including anchors.
+- **Pages.** GitHub reported a successful build at [a71a504](https://github.com/ahdxb/Spritr/commit/a71a5049b2b7f0d770da066397b7d1dfbeb9002f). All 58 served files matched the approved build, including the seven essay pages. The deployment marker was excluded.
+- **Signed-out Chrome on Mac.** Started and paused [Moonwake](https://ahdxb.github.io/Spritr/), followed its link to [Sunset Bay](https://ahdxb.github.io/Spritr/bay.html) and passed the [pixel and palette checks](https://ahdxb.github.io/Spritr/tests/safari.html). Sought to 46 seconds in [Lantern Pass](https://ahdxb.github.io/Spritr/world.html), clicked Collect star in the scene lab, loaded all twelve [exercises](https://ahdxb.github.io/Spritr/docs/guide/play.html), replayed chapter 12 and opened the essay index. The release, tagged README, setup, API, guide index, test record and release notes all returned HTTP 200.
+- **Scope.** Safari results below cover the local candidate. Physical iPhone and iPad checks remain deferred.
+
 ## v2 release candidate
 
 18 December 2026 · Apple Silicon Mac, macOS 27.2.1, Node 26.14.0.

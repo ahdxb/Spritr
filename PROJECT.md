@@ -4,15 +4,15 @@ Spritr is a lightweight TypeScript graphics framework for pixel art games in the
 
 ## Current status
 
+**Released · 18 December 2026 (Dubai)** — [Spritr v2.0.0](https://github.com/ahdxb/Spritr/releases/tag/v2.0.0) shipped at `02461a1`. The [download](https://github.com/ahdxb/Spritr/releases/download/v2.0.0/spritr-2.0.0.zip), [Lantern Pass](https://ahdxb.github.io/Spritr/world.html), [scene lab](https://ahdxb.github.io/Spritr/world.html?lab) and [guide exercises](https://ahdxb.github.io/Spritr/docs/guide/play.html) are public. See the [release notes](docs/RELEASE.md) and [public verification](docs/TESTING.md#v2-publication).
+
 **Previous release** — [v1.0.0](https://github.com/ahdxb/Spritr/releases/tag/v1.0.0) shipped on 17 December 2026 at `164a441`. The repository is public. [Moonwake](https://ahdxb.github.io/Spritr/) and [Sunset Bay](https://ahdxb.github.io/Spritr/bay.html) are live. Phases 0–6 are closed. The retrospective is off the roadmap. The standalone game is a separate project.
 
-**Developer Guide** — The agreed twelve-chapter [Lantern Pass guide](docs/guide/index.md) is complete locally. Each chapter includes an illustration, runnable exercise and source. The illustrated exercises are independently runnable. The workshop grows one project from a blank screen to a complete short, and its checkpoints assemble from the written code.
+**Developer Guide** — The agreed twelve-chapter [Lantern Pass guide](docs/guide/index.md) is published. Each chapter includes an illustration, runnable exercise and source. The illustrated exercises are independently runnable. The workshop grows one project from a blank screen to a complete short, and its checkpoints assemble from the written code.
 
 **Phase 11 closed · 18 December 2026** — The [Spritr v2 public API](docs/API.md) is frozen. The freeze covers the public exports of [src/index.ts](src/index.ts), their TypeScript signatures, defaults and documented behaviour. Keep fixes and performance improvements compatible with this contract. Defer new API features until after v2. See the [independent review and regression results](docs/TESTING.md#pre-release-review).
 
-**v2.0.0 release candidate · 18 December 2026** — Phase 12 passed on Mac Safari and Chrome. Phase 13 packages the frozen API, demos and guide together. See the [release notes](docs/RELEASE.md) and [verification record](docs/TESTING.md#v2-release-candidate). Physical iPhone and iPad checks remain deferred by agreement.
-
-**Next** — Phase 14 requires explicit approval of the verified candidate before publishing and checking the public download and demos.
+**Next** — The agreed v2 roadmap is complete. No follow-up feature has been selected. Physical iPhone and iPad checks remain [deferred](docs/TESTING.md#deferred-device-checks) by agreement.
 
 **Separate workstream** — All six [educational essays](docs/PRESENTATIONS.md) and the [illustrated contents page](https://ahdxb.github.io/Spritr/essays/) are public. This completes the agreed collection. No further essays are scheduled.
 
@@ -20,13 +20,14 @@ Spritr is a lightweight TypeScript graphics framework for pixel art games in the
 
 | Phase | Scope | State |
 | --- | --- | --- |
-| [7](#phase-7--retro-display-effects) | Retro display effects | Closed locally |
-| [8](#phase-8--tilemaps-scrolling-worlds-and-parallax) | Tilemaps, scrolling worlds and parallax | Closed locally |
-| [9](#phase-9--particle-and-smoke-effects) | Particle and smoke effects | Closed locally |
-| [10](#phase-10--lighting-and-shadows) | Lighting and shadows | Closed locally |
-| 11 | Independent review, corrective work and public API freeze | Closed locally |
-
-The candidate version is v2.0.0. Publication is a separate step.
+| [7](#phase-7--retro-display-effects) | Retro display effects | Closed |
+| [8](#phase-8--tilemaps-scrolling-worlds-and-parallax) | Tilemaps, scrolling worlds and parallax | Closed |
+| [9](#phase-9--particle-and-smoke-effects) | Particle and smoke effects | Closed |
+| [10](#phase-10--lighting-and-shadows) | Lighting and shadows | Closed |
+| 11 | Independent review, corrective work and public API freeze | Closed |
+| 12 | Mac browser, performance and memory verification | Closed |
+| 13 | Release candidate and clean installation checks | Closed |
+| 14 | GitHub release, Pages deployment and public verification | Closed |
 
 ## Design principles
 
@@ -46,7 +47,7 @@ Pixel Perfect magnifies the completed frame by a whole number. Optional display 
 - **Browser targets** remain Safari 26+ on Apple Silicon Macs, iOS 26+ and iPadOS 26+, plus current stable Chrome on Apple Silicon Macs. Distinguish targets from [tested configurations](docs/TESTING.md).
 - **Licensing** remains [MIT](LICENSE) for code and documentation and [CC BY 4.0](public/ARTWORK.txt) for original artwork. Credit ahdxb.
 
-## Local implementation
+## Released implementation
 
 ### Lantern Pass
 
@@ -78,20 +79,6 @@ The [CPU measurements](docs/TESTING.md#lighting-cost) support keeping the first 
 
 ## Release roadmap
 
-### Phase 12 · Browser and performance verification
-
-- Run the standard live resize and recovery sequence in Mac Safari. Check Pixel Perfect, all five display effects, Lantern Pass and the scene lab. Record any Safari automation limits.
-- Repeat type checking, the production build, unit tests and Chrome regressions, including Moonwake, Sunset Bay and the guide.
-- Measure representative scenes and document performance limits in [TESTING.md](docs/TESTING.md). The 16-light stress test with four blockers took 57.36 ms per CPU frame, above the 16.7 ms budget at 60 Hz. Keep physical iPhone and iPad checks deferred as agreed.
-
-### Phase 13 · Release candidate
-
-- Prepare release notes, v1 compatibility guidance, [getting started instructions](docs/START.md) and release-facing README changes.
-- Build the source ZIP and browser bundle from the same complete snapshot. Verify a fresh checkout and an extracted ZIP with clean installs, type checks and production builds.
-- Check the browser bundle and local Pages preview, including the default Lantern Pass story, scene lab and guide. Record the candidate, checks and known limitations for release approval.
-
-### Phase 14 · Publication
-
-After explicit approval, push the reviewed changes, tag the approved version, publish the release with its verified ZIP and deploy the demos. Check the public download, documentation links and live examples.
+Phases 12 and 13 are documented in the [candidate checks](docs/TESTING.md#v2-release-candidate). Phase 14 closed after explicit approval and [public verification](docs/TESTING.md#v2-publication).
 
 For historical context, the [original v1 plan and architecture](https://github.com/ahdxb/Spritr/blob/v1.0.0/PROJECT.md) are preserved at the release tag.
