@@ -1,1 +1,0 @@
-import{n as e}from"./story-art-CrXFwzwG.js";var t=async(t,n)=>{let{stars:r,far:i,near:a,path:o,hero:s,text:c,...l}=await e(t);for(let e of Object.values(l))e.dispose();function u(e){t.drawFrame(t=>{t.image(r,0,0),t.image(i,0,0),t.image(a,0,0),t.image(o,0,0),t.sprite(s,0,e,88),t.text(c,`THE BEACON WENT DARK.`,12,15)})}n.range(`Keeper x`,0,220,1,42,u),u(42)};export{t as run};

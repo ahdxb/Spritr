@@ -1,1 +1,0 @@
-import{n as e}from"./lib-BU6fGmh2.js";async function t(t,n,r,i,a){let o=new Uint8Array(r*i*4);for(let[e,t,i,s=255]of a){let a=n[i];o.set([a>>16,a>>8&255,a&255,s],(t*r+e)*4)}let s=Uint8Array.from(e({width:r,height:i,data:o})),c=URL.createObjectURL(new Blob([s],{type:`image/png`}));try{return await t.loadImage(c)}finally{URL.revokeObjectURL(c)}}export{t};

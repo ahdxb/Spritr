@@ -1,1 +1,0 @@
-import{n as e}from"./story-art-CrXFwzwG.js";import{t}from"./story-player-Cg78MlW6.js";import{t as n}from"./story-stage-CRjgNb4V.js";var r=async(r,i)=>{let a=n(r,await e(r)),o=i.range(`Story time in seconds`,0,60,.01,0),s=i.button(`Play`),c=i.output();return t(a,o,s,c)};export{r as run};

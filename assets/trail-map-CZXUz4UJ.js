@@ -1,0 +1,1 @@
+import{i as e}from"./story-art-C5Bf0fHr.js";var t=96,n={columns:t,rows:9,solidTiles:[e.stone],tiles:Array.from({length:864},(n,r)=>{let i=r%t,a=Math.floor(r/t),o=i>=23&&i<41;return a===7?o?e.bridge:e.path:a===8?o?-1:e.soil:a>=5&&i%16==9?e.stone:-1})};export{n as t};

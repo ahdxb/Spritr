@@ -1,0 +1,1 @@
+function e(e,t){function n(e){e.persisted||r()}function r(){window.removeEventListener(`pagehide`,n);try{t()}finally{e.dispose()}}return window.addEventListener(`pagehide`,n),r}export{e as t};

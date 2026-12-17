@@ -1,0 +1,1 @@
+import{t as e}from"./png-BOSkKIsq.js";async function t(t,n,r,i,a){let o=e(r,i,n);for(let e of a)o.dot(...e);let s=o.url();try{return await t.loadImage(s)}finally{URL.revokeObjectURL(s)}}export{t};
