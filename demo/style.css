@@ -1,0 +1,20 @@
+* { box-sizing: border-box }
+body { margin: 0; background: #131322; color: #fff4dc; font: 16px system-ui }
+main { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px }
+header, footer { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h1 { font-size: clamp(17px, 2vw, 26px); margin: 0; font-weight: 500 }
+span { color: #ff956d; font-weight: 850; margin-right: .5em }
+strong, output { font: 14px ui-monospace, monospace; color: #c3bfde }
+section { position: relative; display: grid; place-items: center; min-width: 0 }
+canvas { position: absolute; width: 100%; height: 100%; image-rendering: pixelated; outline: 1px solid #393850 }
+canvas.small { width: min(100%, 64px); height: min(100%, 40px) }
+p { position: relative; text-align: center; background: #302b49; padding: 12px; border-radius: 6px; margin: 0 }
+button { white-space: nowrap; color: #131322; background: #ffae81; border: none; padding: 10px 14px; border-radius: 6px; font: 600 14px system-ui; cursor: pointer }
+@media (max-height: 500px) { main { gap: 5px } }
+/* Keep the canvas edges on CSS pixel boundaries at integer display densities. */
+main { padding: 16px }
+h1 { line-height: 32px }
+output { line-height: 18px }
+button { line-height: 18px }
+@media (max-width: 500px) { main { padding: 10px } }
+@media (max-height: 500px) { main { padding: 6px 12px } h1 { line-height: 26px } }

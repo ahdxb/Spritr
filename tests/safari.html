@@ -1,0 +1,86 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spritr Safari checks</title>
+<pre style="white-space:pre-wrap;overflow-wrap:anywhere">Testing…</pre>
+<canvas style="width:320px;height:180px"></canvas>
+<script type="module">
+import { fit, physicalSize } from '/src/viewport.ts'
+import { Spritr } from '/src/index.ts'
+import { reference } from './reference.ts'
+import { loadBay } from '/demo/bay.ts'
+import { checkModes } from './modes.ts'
+
+const report = document.querySelector('pre')
+const canvas = document.querySelector('canvas')
+const read = document.createElement('canvas').getContext('2d')
+async function pixels(name) {
+  const img = new Image()
+  img.src = '/' + name + '.png'
+  await img.decode()
+  read.canvas.width = img.width
+  read.canvas.height = img.height
+  read.drawImage(img, 0, 0)
+  return new Uint8Array(read.getImageData(0,0,img.width,img.height).data.buffer)
+}
+const frame = () => new Promise(requestAnimationFrame)
+report.textContent = navigator.userAgent + '\nDPR ' + devicePixelRatio + '\n'
+try {
+  const size = { virtualWidth: 320, virtualHeight: 180 }
+  // Measure layout independently so we can diagnose simulators without a GPU.
+  const sizes = [[320,180],[501,301],[64,40],[660,390]]
+  for (const [w,h] of sizes) {
+    canvas.style.width = w + 'px'
+    canvas.style.height = h + 'px'
+    const box = await new Promise(resolve => {
+      const observer = new ResizeObserver(([entry]) => {
+        observer.disconnect()
+        const measured = physicalSize(entry, devicePixelRatio)
+        requestAnimationFrame(() => resolve(measured))
+      })
+      observer.observe(canvas)
+    })
+    const view = fit(box.width, box.height, size)
+    const expected = Math.floor(Math.min(w * devicePixelRatio / 320, h * devicePixelRatio / 180))
+    if (box.width !== w * devicePixelRatio || box.height !== h * devicePixelRatio || view.scale !== expected)
+      throw Error('Layout mismatch ' + JSON.stringify(view))
+    report.textContent += `Layout ${box.width}×${box.height} at ${view.scale}×\n`
+  }
+  report.textContent += 'Checking WebGPU pixels…\n'
+  const image = reference(await pixels('boats'), await pixels('font'))
+  const spritr = await Spritr.create(canvas, { ...size, colorDepth: 4, palette: 'default' })
+  const draw = await loadBay(spritr)
+  for (const [w,h] of sizes) {
+    canvas.style.width = w + 'px'
+    canvas.style.height = h + 'px'
+    await frame()
+    await frame()
+    const width = Math.round(w * devicePixelRatio)
+    const height = Math.round(h * devicePixelRatio)
+    const scale = Math.floor(Math.min(width / 320, height / 180))
+    if (canvas.width !== width || canvas.height !== height || spritr.viewport.scale !== scale)
+      throw Error('Size mismatch ' + JSON.stringify(spritr.viewport))
+    read.canvas.width = width
+    read.canvas.height = height
+    draw()
+    read.drawImage(canvas, 0, 0)
+    const data = read.getImageData(0, 0, width, height).data
+    const left = Math.floor((width - 320 * scale) / 2)
+    const top = Math.floor((height - 180 * scale) / 2)
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      const u = Math.floor((x - left) / scale)
+      const v = Math.floor((y - top) / scale)
+      for (let c = 0; c < 3; c++) {
+        const expected = u >= 0 && u < 320 && v >= 0 && v < 180 ? image[4*(v*320+u)+c] : 0
+        const actual = data[4*(y*width+x)+c]
+        if (expected !== actual) throw Error(`Mismatch at ${x},${y} expected ${expected} got ${actual}`)
+      }
+    }
+    report.textContent += `PASS ${width}×${height} at ${scale}×\n`
+  }
+  spritr.dispose()
+  await checkModes()
+  report.textContent += 'PASS all 10 palettes'
+} catch (e) {
+  report.textContent += String(e)
+}
+</script>
