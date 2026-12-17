@@ -1,0 +1,1 @@
+function e(e,t){e.addLayer({scrollX:0,lit:!1}).addImage(t.stars,{x:0,y:0}),e.addLayer({scrollX:1/3,lit:!1}).addImage(t.far,{x:0,y:0}),e.addLayer({scrollX:.5,lit:!1}).addImage(t.near,{x:0,y:0}),e.addLayer({scrollX:.75,lit:!1}).addImage(t.wood,{x:0,y:0})}export{e as t};
