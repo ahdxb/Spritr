@@ -1,9 +1,9 @@
 import type { Spritr } from '../src'
 
 export async function compare(screen: Awaited<ReturnType<typeof Spritr.create>>, canvas: HTMLCanvasElement) {
-  const bg = await screen.loadImage('/bay.png')
-  const boats = await screen.loadSpriteSheet('/boats.png',{frameWidth:24,frameHeight:24})
-  const font = await screen.loadBitmapFont('/font.json')
+  const bg = await screen.loadImage(import.meta.env.BASE_URL + 'bay.png')
+  const boats = await screen.loadSpriteSheet(import.meta.env.BASE_URL + 'boats.png',{frameWidth:24,frameHeight:24})
+  const font = await screen.loadBitmapFont(import.meta.env.BASE_URL + 'font.json')
   const scene = screen.createScene()
   const world = scene.addLayer()
   world.addImage(bg,{x:0,y:0})

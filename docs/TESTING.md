@@ -118,3 +118,11 @@ Repeat on **both** an iPhone running iOS 26+ and an iPad running iPadOS 26+. Ser
 3. Tap **Small canvas**. Check for 0× and the enlarge message. Tap **Restore canvas** and confirm the scene returns without a reload.
 4. Rotate to landscape with the demo still open. Repeat steps 2 and 3, then rotate back. Check for stale dimensions, clipping or blur. Save screenshots of both orientations and record any failures for the device test record.
 5. Open `/` for Moonwake. Hold and release both directions, pause and compare the ticks and moon halo independently. Rotate during play, check controls remain reachable and test Replay after a round.
+
+## Phase 6 · v1.0.0 local release checks
+
+17 December 2026, Apple Silicon Mac. Type checking, production builds, 70 unit tests and 16 installed Chrome tests passed with one worker. The browser checks in the release build used installed Chrome on localhost.
+
+- The extracted ZIP's browser example loaded the bundled module, created a display and submitted its first frame.
+- In the production preview under /Spritr/, Moonwake started, the link to Sunset Bay opened a working display and the browser check page reached PASS all 10 palettes. This ran in Chrome. See the [build commands](../README.md#build-and-package).
+- Mac Safari results remain those recorded in Phase 5, including the live resize limitation. Physical iPhone and iPad checks remain deferred. Local preview results do not verify a public deployment.

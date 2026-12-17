@@ -2,15 +2,15 @@
 
 Spritr is a TypeScript library for drawing pixel art in a browser with WebGPU. Choose a virtual resolution and one of five indexed colour depths. Draw backgrounds, sprites and bitmap text from a shared palette. Spritr scales the scene in whole steps to keep pixels sharp.
 
-**v0.9 release candidate** freezes the v1 API and speeds up strict blending for RGB565 and custom 16-bit palettes. See the [benchmark and browser results](docs/TESTING.md#phase-5), including first-use costs and outstanding physical device checks.
+[Play Moonwake](https://ahdxb.github.io/Spritr/) · [Download v1.0.0](https://github.com/ahdxb/Spritr/releases/download/v1.0.0/spritr-1.0.0.zip) · [Getting started](docs/START.md) · [API reference](docs/API.md)
+
+**v1.0.0** keeps the API frozen in v0.9. The [test record](docs/TESTING.md) covers Mac results and simulated screen sizes. Physical iPhone and iPad checks are still pending.
 
 **Moonwake** is a 256×144 game with an original 16-colour palette. Catch 12 gold stars and avoid pink mines. Three hits end the round.
 
 ![Moonwake running in Chrome](docs/screenshots/moonwake.png)
 
-**v0.3** adds [retained scenes](docs/API.md#retained-scenes), animation and shared rendering settings. Try `screen.settings.quantizeBlending = true` before drawing a translucent sprite.
-
-**v0.2 · Sunset Bay** uses a 320×180 display and 16 colours. The two boats share a sprite sheet. One faces the opposite direction.
+[Sunset Bay](https://ahdxb.github.io/Spritr/bay.html) uses a 320×180 display and 16 colours. The two boats share a sprite sheet. One faces the opposite direction.
 
 ![Sunset Bay with two sailboats and a lighthouse at 2× scale](docs/screenshots/sunset-bay.png)
 
@@ -27,10 +27,28 @@ Open [Moonwake](http://127.0.0.1:5173/). Press Start, then hold ← or →, A or
 
 Open [Sunset Bay](http://127.0.0.1:5173/bay.html). Resize the window, then try **Small canvas** and **Restore canvas**. The last frame returns automatically when it fits.
 
+## Build and package
+
 Run `npm run build` to build the demo and browser checks in `dist/`. Serve that directory at the site root. WebGPU requires localhost or trusted HTTPS.
+
+From a Git checkout with Node 26, npm and the zip and unzip commands installed, run these after npm ci.
+
+```sh
+npm run release
+npm run build:pages
+node scripts/check-release.mjs
+```
+
+The first command creates `release/spritr-1.0.0.zip` with source, documentation, a browser module and a first frame example. It packages working copies of tracked project files. The second replaces `dist/` with the GitHub Pages site for `/Spritr/`. The last checks both outputs in installed Chrome. These commands publish nothing.
 
 ## Documentation
 
 - [API reference and first frame](docs/API.md) covers the frozen v1 interface.
 - [Tests and device results](docs/TESTING.md) includes the outstanding iPhone and iPad checks.
 - [Project plan](PROJECT.md) covers the v1 goals, architecture and roadmap.
+
+## Licensing
+
+Copyright © 2026 ahdxb. Spritr's code and documentation are available under the [MIT licence](LICENSE), including both demos and the scripts that generate their artwork.
+
+The original artwork is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [artwork notice and example credit](public/ARTWORK.txt) for how to reuse it. Third-party dependencies retain their own licences.

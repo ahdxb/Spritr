@@ -1,0 +1,43 @@
+import { preview } from 'vite'
+import { chromium, expect } from '@playwright/test'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs'
+
+const name = 'spritr-' + JSON.parse(readFileSync('package.json', 'utf8')).version
+const temp = mkdtempSync('release/check-')
+const browser = await chromium.launch({ channel: 'chrome' })
+async function check(outDir, base, run) {
+  const server = await preview({ configFile: false, base, build: { outDir },
+    preview: { host: '127.0.0.1', port: 4183 } })
+  try {
+    const page = await browser.newPage()
+    const failures = []
+    page.on('response', r => { if (!r.ok() && r.status() !== 304) failures.push([r.status(), r.url()]) })
+    page.on('pageerror', e => failures.push(e.message))
+    const url = 'http://127.0.0.1:' + server.httpServer.address().port + base
+    await page.goto(url)
+    await run(page, url)
+    expect(failures).toEqual([])
+    await page.close()
+    console.log('Passed', outDir)
+  } finally {
+    await server.close()
+  }
+}
+try {
+  execFileSync('unzip', ['-q', 'release/' + name + '.zip', '-d', temp])
+  await check(temp + '/' + name + '/browser', '/', async page => {
+    await expect(page.locator('body')).toHaveAttribute('data-ready', 'true')
+  })
+  await check('dist', '/Spritr/', async (page, url) => {
+    await page.locator('#play').click({ timeout: 5000 })
+    await expect(page.locator('#play')).toHaveText('Pause')
+    await page.locator('a[href="./bay.html"]').click({ timeout: 5000 })
+    await expect(page.locator('output')).toContainText('320×180')
+    await page.goto(url + 'tests/safari.html')
+    await expect(page.locator('pre')).toContainText('PASS all 10 palettes', { timeout: 15000 })
+  })
+} finally {
+  await browser.close()
+  rmSync(temp, { recursive: true, force: true })
+}

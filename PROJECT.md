@@ -2,7 +2,9 @@
 
 Spritr is a lightweight TypeScript graphics framework for pixel art games. It gives developers a configurable virtual display with a fixed resolution and a shared palette. This is a learning project in AI-assisted development that we plan to share on GitHub and LinkedIn.
 
-**Current status** — Phase 5 is complete. The v0.9 release candidate is ready for Phase 6 publication work. The [Moonwake showcase](README.md#run-locally) is playable. The [frozen v1 API](docs/API.md) includes direct drawing, retained scenes and shared rendering settings. [Physical iPhone and iPad checks](docs/TESTING.md#deferred-device-checks) remain deferred.
+**Current status** — Phase 6 is in progress. The v1.0.0 release is being prepared locally for GitHub and GitHub Pages. The [Moonwake showcase](README.md#run-locally) is playable. The [frozen v1 API](docs/API.md) includes direct drawing, retained scenes and shared rendering settings. [Physical iPhone and iPad checks](docs/TESTING.md#deferred-device-checks) remain deferred.
+
+**Phase 6 licensing decision.** Credit ahdxb. Use [MIT](LICENSE) for all project code and documentation and [CC BY 4.0](public/ARTWORK.txt) for original artwork.
 
 **Success for v1** means the same interactive game runs with pixel-perfect rendering at multiple canvas sizes on every target. Safari 26+ on Apple Silicon Macs, iOS 26+ and iPadOS 26+ is primary. Current stable Chrome on Apple Silicon Macs is secondary. The demo checks for WebGPU at startup. Native macOS support can be reconsidered after v1.
 

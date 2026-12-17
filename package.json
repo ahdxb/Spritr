@@ -1,11 +1,13 @@
 {
   "name": "spritr",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/notices.mjs",
+    "build:pages": "vite build --base=/Spritr/ && node scripts/notices.mjs",
+    "release": "npm run build && node scripts/release.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests/unit",
     "test:chrome": "playwright test"

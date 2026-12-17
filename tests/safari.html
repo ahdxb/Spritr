@@ -17,7 +17,7 @@ const canvas = document.querySelector('canvas')
 const read = document.createElement('canvas').getContext('2d')
 async function pixels(name) {
   const img = new Image()
-  img.src = '/' + name + '.png'
+  img.src = import.meta.env.BASE_URL + name + '.png'
   await img.decode()
   read.canvas.width = img.width
   read.canvas.height = img.height

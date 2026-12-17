@@ -15,10 +15,10 @@ async function start() {
   const sky = scene.addLayer()
   const water = scene.addLayer({space:'screen'})
   const actors = scene.addLayer({space:'screen'})
-  const image = (name:string) => screen.loadImage('/'+name+'.png')
+  const image = (name:string) => screen.loadImage(import.meta.env.BASE_URL + name+'.png')
   const [bg,glow,mist,ripples,ticks,sheet] = await Promise.all([
     image('lagoon'),image('glow'),image('mist'),image('ripples'),image('ticks'),
-    screen.loadSpriteSheet('/actors.png',{frameWidth:32,frameHeight:24}),
+    screen.loadSpriteSheet(import.meta.env.BASE_URL + 'actors.png',{frameWidth:32,frameHeight:24}),
   ]).catch(error=>{screen.dispose(); throw error})
   sky.addImage(bg,{x:0,y:0})
   const halo = sky.addImage(glow,{x:117,y:6,opacity:.31})

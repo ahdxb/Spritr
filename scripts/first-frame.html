@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>First frame · Spritr</title>
+<canvas style="width:640px;height:360px;image-rendering:pixelated"></canvas>
+<p><a href="./ARTWORK.txt">Sunset Bay art by ahdxb</a> · <a href="./LICENSES.txt">Licences</a></p>
+<script type="module">
+  import { Spritr } from './spritr.js'
+  try {
+    const screen = await Spritr.create(document.querySelector('canvas'), {
+      virtualWidth: 320, virtualHeight: 180, colorDepth: 4, palette: 'default',
+    })
+    const bay = await screen.loadImage('./bay.png')
+    const boats = await screen.loadSpriteSheet('./boats.png', { frameWidth: 24, frameHeight: 24 })
+    screen.drawFrame(draw => {
+      draw.image(bay, 0, 0)
+      draw.sprite(boats, 0, 44, 123)
+    })
+    document.body.dataset.ready = 'true'
+  } catch (error) {
+    document.body.append(error.message)
+  }
+</script>
+</html>
