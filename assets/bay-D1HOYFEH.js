@@ -1,0 +1,1 @@
+async function e(e){let t=await e.loadImage(`/Spritr/bay.png`),n=await e.loadSpriteSheet(`/Spritr/boats.png`,{frameWidth:24,frameHeight:24}),r=await e.loadBitmapFont(`/Spritr/font.json`);return()=>e.drawFrame(e=>{e.image(t,0,0),e.sprite(n,0,44,123),e.sprite(n,1,143,110,{flipX:!0}),e.text(r,`SUNSET BAY`,10,10)})}export{e as t};

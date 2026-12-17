@@ -1,0 +1,22 @@
+Spritr artwork
+Copyright (c) 2026 ahdxb
+Source: https://github.com/ahdxb/Spritr
+
+The original artwork in Moonwake and Sunset Bay, including the PNG files
+in public/, the bitmap glyph designs and the artwork shown in the project
+screenshots, is licensed under Creative Commons Attribution 4.0 International
+(CC BY 4.0). The same terms apply to the artwork when regenerated from source.
+
+Licence: https://creativecommons.org/licenses/by/4.0/
+Full terms: https://creativecommons.org/licenses/by/4.0/legalcode
+
+When sharing the artwork, keep the credit, source and licence link.
+Indicate any changes and retain notices of previous changes. Do not imply
+endorsement. The artwork is provided without warranties.
+
+Example credit for a modified sprite:
+Moonwake artwork (c) 2026 ahdxb, https://github.com/ahdxb/Spritr
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ — colours changed.
+
+The code that generates the images and the documentation text are covered
+by the MIT licence in the repository's LICENSE file.
