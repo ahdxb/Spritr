@@ -1,10 +1,10 @@
-# Spritr v0.2 API
+# Spritr v0.4 API
 
-This is the working rendering library (A). The game owns the frame loop and redraws the scene as needed. See the [v1 plan](../PROJECT.md#api-preview) for the upcoming framework (B) and game-wide settings.
+Use direct drawing (A) or retained scenes (B). Your game owns time and input.
 
 ## Draw a frame
 
-This example uses the demo assets and an import path relative to `demo/`. Give the page a canvas with an explicit CSS size, for example `<canvas style="width: 640px; height: 360px"></canvas>`.
+This example uses the demo assets and an import path relative to `demo/`. Give the page a canvas with an explicit CSS size, for example `<canvas style="width: 640px; height: 360px; image-rendering: pixelated"></canvas>`.
 
 ```ts
 import { Spritr } from '../src'
@@ -27,9 +27,9 @@ Release an asset with `boats.dispose()` once you no longer need to draw it. Call
 
 ## Create a display
 
-`await Spritr.create(canvas, options)` takes an HTML canvas and four required settings. Set `virtualWidth` and `virtualHeight` in game pixels. Choose `colorDepth` and `palette` as described below. Creation rejects on startup failure. See the [demo](../demo/main.ts) for visible error handling.
+`await Spritr.create(canvas, options)` takes an HTML canvas and four required settings. Set `virtualWidth` and `virtualHeight` in game pixels. Choose `colorDepth` and `palette` as described below. Creation rejects on startup failure. See the [demo](../demo/moon.ts) for visible error handling.
 
-- Give the canvas an explicit CSS width and height independent of its backing buffer. Use positive integers for both virtual dimensions.
+- Give the canvas an explicit CSS size independent of its backing buffer. Use `canvas { image-rendering: pixelated }` to prevent browser smoothing at fractional CSS positions or sizes, as in [Moonwake](../demo/moon.css). Use positive integers for both virtual dimensions.
 - Each canvas can have one Spritr instance. A second `create` call rejects even while the first is starting. A failed startup or `dispose()` frees the canvas for reuse.
 - `viewport.width` and `height` are the physical canvas size. Within GPU limits, the scale is the floor of the smaller of width / virtualWidth and height / virtualHeight. At positive scales, `x` and `y` are the image's top-left corner. Extra odd pixels go on the right and bottom. A canvas too small for 1× clears to black.
 - If either physical dimension exceeds the GPU limit, `viewport.tooLarge` becomes true and `viewport.scale` becomes zero. Spritr suspends display and keeps the latest frame. Reduce the canvas size to resume automatically. A virtual resolution that exceeds the limit still fails at startup.
@@ -48,18 +48,75 @@ Pass `colorDepth` and `palette` to `Spritr.create`. Use `'default'` or an array 
 | 8 | RGB332 with red in the high bits and blue in the low bits |
 | 16 | RGB565 in the same order, with all 65,536 entries replaceable |
 
-For each grid channel, round its level × 255 / maximum level to the nearest integer. Depth sets the index range. The frame uses a 16-bit unsigned integer per pixel in every mode. The shader reads that index and looks up the colour in a separate RGBA8 texture.
+For each grid channel, round its level × 255 / maximum level to the nearest integer. Depth sets the index range. All artwork uses indices plus independent alpha.
 
 ## Drawing and lifetime
 
-- Load lossless sRGB PNGs from the same origin or a server allowing CORS. Spritr checks decoded RGB. Opaque colours outside the palette and partial alpha reject the load. Alpha zero skips the pixel regardless of RGB.
+- Load lossless sRGB PNGs from the same origin or a server allowing CORS. Spritr uses `fast-png` to read straight RGB and alpha before blending. Supply sRGB samples directly. Embedded colour profiles are not applied. Every nonzero-alpha pixel must match a palette colour exactly, even at low opacity. Alpha zero skips the pixel regardless of RGB.
 - `loadImage(url)` loads a background or single sprite. `loadSpriteSheet(url, grid)` requires positive integer cell dimensions dividing the image exactly. Frames start at zero, left to right then top to bottom.
 - `loadBitmapFont(url)` reads [JSON](../public/font.json) with an image path relative to the JSON, the same grid fields and a string of unique characters in frame order. Each Unicode code point advances one cell. Include spaces explicitly. A newline starts the next row. Missing glyphs throw.
-- `drawFrame(callback, snap)` clears to index zero. Load assets before drawing. An async callback causes a synchronous error and the frame is discarded. Later opaque pixels cover earlier ones. Coordinates are top left, clipped to the display. Both image and sprite accept optional `{ flipX, flipY }` within their own bounds. Invalid frame numbers throw.
-- Pass `'nearest'` (default, half ties toward positive infinity) or `'floor'` as the second argument. Only final screen coordinates are snapped. Keep fractional game positions in your own loop.
-- Handles belong to their creating display. Call `dispose()` on each when finished to drop its indexed data. The last uploaded frame survives asset disposal and resizing. Spritr closes decoded bitmaps after reading them. Stopping the loop and calling `screen.dispose()` releases remaining assets, observers, both shared textures, the canvas configuration and the GPU device. Disposal is repeatable. Drawing with released handles or completing a load after shutdown throws.
+- `drawFrame(callback)` clears to index zero. Load assets before drawing. An async callback causes a synchronous error and the frame is discarded. Later opaque pixels cover earlier ones. Coordinates are top left, clipped to the display. Both image and sprite accept optional `{ flipX, flipY }` within their own bounds. Invalid frame numbers throw.
+- Handles belong to their creating display. Call `dispose()` on each when finished to release its ownership. The last uploaded frame survives asset disposal and resizing. Stopping the loop and calling `screen.dispose()` releases remaining assets, observers, both shared textures, the canvas configuration and the GPU device. Disposal is repeatable. Drawing with released handles or completing a load after shutdown throws.
 - The [demo](../demo/bay.ts) draws one static frame. Regenerate its PNGs and font metadata with `node demo/assets.mjs` on Node 26.
 
-## How rendering works
+## Shared settings
 
-Spritr converts loaded artwork to palette indices and composes frames on the CPU. WebGPU looks up the colours and scales the result. All assets share the two GPU textures for the frame and palette.
+Optional creation fields are `alphaBits` (1, 2, 4 or default 8), `pixelRounding` (default `'nearest'` with half ties toward positive infinity, or `'floor'`) and `quantizeBlending` (default false). Alpha depth is fixed. Change the other two independently through `screen.settings` before drawing. This replaces the second argument to drawFrame. Only final screen positions snap.
+
+Pass a trailing `{ opacity: 0.5 }` to image, sprite or text, alongside any flips for images or sprites. Opacity defaults to 1 and must be finite in [0,1]. Multiply PNG alpha by opacity and round to the nearest of 2ⁿ evenly spaced levels. Zero skips and one replaces. For intermediate values, mix over the current opaque pixel in encoded RGB and round channels to bytes. With quantisation enabled, immediately choose the closest palette entry by squared RGB distance, first on ties. The CPU caches matches. WebGPU scales a 32-bit frame containing indices or flagged RGB values and looks up indices in the shared palette texture.
+
+## Retained scenes
+
+Continue the first example before disposing the assets.
+
+```ts
+const scene = screen.createScene()
+const world = scene.addLayer()
+world.addImage(bay, { x: 0, y: 0 })
+const boat = world.addSprite(boats, { x: 44, y: 123, opacity: 0.6 })
+boat.addAnimation('sail', { frames: [0, 1], fps: 2, loop: true })
+boat.play('sail')
+scene.addLayer({ space: 'screen' }).addText(font, 'BAY', { x: 10, y: 10 })
+boats.dispose() // the boat keeps its own reference
+scene.camera.x = 2.6
+scene.update(0.5)
+scene.draw()
+```
+
+- Call update with finite nonnegative seconds. Only update advances time, even for hidden objects. Playback accumulates fractional frames across calls and loops. At 10 fps, six updates of 1/60 second reach the next frame, just like one update of 0.1 second. Draw replaces the full frame. World layers subtract camera x and y. Screen layers ignore it.
+- Layers and objects draw in insertion order. Both support `visible`, `bringToFront()` within their parent and permanent `remove()`. Change x, y, opacity, image/sprite flipX and flipY, or text.text directly. Each object retains its own handle. Removing a layer or calling scene.dispose() releases its children. Release original handles separately. Display disposal invalidates all scenes.
+- Sprite frame defaults to zero. Setting frame ends playback. Animation names must be unique with valid nonempty frames. Defaults are one fps and no looping. Repeated play of the current name preserves progress, pause or completion. Use pause(), resume(), stop() (rewind), playing and play(name, true) to restart. One-shot playback holds the last frame.
+
+## Feature examples
+
+Use the retained example above. Try each change without advancing time, as in [Moonwake](../demo/moon.ts).
+
+```ts
+// Compare a half-pixel position at the two rounding settings.
+scene.camera.x = 0
+boat.x = 44.5
+screen.settings.pixelRounding = 'floor'
+scene.draw() // x = 44
+screen.settings.pixelRounding = 'nearest'
+scene.draw() // x = 45
+```
+
+```ts
+// Compare a translucent hull with and without palette matching.
+boat.opacity = 0.45
+screen.settings.quantizeBlending = true
+scene.draw()
+screen.settings.quantizeBlending = false
+scene.draw()
+```
+
+```ts
+// Move only the world while keeping the boat animation still.
+boat.pause()
+scene.camera.x += 4
+scene.update(0.5)
+scene.draw()
+boat.resume()
+```
+
+For a complete direct example see [Sunset Bay](../demo/bay.ts). The [comparison](../tests/equivalence.ts) draws the same scene with both APIs.

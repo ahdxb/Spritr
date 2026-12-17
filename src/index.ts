@@ -1,19 +1,24 @@
+import { policies, type Settings } from './blending'
+import { createScene } from './scene'
+export type { Settings } from './blending'
+export type { Scene, Layer, Sprite } from './scene'
 import { drawing, type Grid, type Draw } from './drawing'
 import { decode, fetchAsset } from './load'
 import { resolvePalette, type Mode } from './palette'
 export { defaultPalette, type Depth, type Mode } from './palette'
-export type { Asset, Draw, Flip, Grid } from './drawing'
+export type { Asset, Draw, Flip, Grid, Paint } from './drawing'
 import { createRenderer } from './renderer'
 import { fit, physicalSize, type Resolution } from './viewport'
 
 const ownedCanvases = new WeakSet<HTMLCanvasElement>()
 
 export const Spritr = {
-  async create(canvas: HTMLCanvasElement, options: Resolution & Mode) {
+  async create(canvas: HTMLCanvasElement, options: Resolution & Mode & Settings) {
     const size = { virtualWidth: options.virtualWidth, virtualHeight: options.virtualHeight }
     for (const [name, value] of Object.entries(size)) {
       if (!Number.isSafeInteger(value) || value < 1) throw RangeError(name + ' must be a positive integer.')
     }
+    const settings = policies(options)
     const palette = resolvePalette(options)
     // Reserve before the first await so simultaneous creates cannot race.
     if (ownedCanvases.has(canvas)) throw Error('Canvas already in use by Spritr.')
@@ -21,7 +26,7 @@ export const Spritr = {
     let renderer: Awaited<ReturnType<typeof createRenderer>> | undefined
     try {
       renderer = await createRenderer(canvas, size, palette)
-      return attach(canvas, size, palette, renderer)
+      return attach(canvas, size, palette, renderer, settings)
     } catch (error) {
       ownedCanvases.delete(canvas)
       renderer?.destroy()
@@ -32,9 +37,9 @@ export const Spritr = {
 
 function attach(
   canvas: HTMLCanvasElement, size: Resolution, palette: number[],
-  renderer: Awaited<ReturnType<typeof createRenderer>>,
+  renderer: Awaited<ReturnType<typeof createRenderer>>, settings: ReturnType<typeof policies>,
 ) {
-  const scene = drawing(size.virtualWidth, size.virtualHeight, palette)
+  const scene = drawing(size.virtualWidth, size.virtualHeight, palette, settings)
   const css = getComputedStyle(canvas)
   const initial = (length: string) => Math.round((parseFloat(length) || 0) * devicePixelRatio)
   let viewport = canvas.getClientRects().length
@@ -80,6 +85,10 @@ function attach(
     detach()
     throw error
   }
+  function drawFrame(callback: (draw: Draw) => void) {
+    renderer.upload(scene.compose(callback))
+    renderer.draw(viewport)
+  }
   return {
     get viewport() { return viewport },
     async loadImage(url: string) {
@@ -98,9 +107,11 @@ function attach(
       const image = await decode(new URL(font.image, response.url).href)
       return scene.register('font', image, font, font.characters)
     },
-    drawFrame(callback: (draw: Draw) => void, snap: 'nearest' | 'floor' = 'nearest') {
-      renderer.upload(scene.compose(callback, snap))
-      renderer.draw(viewport)
+    drawFrame,
+    settings,
+    createScene() {
+      scene.check()
+      return createScene(scene, drawFrame)
     },
     dispose,
   }

@@ -2,6 +2,6 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   build: {
-    rolldownOptions: { input: ['index.html', 'tests/safari.html'] },
+    rolldownOptions: { input: ['index.html', 'bay.html', 'tests/safari.html'] },
   },
 })

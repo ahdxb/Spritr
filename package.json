@@ -1,6 +1,6 @@
 {
   "name": "spritr",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -19,5 +19,8 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "fast-png": "^8.0.0"
   }
 }

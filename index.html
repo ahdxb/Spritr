@@ -1,23 +1,30 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sunset Bay · Spritr</title>
-  <link rel="stylesheet" href="/demo/style.css">
-</head>
-<body>
-  <main>
-    <header><h1><span>Spritr</span> Sunset Bay</h1><strong>v0.2</strong></header>
-    <section>
-      <canvas aria-label="Pixel art of a lighthouse and two sailboats at sunset"></canvas>
-      <p role="status">Starting WebGPU…</p>
-    </section>
-    <footer>
-      <output></output>
-      <button type="button" aria-pressed="false">Small canvas</button>
-    </footer>
-  </main>
-  <script type="module" src="/demo/main.ts"></script>
-</body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moonwake · Spritr</title>
+<link rel="stylesheet" href="/demo/moon.css">
+<main>
+  <header><b>✦ SPRITR <small>/ 04</small></b><a href="/bay.html">Sunset Bay ↗</a></header>
+  <section>
+    <h1>Moonwake</h1>
+    <output>★ 0 / 12</output><strong aria-label="Lives">♥♥♥</strong>
+  </section>
+  <div id="lake">
+    <canvas aria-label="A rabbit in a boat catching falling stars"></canvas>
+    <p role="status">Starting WebGPU…</p>
+  </div>
+  <nav>
+    <button id="left" aria-label="Move left">◀</button>
+    <button id="play" disabled>Start</button>
+    <button id="right" aria-label="Move right">▶</button>
+  </nav>
+  <div class="hint">Catch 12 gold stars. Dodge pink mines. <span>Move with ← → or A D · Space pauses</span></div>
+  <footer>
+    <button id="snap" aria-pressed="false">Rounding <b>Nearest</b></button>
+    <button id="mix" aria-pressed="false">Blending <b>Free RGB</b></button>
+  </footer>
+  <small>Watch the mint ticks above the water shift and the moon’s halo change colour.</small>
+</main>
+<script type="module" src="/demo/moon.ts"></script>
 </html>

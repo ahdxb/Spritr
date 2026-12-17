@@ -27,7 +27,7 @@ async function check(page: Page, width: number, height: number) {
 }
 
 test('exact fit, odd bars, too small and automatic recovery', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/bay.html')
   await expect(page.locator('p')).toBeHidden()
   await page.addStyleTag({ content: 'canvas { position: fixed; place-self: start; inset: 0 auto auto 0; margin: 0 } p { visibility: hidden }' })
   for (const [w, h] of [[320,180],[963,547],[820,360],[319,200],[800,179],[640,360]]) {
@@ -43,7 +43,7 @@ for (const [width,height,dpr] of [[390,844,3],[820,1180,2]]) {
   test.describe('simulated ' + width, () => {
     test.use({ deviceScaleFactor: dpr, viewport: { width, height } })
     test('portrait, landscape, small and restore', async ({ page }) => {
-      await page.goto('/')
+      await page.goto('/bay.html')
       await expect(page.locator('p')).toBeHidden()
       for (const viewport of [{ width, height }, { width: height, height: width }]) {
         await page.setViewportSize(viewport)
@@ -59,7 +59,7 @@ for (const [width,height,dpr] of [[390,844,3],[820,1180,2]]) {
 }
 test('missing WebGPU shows a useful error', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }))
-  await page.goto('/')
+  await page.goto('/bay.html')
   await expect(page.locator('p')).toContainText('WebGPU is unavailable')
 })
 
@@ -72,13 +72,13 @@ test('no adapter is reported separately', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', {
     value: { requestAdapter: async () => null },
   }))
-  await page.goto('/')
+  await page.goto('/bay.html')
   await expect(page.locator('p')).toContainText('compatible graphics adapter')
 })
 
 test('asset failures, disposal and GPU cleanup', async ({ page }) => {
   await page.route("**/missing.png", route => route.fulfill({ status: 404 }))
-  await page.goto('/')
+  await page.goto('/bay.html')
   await expect(page.locator('p')).toBeHidden()
   const result = await page.evaluate(async () => {
     const path = '/src/index.ts'
@@ -111,5 +111,5 @@ test('asset failures, disposal and GPU cleanup', async ({ page }) => {
   })
   expect(result.errors).toEqual([expect.stringContaining('disposed'),expect.stringContaining('404'),
     expect.stringContaining('disposed'),expect.stringContaining('disposed')])
-  expect(result.destroyed).toEqual(['r16uint','rgba8unorm','device'])
+  expect(result.destroyed).toEqual(['r32uint','rgba8unorm','device'])
 })

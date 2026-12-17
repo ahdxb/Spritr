@@ -8,6 +8,8 @@ import { fit, physicalSize } from '/src/viewport.ts'
 import { Spritr } from '/src/index.ts'
 import { reference } from './reference.ts'
 import { loadBay } from '/demo/bay.ts'
+import { compare } from './equivalence.ts'
+import { checkAlpha } from './alpha.ts'
 import { checkModes } from './modes.ts'
 
 const report = document.querySelector('pre')
@@ -77,7 +79,11 @@ try {
     }
     report.textContent += `PASS ${width}×${height} at ${scale}×\n`
   }
+  await compare(spritr,canvas)
+  report.textContent += 'PASS A/B and repeat draws\n'
   spritr.dispose()
+  await checkAlpha(canvas)
+  report.textContent += 'PASS translucent PNGs\n'
   await checkModes()
   report.textContent += 'PASS all 10 palettes'
 } catch (e) {

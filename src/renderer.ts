@@ -18,6 +18,10 @@ struct Vertex {
 @fragment fn fragment(input: Vertex) -> @location(0) vec4f {
   let p = vec2i(input.uv * vec2f(textureDimensions(pixels)));
   let index = textureLoad(pixels, p, 0).r;
+  if (index >= 0x1000000u) {
+    let rgb = vec3u(index >> 16u, index >> 8u, index) & vec3u(255u);
+    return vec4f(vec3f(rgb) / 255.0, 1.0);
+  }
   return textureLoad(colors, vec2u(index & 255u, index >> 8u), 0);
 }
 `
@@ -47,7 +51,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, size: Resolution
     device.pushErrorScope('out-of-memory')
     const texture = device.createTexture({
       size: [virtualWidth, virtualHeight],
-      format: 'r16uint',
+      format: 'r32uint',
       usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
     })
     const width = Math.min(256, palette.length)
@@ -69,9 +73,9 @@ export async function createRenderer(canvas: HTMLCanvasElement, size: Resolution
 
     return {
       limit,
-      upload(data: Uint16Array<ArrayBuffer>) {
+      upload(data: Uint32Array<ArrayBuffer>) {
         if (data.length !== virtualWidth * virtualHeight) throw RangeError('Expected one index per virtual pixel.')
-        device.queue.writeTexture({ texture }, data, { bytesPerRow: virtualWidth * 2 }, [virtualWidth, virtualHeight])
+        device.queue.writeTexture({ texture }, data, { bytesPerRow: virtualWidth * 4 }, [virtualWidth, virtualHeight])
       },
       draw({ width, height, scale, x, y, tooLarge }: ReturnType<typeof fit>) {
         // Clear the backing store without allocating an unsupported texture.
