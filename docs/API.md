@@ -8,13 +8,15 @@ Import from [src/index.ts](../src/index.ts) or the browser module `spritr.js`. O
 | --- | --- | --- |
 | [Create a display](#create-a-display) | `Spritr` | `Screen`, `Settings`, `Mode`, `Depth` |
 | [Palette](#one-palette-per-display) and [display effects](#display-effects) | `defaultPalette`, `displayDefaults` | `Display` |
-| [Drawing and lifetime](#drawing-and-lifetime) | | `Asset`, `Grid`, `Draw`, `Paint`, `Flip` |
-| [Retained scenes](#retained-scenes) | | `Scene`, `Layer`, `Sprite` |
-| [Tilemaps and parallax](#tilemaps-and-parallax) | | `Tilemap`, `TilemapData` |
+| [Drawing and lifetime](#drawing-and-lifetime) | `primitives`, `measureText`, `wrapText` | `Asset`, `Grid`, `Draw`, `Paint`, `Flip`, `SpritePaint`, `PaletteRemap`, `Primitives` |
+| [Retained scenes](#retained-scenes) | `addPrimitives` | `Scene`, `Layer`, `Sprite`, `PrimitiveGroup` |
+| [Tilemaps and parallax](#tilemaps-and-parallax) | `setTile` | `Tilemap`, `TilemapData` |
 | [Particles](#particles) | | `Emitter`, `ParticleOptions` |
 | [Lighting and shadows](#lighting-and-shadows) | | `Lighting`, `PointLight` |
 
-**Version note.** Spritr v2.1.0 adds the `Screen` type and browser declarations. When copying the browser module for TypeScript with bundler resolution, keep `spritr.d.ts`, the `types/` directory and `LICENSES.txt` beside `spritr.js`. The published v2.0.0 ZIP predates both. The rendering rules below apply to both versions.
+**New in v2.3.0.** Drawing primitives, per-sprite palette remapping, the palette script, extended errors, sprite anchors and turns, glyph metrics, `measureText`, `wrapText` and `setTile` are available in this version.
+
+**Version note.** Spritr v2.1.0 adds the `Screen` type and browser declarations. When copying the browser module for TypeScript with bundler resolution, keep `spritr.d.ts`, the `types/` directory and `LICENSES.txt` beside `spritr.js`. The published v2.0.0 ZIP predates both.
 
 ## Draw a frame
 
@@ -66,6 +68,8 @@ Release an asset with `boats.dispose()` once you no longer need to draw it. Call
 
 ### Virtual pixels and resizing
 
+Virtual resolution is fixed for the lifetime of a screen. To change it on the same canvas, stop the game loop, dispose of the screen, create a new one and reload its assets. Ordinary canvas resizing uses the existing screen.
+
 The virtual resolution fixes the grid for every game layer. Camera and object coordinates can be fractional. Spritr snaps their final projected positions to whole virtual pixels, composes one frame, then presents it at integer scale. Changing canvas size or display density cannot introduce intermediate positions. In Pixel Perfect, every virtual pixel at 4× covers one uniform 4×4 block. Display presets affect only the appearance of the finished frame.
 
 Creation rejects on startup failure. See the [demo](../demo/moon.ts) for visible error handling.
@@ -82,6 +86,16 @@ Creation rejects on startup failure. See the [demo](../demo/moon.ts) for visible
 | `tooLarge` | True when either physical dimension exceeds the GPU limit. Spritr suspends presentation and sets the scale to zero. |
 
 Spritr observes canvas size and display density. It restores the latest frame without filtering when the canvas fits again. Stop the game loop before calling `screen.dispose()`.
+
+For client coordinates, see [virtualPoint](../demo/virtual-point.ts). On a borderless canvas with no padding, pass the current viewport and the game’s virtual dimensions. The helper accounts for positive axis-aligned CSS scaling and fractional device density. It returns null for bars, hidden boxes or suspended displays.
+
+```ts
+import { virtualPoint } from './virtual-point'
+canvas.addEventListener('pointerdown', event => {
+  const point = virtualPoint(canvas, screen.viewport, 320, 180, event.clientX, event.clientY)
+  if (point) console.log(point.x, point.y)
+})
+```
 
 ## Display effects
 
@@ -128,6 +142,19 @@ Pass `colorDepth` and `palette` to `Spritr.create`. Use `'default'` or an array 
 
 For each grid channel, round its level × 255 / maximum level to the nearest integer. Depth sets the index range. All artwork uses indices plus independent alpha.
 
+### Prepare a palette offline
+
+If the artwork exceeds the colour budget, use an external artwork tool to reduce colours or apply dithering, then validate the exported PNGs.
+
+Run the [palette tool](../scripts/palette.mjs) from the source checkout with Node 26 and dependencies installed. This example uses two of the bundled PNGs.
+
+```sh
+node scripts/palette.mjs --depth 4 --reserve 0=211d40 public/bay.png public/boats.png > public/bay-palette.json
+node scripts/palette.mjs --depth 4 --check public/bay-palette.json public/bay.png public/boats.png
+```
+
+In the first example above, replace `palette: 'default'` with `palette: await (await fetch('/bay-palette.json')).json()` and omit the font load and text command for this two-image example. The builder sorts paths, scans visible samples in row order and fills free slots in ascending order. Repeat `--reserve INDEX=RRGGBB` to fix additional entries. Index zero clears the frame. Padding repeats entry zero, or black for an entirely empty palette. Duplicate colours resolve to their first index. Check mode accepts a JSON array of packed RGB integers. Successful checks are silent. Failed batches report files and unmatched samples on stderr and exit nonzero. Collection emits JSON only on success. Source PNGs retain their original colours and alpha.
+
 ## Drawing and lifetime
 
 ### Load assets
@@ -140,6 +167,8 @@ For each grid channel, round its level × 255 / maximum level to the nearest int
 
 Use URL strings for same-origin or CORS-enabled resources. Supply lossless PNGs with straight sRGB samples. Spritr reads RGB and alpha without applying embedded colour profiles. Every nonzero-alpha pixel must match a palette colour exactly, even at low opacity. Alpha zero skips the pixel regardless of RGB.
 
+A colour mismatch reports the PNG URL, linear index, zero-based image coordinates, RGBA and palette depth. Font mismatches include the descriptor URL. The original pixel error is available as `cause`.
+
 ### Direct commands
 
 **`screen.drawFrame(callback: (draw: Draw) => void): void`**
@@ -149,10 +178,110 @@ Load assets before drawing. Each frame clears to palette index zero. Issue comma
 | Draw method | Behaviour |
 | --- | --- |
 | `draw.image(image, x, y, flip?)` | Draw the entire image. |
-| `draw.sprite(sheet, frame, x, y, flip?)` | Draw one frame. Invalid frame indices throw. |
-| `draw.text(font, value, x, y, paint?)` | Draw a string. Each code point advances one cell. Include spaces explicitly in the font. A newline starts the next row. Missing glyphs throw. |
+| `draw.sprite(sheet, frame, x, y, paint?)` | Draw one frame. Invalid frame indices throw. |
+| `draw.text(font, value, x, y, paint?)` | Draw a string. Each code point advances one cell by default. Include spaces explicitly in the font. A newline starts the next row. Missing glyphs throw. |
 
 Use finite top-left coordinates in virtual pixels. Spritr clips to the display. The optional `Paint` object accepts [`opacity`](#shared-settings). `Flip` adds `flipX` and `flipY`, both false by default. Flipping preserves the bounds of the image or frame.
+
+### Drawing primitives
+
+Use `primitives(draw)` inside the synchronous frame callback, or `addPrimitives(layer, { x, y })` to append a retained group. Both expose the same commands. Colours are integer indices in the active palette. Each command accepts a final optional `{ opacity }` from 0 to 1.
+
+| Command | Coverage |
+| --- | --- |
+| `pixel(x, y, color)` | One virtual pixel. |
+| `line(x, y, endX, endY, color)` | One pixel wide, including both endpoints. Reversing the line preserves its pixels. |
+| `rect(x, y, width, height, color)` | One-pixel outline inside the bounds. Corners blend once. |
+| `fillRect(x, y, width, height, color)` | Solid rectangle starting at the top left. |
+
+Use finite virtual coordinates. Rectangle dimensions must be nonnegative safe integers. Zero width or height draws nothing. Spritr snaps the projected origin or line endpoints using the frame’s rounding setting. Lines sample the nearest pixel along the shorter axis, resolving ties toward positive infinity. Clipping keeps the original edges. All commands share the normal opacity, blending and display settings.
+
+```ts
+import { primitives, addPrimitives } from '../src'
+
+screen.drawFrame(draw => {
+  draw.image(bay, 0, 0)
+  const pen = primitives(draw)
+  pen.line(8, 12, 48, 22, 10)
+  pen.pixel(48, 22, 15)
+})
+```
+
+Retained commands use coordinates local to the group. Commands persist in submission order through repeated draws. Group position, visibility, opacity, `bringToFront()` and `remove()` follow the same rules as other objects. Group opacity multiplies each command’s opacity. World groups follow the layer’s camera and lighting. Screen groups ignore both. Shapes receive light on lit layers and only solid tilemap cells cast shadows.
+
+```ts
+// With a boat and world layer from the retained scene example.
+const bar = addPrimitives(world, { x: boat.x, y: boat.y - 5 })
+const hud = addPrimitives(scene.addLayer({ space: 'screen' }), { x: 0, y: 0 })
+hud.fillRect(0, 0, 320, 9, 1)
+hud.rect(5, 1, 30, 7, 15)
+
+function drawHealth(health: number) {
+  bar.x = boat.x
+  bar.y = boat.y - 5
+  bar.clear()
+  bar.rect(0, 0, 24, 4, 15)
+  bar.fillRect(1, 1, Math.round(22 * Math.min(1, Math.max(0, health))), 2, 10)
+  scene.draw()
+}
+```
+
+`clear()` removes the group’s commands and keeps its place in the layer. A removed group rejects further commands.
+
+### Sprite palette remapping
+
+Pass `remap` to `draw.sprite` or `layer.addSprite`. A `PaletteRemap` is a plain object mapping source indices to destination indices in the same palette. Both must be integers in range. The first matching palette entry determines the source index for duplicate RGB colours. Spritr substitutes each visible pixel once before lighting and blending. Unlisted indices and source alpha are preserved. Index zero is a valid destination. Remapping leaves the sheet and other sprites intact.
+
+```ts
+// Create both sprites before disposing the sheet handle.
+const blue = world.addSprite(boats, { x: 40, y: 80 })
+const red = world.addSprite(boats, { x: 80, y: 80, remap: { 1: 6, 2: 9, 3: 10 } })
+red.remap = { 1: 2, 2: 1 } // swap two indices in one pass
+red.remap = undefined // restore the original colours
+```
+
+Retained sprites copy and freeze the mapping on assignment. Replace the whole mapping to change it. Invalid replacements throw and leave the current mapping active. A direct command reads the supplied mapping at draw time.
+
+### Sprite placement and turns
+
+`SpritePaint` extends `Flip` for direct sprites and retained sprites. Set `quarterTurns` to 0, 1, 2 or 3 clockwise 90° turns. Odd turns exchange width and height. Flips then reflect in the displayed axes. `anchorX` and `anchorY` measure from the resulting top-left corner in virtual pixels. These three controls default to zero and can be changed on retained sprites. Spritr subtracts the anchor before snapping the projected position. Keep a rectangular frame centred by swapping its half-width and half-height anchors on odd turns.
+
+```ts
+// Bottom centre of a 24 × 24 cell at (80, 120).
+const pose = { anchorX: 12, anchorY: 24, quarterTurns: 1 } as const
+screen.drawFrame(draw => draw.sprite(boats, 0, 80, 120, pose))
+```
+
+### Bitmap text measurement
+
+In the font JSON, optional `advances` supplies one nonnegative integer per Unicode code point in character order. Optional `lineHeight` is a positive integer. Both use virtual pixels. Omitted metrics use frame width and frame height. For example, add `"advances": [9,9,9,9,9,4,8,7,8], "lineHeight": 14` to a copy of [font.json](../public/font.json) beside its atlas.
+
+`measureText(font, value)` requires a live font handle. Width is the widest line’s total advance, including spaces. Ink may extend beyond that width. Height counts every line, including an empty string or a trailing empty line. Direct and retained labels share this layout. Missing glyphs throw. The game chooses line breaks.
+
+```ts
+import { measureText } from '../src'
+
+const boxWidth = 80
+const line = 'SUNSET BAY'
+const { width } = measureText(font, line)
+if (width <= boxWidth) {
+  screen.drawFrame(draw => draw.text(font, line, (boxWidth - width) / 2, 4))
+}
+```
+
+### Word wrapping
+
+`wrapText(font, value, maxWidth)` returns a string for `draw.text`, `layer.addText` or `measureText`. Supply a live font and a positive finite width in virtual pixels. The helper uses the same glyph advances as drawing. Missing glyphs throw, including a missing space when the input contains spaces.
+
+A word that fits exactly stays on its line. If adding it would exceed the width, the intervening run of ordinary spaces becomes a single `\n`. Existing newlines, indentation, trailing spaces and other spacing are preserved. Long words stay intact and can exceed the width. Text without ordinary spaces requires explicit line breaks. The game controls alignment and pagination.
+
+```ts
+import { wrapText } from '../src'
+
+// With the bundled 10-pixel font, the first word fills the line.
+const dialogue = wrapText(font, 'SUNSET BAY', 60) // 'SUNSET\nBAY'
+screen.drawFrame(draw => draw.text(font, dialogue, 10, 20))
+```
 
 ### Disposal
 
@@ -221,11 +350,11 @@ scene.draw()
 | `addTilemap(sheet, map, options)` | [Tilemap](#tilemaps-and-parallax) using `TilemapData`. |
 | `addEmitter(sheet, options)` | [Emitter](#particles) with `ParticleOptions` in the same options object. |
 
-All five methods require `x` and `y` in `options`. Each object retains its own asset handle. Release the original separately.
+All five methods validate finite `x` and `y` in `options` before retaining an asset. Each object retains its own asset handle. Release the original separately.
 
 | Member | Applies to | Behaviour |
 | --- | --- | --- |
-| `x`, `y` | Objects | Writable top-left coordinates in virtual pixels. |
+| `x`, `y` | Objects | Writable virtual coordinates at the sprite anchor or top-left by default. |
 | `opacity` | Objects | Writable number from 0 to 1, initially 1 unless supplied. |
 | `flipX`, `flipY` | Images and sprites | Writable booleans, initially false unless supplied. |
 | `visible` | Layers and objects | Defaults to true. Set to false to hide. Objects also accept this at creation. |
@@ -307,6 +436,27 @@ scene.draw()
 A world layer subtracts `camera.x * scrollX` and `camera.y * scrollY`. Factors default to 1 and can be any finite number. Zero anchors that axis. Screen layers ignore both factors. Spritr snaps the projected map origin once, then places adjacent tiles on that integer grid. Camera coordinates may remain fractional under either rounding mode.
 
 Maps support the existing position, opacity, visibility, order and removal controls. `path.tilesDrawn` starts at zero and reports the number of nonempty cells submitted the last time Spritr drew that map. Offscreen cells are culled and a hidden map keeps its previous count. See the [tileset](../demo/world-art.ts), [full map data](../demo/world-map.ts) and [showcase scene](../demo/world.ts).
+
+### Edit a retained map
+
+`setTile(map, column, row, frame)` changes one cell in the private copy. Coordinates are zero-based integers inside the map. Use a valid sheet frame or `-1` for empty. Invalid edits throw before mutation. Removed maps reject edits. The next draw updates the visible tile and any shadow it casts. Multiple blocker changes before that draw share one shadow grid rebuild.
+
+```ts
+import { setTile } from '../src'
+
+// Frame 0 shows a closed door. Opening it also lets light through.
+const door = terrain.addTilemap(tiles, {
+  columns: 1, rows: 1, tiles: [0], solidTiles: [0],
+}, { x: 48, y: 16 })
+scene.setLighting({ lights: [{ x: 24, y: 24, radius: 96 }] })
+scene.draw()
+function openDoor() {
+  setTile(door, 0, 0, -1)
+  scene.draw()
+}
+```
+
+Create the door before releasing the original sheet. For narrow gaps within a cell, the game can supply edge frames with transparent pixels or use single-pixel strips. Shadow blockers still span whole solid cells.
 
 ## Particles
 

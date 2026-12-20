@@ -6,20 +6,24 @@ export async function fetchAsset(url: string) {
   return response
 }
 
-export async function decode(url: string) {
+export async function decode(url: string, source = url) {
   const response = await fetchAsset(url)
   const bytes = await response.arrayBuffer()
   try {
-    return rgba(decodePng(bytes, { checkCrc: true }))
+    return { ...decodeBytes(new Uint8Array(bytes)), source }
   } catch (cause) {
-    throw Error('Cannot decode ' + url, { cause })
+    throw Error('Cannot decode ' + source, { cause })
   }
+}
+
+export function decodeBytes(bytes: Uint8Array) {
+  return rgba(decodePng(bytes, { checkCrc: true }))
 }
 
 // Canvas readback loses low RGB bits through premultiplication. Expand PNG
 // samples directly, including packed grayscale/index rows and tRNS colour keys.
 function rgba({ width, height, channels, depth, data, palette, transparency }: DecodedPng) {
-  const image = new ImageData(width, height)
+  const image = { width, height, data: new Uint8ClampedArray(width * height * 4) }
   const max = 2 ** depth - 1
   const stride = Math.ceil(width * depth / 8)
   const byte = (sample: number) => Math.round(sample * 255 / max)

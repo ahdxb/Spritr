@@ -1,5 +1,16 @@
 # Testing Spritr
 
+## v2.3.0 local release build
+
+**20 December 2026 · Apple M5, macOS 27.2.1, Node 26.14.0 and npm 11.21.3.** The final version was prepared and tested locally. Public release and deployment are pending.
+
+- **Clean builds.** Separate source and ZIP extractions passed offline `npm ci` with install scripts disabled, type checking, lint, all 130 unit tests and production builds. Both production trees matched byte for byte. The extracted browser module passed the strict TypeScript consumer check with bundler resolution. The `Spritr` type was assignable in both directions with v2.0.0 source and v2.1.0 browser declarations.
+- **Chrome 159.0.8154.107.** All 40 headless checks passed from the extracted ZIP with a single worker and both optional timing probes. Coverage included exact 4× scaling, direct and retained drawing, primitive and remap comparisons, font metrics, wrapping, tile edits, display controls, resize recovery and all twelve guide exercises.
+- **Safari 27.2 at DPR 2.** The production check page in a visible iframe passed four sizes including 0× recovery, exact pixels, direct and retained equivalence, repeated draws, translucent PNGs and ten palettes. The later background-tab checks passed the bundled first frame, matching direct and retained output for the new features, twelve Frostline comparisons using the clipped test artwork, and seeking to 0:32. Six preset checksums differed and returning to Pixel Perfect restored the initial checksum.
+- **Packaging.** The 159 source and documentation files in the final ZIP matched the local checkout. Packaging used a temporary Git index to include new files. The runtime matches RC.2 after normalising generated path comments. The local Chrome preview covered ZIP inventory, first frame, licences, demos and all twelve exercise starts. The Pages archive contains 61 files. Checksums are stored alongside the local archives.
+
+Phone and tablet viewport tests were simulations. Physical iPhone and iPad checks remain [deferred](#deferred-device-checks). See the [RC.2 checks and performance measurements](TEST-HISTORY.md#v230-rc2) for the feature comparisons, including the Frostline artwork test.
+
 ## v2.1.0 publication
 
 18 December 2026 (Dubai) · The [v2.1.0 tag](https://github.com/ahdxb/Spritr/releases/tag/v2.1.0) resolves to `5a9e62b4d23003bbc0c63d54b549e914bfe4f347`. The [main](https://github.com/ahdxb/Spritr/actions/runs/50176340960) and [tag](https://github.com/ahdxb/Spritr/actions/runs/50176369924) CI runs passed.
@@ -62,7 +73,7 @@ For the ZIP and Pages preview, use the [package commands](../README.md#build-and
 
 ## Browser checks
 
-Run `npm run test:chrome -- --workers=1` with Google Chrome installed. Playwright starts Vite if needed. Set `SPRITR_TEST_PORT=5190` to use the guide’s port. For the optional display timing probe, run `DISPLAY_BENCH=1 npm run test:chrome -- --workers=1`.
+Run `npm run test:chrome -- --workers=1` with Google Chrome installed. Playwright starts Vite if needed. Set `SPRITR_TEST_PORT=5190` to use the guide’s port. For the full run including display and workload timing probes, use `DISPLAY_BENCH=1 WORKLOAD_BENCH=1 npm run test:chrome -- --workers=1`.
 
 With the development server running on port 5173, open [the check page](http://127.0.0.1:5173/tests/safari.html) in Safari. Look for four size passes followed by PASS A/B and repeat draws (direct drawing versus retained scenes), PASS translucent PNGs and PASS all 10 palettes. Layout lines alone confirm sizing.
 

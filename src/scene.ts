@@ -1,4 +1,5 @@
-import type { Asset, FrameDraw, Flip, Paint, drawing } from './drawing'
+import { commands, type Primitives, type Shape } from './primitives'
+import type { Asset, FrameDraw, Flip, SpritePaint, Paint, drawing } from './drawing'
 import { copyMap, type TileGrid, type TilemapData } from './tilemap'
 import { particles, type ParticleOptions } from './particles'
 import { resolveLighting, shadowGrid, type Lighting, type LightingState, type ShadowGrid } from './lighting'
@@ -103,6 +104,25 @@ function playback(count: number, initial: number) {
   }
 }
 
+const edits = new WeakMap<Tilemap, (column: number, row: number, frame: number) => void>()
+
+/** Replace one retained cell. Use -1 to clear it. */
+export function setTile(map: Tilemap, column: number, row: number, frame: number) {
+  const edit = edits.get(map)
+  if (!edit) throw Error('Invalid or removed tilemap.')
+  edit(column, row, frame)
+}
+
+/** A reusable local-coordinate drawing list in layer order. */
+export type PrimitiveGroup = Placed & Primitives & { clear(): void }
+
+/** Append a group to a world or screen layer. Commands persist until cleared. */
+export function addPrimitives(layer: Layer, position: Position): PrimitiveGroup {
+  const target = layer as Layer & { addPrimitives(p: Position): PrimitiveGroup }
+  if (!target?.addPrimitives) throw Error('Expected a Spritr layer.')
+  return target.addPrimitives(position)
+}
+
 export function createScene(
   store: ReturnType<typeof drawing>,
   present: (fn: (d: FrameDraw) => void) => void
@@ -160,9 +180,35 @@ export function createScene(
         collect?: (d: FrameDraw, handle: Asset<K>, x: number, y: number) => void
       }
     ) {
+      validatePosition(p, kind)
+      const { handle, state, release } = retain(kind, asset, init)
+      return place(
+        p,
+        state,
+        release,
+        (d, dx, dy, node) => paint(d, handle, dx, dy, node),
+        collect && ((d, x, y) => collect(d, handle, x, y))
+      )
+    }
+
+    function validatePosition(p: Position, kind: string) {
       check()
       if (!layers.has(layer)) throw Error('Layer removed.')
-      const { handle, state, release } = retain(kind, asset, init)
+      if (!Number.isFinite(p?.x) || !Number.isFinite(p?.y))
+        throw RangeError(
+          kind === 'font'
+            ? 'Expected addText(font, text, { x, y }) with finite coordinates.'
+            : 'Expected finite x and y in placement options.'
+        )
+    }
+
+    function place<T extends { update(dt: number, x: number, y: number): void }>(
+      p: Position,
+      state: T,
+      release: () => void,
+      paint: (draw: FrameDraw, dx: number, dy: number, node: T & Placed) => void,
+      collect?: (draw: FrameDraw, x: number, y: number) => void
+    ) {
       const node = Object.assign(state, {
         x: p.x,
         y: p.y,
@@ -184,13 +230,13 @@ export function createScene(
         collect:
           collect &&
           ((d: FrameDraw) => {
-            if (node.visible) collect(d, handle, node.x - camera.x, node.y - camera.y)
+            if (node.visible) collect(d, node.x - camera.x, node.y - camera.y)
           }),
         draw(d: FrameDraw) {
           if (!node.visible) return
           const offsetX = space === 'world' && scrollX !== 0 ? camera.x * scrollX : 0
           const offsetY = space === 'world' && scrollY !== 0 ? camera.y * scrollY : 0
-          paint(d, handle, offsetX, offsetY, node)
+          paint(d, offsetX, offsetY, node)
         },
       }
       items.add(item)
@@ -220,6 +266,42 @@ export function createScene(
       draw(d: FrameDraw) {
         if (layer.visible) items.forEach(i => i.draw(d))
       },
+      addPrimitives(p: Position) {
+        validatePosition(p, 'primitives')
+        const list: Shape[] = []
+        let removed = false
+        function live() {
+          check()
+          if (removed) throw Error('Primitive group removed.')
+        }
+        const state = {
+          ...commands(store.paletteSize, command => {
+            live()
+            list.push(command)
+          }),
+          clear() {
+            live()
+            list.length = 0
+          },
+          update() {},
+        }
+        function release() {
+          removed = true
+          list.length = 0
+        }
+        const unregister = store.onDispose(release)
+        return place(
+          p,
+          state,
+          () => {
+            unregister()
+            release()
+          },
+          (draw, dx, dy, node) => {
+            for (const command of list) draw.shape(command, node.x - dx, node.y - dy, node.opacity)
+          }
+        )
+      },
       addImage(asset: Asset<'image'>, p: Position & Flip) {
         return add('image', asset, p, {
           init: () => ({ ...flips(p), update() {} }),
@@ -232,9 +314,23 @@ export function createScene(
           paint: (d, h, dx, dy, n) => d.text(h, n.text, n.x - dx, n.y - dy, n),
         })
       },
-      addSprite(asset: Asset<'sheet'>, p: Position & Flip & { frame?: number }) {
+      addSprite(asset: Asset<'sheet'>, p: Position & SpritePaint & { frame?: number }) {
         return add('sheet', asset, p, {
-          init: count => Object.assign(playback(count, p.frame ?? 0), flips(p)),
+          init: count => {
+            const sprite = Object.assign(playback(count, p.frame ?? 0), flips(p), {
+              anchorX: p.anchorX ?? 0,
+              anchorY: p.anchorY ?? 0,
+              quarterTurns: p.quarterTurns ?? 0,
+            })
+            let remap = store.copyRemap(p.remap)
+            return Object.defineProperty(sprite, 'remap', {
+              enumerable: true,
+              get: () => remap,
+              set(value: SpritePaint['remap']) {
+                remap = store.copyRemap(value)
+              },
+            })
+          },
           paint: (d, h, dx, dy, n) => d.sprite(h, n.frame, n.x - dx, n.y - dy, n),
         })
       },
@@ -242,8 +338,12 @@ export function createScene(
         let tilesDrawn = 0
         let grid: TileGrid | undefined
         let shadows: ShadowGrid | undefined
-        return add('sheet', asset, p, {
+        let frames = 0
+        let solid: Set<number> | undefined
+        let dirty = false
+        const node = add('sheet', asset, p, {
           init: count => {
+            frames = count
             if (map.solidTiles?.length) {
               if (worldLit && (scrollX !== 1 || scrollY !== 1))
                 throw RangeError('Shadow-casting tilemaps require full world scroll.')
@@ -252,13 +352,17 @@ export function createScene(
               }
             }
             grid = copyMap(map, count)
-            if (worldLit && map.solidTiles?.length) shadows = shadowGrid(grid, new Set(map.solidTiles))
+            if (worldLit && map.solidTiles?.length) {
+              solid = new Set(map.solidTiles)
+              dirty = true
+            }
             return {
               get tilesDrawn() {
                 return tilesDrawn
               },
               update() {},
               dispose() {
+                edits.delete(node)
                 grid = undefined
                 shadows = undefined
               },
@@ -268,9 +372,32 @@ export function createScene(
             tilesDrawn = d.tilemap(h, grid!, n.x - dx, n.y - dy, n)
           },
           collect: (d, h, x, y) => {
+            if (dirty && solid) {
+              shadows = shadowGrid(grid!, solid)
+              dirty = false
+            }
             if (shadows) d.blocker(h, shadows, x, y)
           },
         })
+        edits.set(node, (column, row, frame) => {
+          check()
+          const { columns, rows, cells } = grid!
+          if (
+            !Number.isInteger(column) ||
+            column < 0 ||
+            column >= columns ||
+            !Number.isInteger(row) ||
+            row < 0 ||
+            row >= rows
+          )
+            throw RangeError('Invalid tile coordinates.')
+          if (!Number.isInteger(frame) || frame < -1 || frame >= frames || frame > 0x7fffffff)
+            throw RangeError('Invalid tile ID.')
+          const index = row * columns + column
+          if (solid && solid.has(cells[index]) !== solid.has(frame)) dirty = true
+          cells[index] = frame
+        })
+        return node
       },
       addEmitter(asset: Asset<'sheet'>, p: Position & ParticleOptions) {
         let group: ReturnType<typeof particles>
@@ -389,7 +516,7 @@ export type Layer = Ordered & {
   /** Retain editable text in a bitmap font. */
   addText(asset: Asset<'font'>, text: string, options: Position): Placed & { text: string }
   /** Retain one sheet frame, starting at frame zero by default. */
-  addSprite(asset: Asset<'sheet'>, options: Position & Flip & { frame?: number }): Sprite
+  addSprite(asset: Asset<'sheet'>, options: Position & SpritePaint & { frame?: number }): Sprite
   /** Copy a finite grid of sheet frame IDs and draw its visible cells. */
   addTilemap(asset: Asset<'sheet'>, map: TilemapData, options: Position): Tilemap
   /** Create a stopped particle group. Moving it affects future births. */
@@ -398,7 +525,8 @@ export type Layer = Ordered & {
 
 /** A retained sheet frame with optional named animations. */
 export type Sprite = Placed &
-  Required<Flip> & {
+  Required<Flip> &
+  SpritePaint & {
     /** Assign a zero-based frame to leave the current animation. */
     frame: number
     readonly playing: boolean

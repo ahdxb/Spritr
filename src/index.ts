@@ -11,7 +11,10 @@ import { drawing, type Asset, type Grid, type Draw, type FrameDraw } from './dra
 import { decode, fetchAsset } from './load'
 import { resolvePalette, type Mode } from './palette'
 export { defaultPalette, type Depth, type Mode } from './palette'
-export type { Asset, Draw, Flip, Grid, Paint } from './drawing'
+export { measureText, wrapText } from './drawing'
+export { primitives, type Primitives } from './primitives'
+export { setTile, addPrimitives, type PrimitiveGroup } from './scene'
+export type { Asset, Draw, Flip, SpritePaint, PaletteRemap, Grid, Paint } from './drawing'
 import { createRenderer } from './renderer'
 import { fit, physicalSize, type Resolution } from './viewport'
 
@@ -133,7 +136,8 @@ function attach(
       const response = await fetchAsset(url)
       const font = await response.json()
       if (!font || typeof font.image !== 'string' || !font.image) throw Error('Missing font image.')
-      const image = await decode(new URL(font.image, response.url).href)
+      const atlas = new URL(font.image, response.url).href
+      const image = await decode(atlas, atlas + ' (font ' + url + ')')
       return scene.register('font', image, font, font.characters)
     },
     drawFrame(callback: (draw: Draw) => void) { present(callback) },

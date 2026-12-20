@@ -47,13 +47,21 @@ for (const [width,height,dpr] of [[390,844,3],[820,1180,2]]) test.describe('simu
     // clear of the pause overlay, canvas border and integer-scale bars.
     async function checkSky() {
       const canvas = page.locator('canvas')
-      await expect.poll(()=>canvas.evaluate((c:HTMLCanvasElement)=>Math.abs(c.width-c.getBoundingClientRect().width*devicePixelRatio))).toBeLessThanOrEqual(1)
-      const box = (await canvas.boundingBox())!
-      const {width,height} = await canvas.evaluate((c:HTMLCanvasElement)=>({width:c.width,height:c.height}))
+      // Rotation can update the layout, backing store and visual viewport on different frames.
+      await expect.poll(()=>canvas.evaluate((c:HTMLCanvasElement)=>{
+        const box = c.getBoundingClientRect()
+        return Math.max(Math.abs(c.width-box.width*devicePixelRatio),
+          Math.abs(c.height-box.height*devicePixelRatio))
+      })).toBeLessThanOrEqual(1)
+      await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+      const {width,height,leftEdge,topEdge} = await canvas.evaluate((c:HTMLCanvasElement)=>{
+        const box = c.getBoundingClientRect()
+        return {width:c.width,height:c.height,leftEdge:box.left,topEdge:box.top}
+      })
       const scale = Math.floor(Math.min(width/256,height/144))
       expect(scale).toBeGreaterThan(0)
-      const left = Math.round(box.x*dpr)+Math.floor((width-256*scale)/2)
-      const top = Math.round(box.y*dpr)+Math.floor((height-144*scale)/2)
+      const left = Math.round(leftEdge*dpr)+Math.floor((width-256*scale)/2)
+      const top = Math.round(topEdge*dpr)+Math.floor((height-144*scale)/2)
       const shot = PNG.sync.read(await page.screenshot({scale:'device'}))
       let outside = 0
       for(let y=top+2*scale;y<top+38*scale;y++) {

@@ -31,7 +31,7 @@ The command takes the exact marked code blocks from the guide and writes the wor
 
 ### Which version do I need?
 
-All twelve chapters are available in the [v2.1.0 ZIP](https://github.com/ahdxb/Spritr/releases/download/v2.1.0/spritr-2.1.0.zip). Follow the guide included with your copy of Spritr. This edition uses the new `Screen` type from v2.1.0. For v2.0.0 use the [matching guide](https://github.com/ahdxb/Spritr/blob/v2.0.0/docs/guide/index.md). The exercises import its TypeScript source directly. If you only want to draw a first frame with the bundled browser module, see [Getting started](../START.md).
+The v2.3.0 ZIP includes all twelve chapters. Follow the guide included with your copy of Spritr. This edition uses the `Screen` type introduced in v2.1.0. For v2.0.0 use the [matching guide](https://github.com/ahdxb/Spritr/blob/v2.0.0/docs/guide/index.md). The exercises import its TypeScript source directly. If you only want to draw a first frame with the bundled browser module, see [Getting started](../START.md).
 
 ## Contents
 

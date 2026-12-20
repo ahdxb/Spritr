@@ -2,6 +2,79 @@
 
 These records describe the builds and environments tested at the time. For current instructions, verification limits and deferred checks, see [Testing Spritr](TESTING.md).
 
+## v2.3.0 RC.2
+
+**2.3.0-rc.2 · 20 December 2026.** See [RC.1 results](#v230-rc1) for the preceding build.
+
+| Check | Result |
+| --- | --- |
+| Clean source and extracted ZIP | Apple M5, macOS 27.2.1, Node 26.14.0 and npm 11.21.3. Separate offline installs with scripts disabled passed type checking, lint, 130 unit tests and production builds. Production trees matched byte for byte. |
+| TypeScript | The extracted browser declarations passed the strict bundler-resolution consumer, including primitive groups, direct commands and remaps. The candidate’s `Spritr` type remained assignable in both directions with the v2.0.0 source and v2.1.0 browser types. |
+| Chrome 159.0.8154.107 on Mac | All 40 headless tests passed on the extracted candidate using one worker and both timing probes. A combined frame with terrain, turned and remapped sprites, text and all four primitives matched across drawing paths and at exact 4× magnification. All twelve guide exercises passed. Phone and tablet viewports were simulated. |
+| Safari 27.2 on Mac at DPR 2 | The extracted production build in a visible iframe passed pixel and resize checks at 640×360, 1002×602, 128×80 and 1320×780, repeated draws, direct and retained equivalence, translucent PNGs and ten palettes. The browser module passed first frame and matching direct and retained draws with primitives, remaps, anchors, turns, tile editing and wrapped text. Lantern Pass sought to 0:32. The six preset checksums were distinct and returning to Pixel Perfect restored its original checksum. |
+
+**Packaging.** The local ZIP inventory, first-frame example, licence comparison and Pages preview passed. All 159 packaged source and documentation files matched the checkout. The packaging run used a temporary Git index for new files.
+
+**Primitive and remap regressions.** Coverage includes clipped and reversed lines, degenerate shapes, outlines with translucent corners, fractional cameras, both rounding modes, parallax, ordering, group visibility and disposal, source alpha, strict blending, lighting, simultaneous substitutions, invalid replacements and two sprites sharing one sheet.
+
+**Frostline artwork.** A separate local Safari harness used the game’s terrain and unit generator. The original sheet had four extra grey pixels in the first red frame where the preceding car shadow crossed the cell boundary. A temporary copy of the generator clipped each cell to 24×24. Three index substitutions then matched all eight authored red variants. Twelve frame comparisons passed with three camera positions, one car switching teams in both directions, a world health bar, a clipped selection box and a fixed command strip in Pixel Perfect and Arcade CRT. This was an isolated rendering comparison. The original game files stayed intact.
+
+**CPU probes.** The three Node probes completed sequentially. At 256×144, one continuous light on sparse terrain took 1.43 ms median CPU time. The 16-light sparse shadow stress case took 53.61 ms. In all eight smoke cases, 49,152 bytes of retained particle array buffers returned to baseline after removal and forced garbage collection.
+
+**Workload probe.** At 384×224 with 3× presentation, median JavaScript composition time over 30 samples was 8.5 ms for 4,096 opaque sprites, 25.4 ms for translucent sprites, 32.3 ms for particles, 44.0 ms for lit opaque sprites and 58.2 ms for translucent sprites plus particles. This synthetic workload uses unremapped sprites. Times varied from RC.1 and do not isolate the cost of either feature. Heavy scenes exceeded the 16.7 ms budget at 60 Hz. The probe excludes GPU completion.
+
+Physical iPhone and iPad checks remain [deferred](TESTING.md#deferred-device-checks). All candidate checks were local.
+
+## v2.3.0 RC.1
+
+**2.3.0-rc.1 · 20 December 2026.** See the [development checks and experiments](#v230-development-build) for earlier results.
+
+| Check | Result |
+| --- | --- |
+| Clean installs and builds | Apple M5, macOS 27.2.1, Node 26.14.0, npm 11.21.3. Separate source and ZIP extractions passed offline `npm ci` with scripts disabled, type checking, lint, 123 unit tests and production builds. The production trees matched byte for byte. All twelve guide workshop checkpoints assembled and type checked with the demo sources. |
+| TypeScript | The strict consumer compiled against the extracted browser declarations with bundler resolution. The candidate’s `Spritr` type and each of the v2.0.0 source and v2.1.0 browser types were assignable in both directions. |
+| Chrome 159.0.8154.107 on Mac | All 40 headless checks passed on the extracted candidate with one worker and both timing probes. Coverage included exact 4× pixels, direct and retained drawing, asset diagnostics, proportional text, turns, tile edits, resize recovery, simulated touch, display controls and all twelve guide chapters. |
+| Packaging and local preview | The ZIP inventory, browser first frame, licence comparison and local Pages preview passed in Chrome. All 157 packaged source and documentation files matched the checkout. The ZIP used a temporary Git index to include new files. |
+| Safari 27.2 on Mac, DPR 2 | A visible iframe served the extracted production build. Exact pixel checks passed at 640×360, 1002×602, 128×80 and 1320×780, including 0× recovery. Direct and retained equivalence, repeat draws, translucent PNGs, all ten palettes and the bundled first frame passed. A second comparison exercised `wrapText`, `measureText`, `setTile`, anchors and a quarter turn in the browser module. Lantern Pass sought to 0:32. Six display styles produced distinct checksums and returning to Pixel Perfect restored the original. This checks differences and recovery without per-style reference images. |
+
+Two issues surfaced during verification. Clean installs initially rejected inconsistent lockfile metadata for Vite’s optional Windows dependency. The corrected version matches the locked 0.1.0 archive. The first Chrome run passed 39 of 40 checks and saw off-palette pixels immediately after a simulated phone rotation. The screenshot test now waits for both backing dimensions and a repaint before sampling. It still requires zero off-palette pixels. Both viewport sizes passed five consecutive runs each.
+
+The three [Node probes](TESTING.md#performance-and-memory) ran sequentially after the browser tests. At 256×144, one continuous light on sparse terrain took 1.70 ms median CPU time. The sparse 16-light shadow stress case took 58.98 ms. Across eight smoke configurations, the 960-particle workload retained 49,152 bytes of array buffers until removal, then returned to baseline after forced garbage collection. These measurements exclude GPU memory.
+
+The [Chrome workload probe](../tests/browser/workload.spec.ts) used 384×224 at 3× with 30 samples after ten warm-up frames. Median CPU composition times were 4.6 ms for 4,096 opaque sprites, 21.8 ms for translucent sprites, 27.5 ms for 4,096 particles, 41.9 ms for lit opaque sprites and 49.3 ms for translucent sprites plus particles. Heavy scenes can exceed the 16.7 ms budget at 60 Hz. The probe measures JavaScript work through submission, excluding GPU completion.
+
+Phone and tablet viewports are simulations. Physical iPhone and iPad checks remain [deferred](TESTING.md#deferred-device-checks). Verification was local. The public release remains v2.1.0.
+
+## v2.3.0 development build
+
+**2.3.0-dev.0 · 20 December 2026.** Local Apple Silicon Mac, Node 26.14.0. The published release remains v2.1.0.
+
+- **Standalone wrapping follow-up.** Lint, 123 unit tests and the production build passed. The two targeted Chrome asset tests passed again, including wrapping a loaded proportional font through the public export. Unit tests cover exact fits, fractional limits, oversized words, repeated spaces, blank lines, Unicode code points, missing glyphs, invalid widths and disposed fonts. The extracted TypeScript consumer now calls `wrapText`. The full Chrome and Safari runs below predate this addition.
+- **Source and ZIP.** Lint with type checking, 121 unit tests and the production build passed. Local packaging used a temporary Git index to include new files. The strict consumer compiled against the extracted browser module, including sprite anchors, text measurement and tile editing. The v2.1.0 and development ZIPs’ `Spritr` types were assignable in both directions. ZIP integrity and selected source copies were checked.
+- **Chrome 159.0.8154.107.** Installed headless Chrome passed 39 checks with both timing probes and one worker. A subsequent two-test asset run repeated the public loader check and passed an additional direct/retained pixel comparison at 1× and exact 4× for an edited tile, an anchored rectangular turn and measured text. The loader test used concurrent requests, an invalid translucent PNG, an alpha-zero sample, font descriptor and atlas URLs, and a CLI-generated palette. Phone and tablet viewports were simulated.
+- **Safari 27.2 at DPR 2.** The production check page in a visible iframe passed 640×360, 1002×602, 128×80 and 1320×780 pixel checks, direct/retained equivalence, repeated draws, translucent PNGs and all ten palettes. The new combined asset test ran in Chrome. Physical iPhone and iPad checks remain [deferred](TESTING.md#deferred-device-checks).
+- **Regression coverage.** Invalid placement acquired no references on all five retained add paths. Tests covered 16×16 and 24×24 anchored cells, both rounding modes, all four rectangular turns, clipping, proportional advances and line height, glyph errors, and tile shadow changes through the 16/17 blocker threshold. Coordinate mapping used simulated fractional bounds and a suspended viewport. Palette fixtures covered reserved indices, stable ordering, padding, alpha, overflow and multiple failing files.
+
+### Workload measurements
+
+Run `WORKLOAD_BENCH=1 npm run test:chrome -- workload --workers=1` for the [isolated benchmark](../tests/browser/workload.spec.ts). The final Chrome run used 384×224 at 3×, ten warm-up frames and 30 samples per case. Values below are median JavaScript milliseconds per stage. Zeros reflect timer precision. The sprite workload had 4,096 solid 16×16 frames, with 2,821 fully inside, 676 partially clipped and 599 outside. Particle cases used 4,096 moving, fading particles.
+
+| Case | Update | Compose | Upload call | Submit |
+| --- | ---: | ---: | ---: | ---: |
+| Opaque sprites | 1.1 | 7.3 | 0.2 | 0.1 |
+| Translucent sprites | 0.2 | 21.5 | 0.2 | 0 |
+| Particles | 0.1 | 27.3 | 0.2 | 0 |
+| Opaque sprites with one continuous light | 0.3 | 41.2 | 0.2 | 0 |
+| Translucent sprites and particles | 0.3 | 49.1 | 0.2 | 0 |
+
+Composition dominated these synthetic loads. GPU completion and browser presentation fall outside these stage timings. The probe counts sprite bounds during setup. It establishes no per-frame instrumentation overhead for a public API.
+
+### Local GameExamples experiments
+
+- **Dead Line.** A temporary single-device prototype replaced the frame buffer, texture and binding when switching grids. Headless Chrome loaded local PNGs through Playwright routing with four workers. Each mode alternated 640×480 and 800×600 twelve times, discarding the first pair. The six-file lazy case recreated the screen and loaded the pier, HUD, actor kit, body font, items and shadow. The prepared case loaded all 37 PNGs per grid once in 716.7 ms. Both drew the pier and HUD. The middle upper sample through submission was 102.7 ms lazy versus 3.0 ms prepared. Through the next animation callback it was 128.1 versus 33.2 ms. Canvas screenshots matched across approaches at each size. The callback is a proxy for display latency. The prototype passed oversize rejection, 1× centring, CRT selection and 0× recovery. Chrome backing storage after forced GC was 29,709,406 bytes with both sets and 14,084,656 after dropping the 800 set. GPU memory, forced allocation failure and full dialogue or puzzle transitions were outside this probe.
+- **Pulse Run.** Pixel comparison of the original 16×16 frames confirmed clockwise turns of frames 16 and 17 reproduce 16–23. A rectangular 13×9 crop round-tripped four turns with each flip combination. A Node probe compared one-pixel strips with pre-cut transparent edges in 16-pixel tiles for a 320×48 view with two gaps. Output matched at 64 fractional camera positions. Two 2,000-frame passes per approach averaged 0.249 and 0.250 ms for strips versus 0.204 and 0.203 ms for wider tiles.
+- **Tideline Post.** All 25 actively loaded PNGs passed the supplied 8-bit palette. Seven unused PNGs failed a whole-directory scan. A nearest-colour comparison against the supplied palette left the prepared bay, chart, actors and atlas unchanged. All visible samples in the unused sky and sea would change. This check assessed colour membership and conversion impact. Visual quality and dithering choices remain open.
+
 ## v2.1.0 development build
 
 **2.1.0-dev.0 · 18 December 2026 · Apple Silicon Mac, Node 26.14.0**. No publication or remote CI run.
