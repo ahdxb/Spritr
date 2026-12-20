@@ -4,7 +4,7 @@ Spritr is a lightweight TypeScript library for drawing pixel art games in the br
 
 ## Current status
 
-[Spritr v2.1.0](https://github.com/ahdxb/Spritr/releases/tag/v2.1.0) shipped on 18 December 2026 at `5a9e62b`. See the [release notes](docs/RELEASE.md), [API reference](docs/API.md) and [verification results](docs/TESTING.md). The v2 roadmap, twelve-chapter [Developer Guide](docs/guide/index.md) and six [educational essays](docs/PRESENTATIONS.md) are complete. Physical iPhone and iPad checks remain [deferred](docs/TESTING.md#deferred-device-checks).
+[Spritr v2.3.0](https://github.com/ahdxb/Spritr/releases/tag/v2.3.0) shipped on 20 December 2026 (UTC) at `58360a9`. See the [release notes](docs/RELEASE.md), [API reference](docs/API.md) and [verification results](docs/TESTING.md). The v2 roadmap, twelve-chapter [Developer Guide](docs/guide/index.md) and six [educational essays](docs/PRESENTATIONS.md) are complete. Physical iPhone and iPad checks remain [deferred](docs/TESTING.md#deferred-device-checks).
 
 The [v2.0.0 API](https://github.com/ahdxb/Spritr/blob/v2.0.0/docs/API.md) remains the compatibility baseline. Preserve public exports, TypeScript signatures, defaults and documented behaviour.
 
@@ -14,11 +14,11 @@ The [v2.0.0 API](https://github.com/ahdxb/Spritr/blob/v2.0.0/docs/API.md) remain
 - The only public addition is the TypeScript `Screen` type. The release ZIP includes browser declarations and editor documentation. Packaging checks a separate TypeScript game against the extracted files.
 - Internal changes separate particle timing from storage, clarify retained object ownership and share drawing and demo helpers. The project now includes Prettier, extra TypeScript checks and a small CI workflow.
 
-## Local release build · 2.3.0
+## Spritr v2.3.0
 
-20 December 2026 · The three stages of the [GameExamples roadmap](docs/PROPOSED-ROADMAP.md) are combined in one local build. The release adds drawing primitives and per-sprite palette remapping following the [Frostline and Windward review](docs/EXPERIMENT-FEEDBACK.md#frostline-and-windward). The [feedback review](docs/EXPERIMENT-FEEDBACK.md) records the original reports. The [API](docs/API.md) covers asset diagnostics, placement validation, offline palette tooling, sprite anchors and quarter turns, bounded tile edits with shadow updates, proportional bitmap text, measurement and standalone word wrapping. The canvas coordinate example lives in the demo. See [local verification](docs/TESTING.md#v230-local-release-build) for browser coverage and the [development history](docs/TEST-HISTORY.md#v230-development-build) for prototype results.
+20 December 2026 · The three stages of the [GameExamples roadmap](docs/PROPOSED-ROADMAP.md) shipped together. The release adds drawing primitives and per-sprite palette remapping following the [Frostline and Windward review](docs/EXPERIMENT-FEEDBACK.md#frostline-and-windward). The [feedback review](docs/EXPERIMENT-FEEDBACK.md) records the original reports. The [API](docs/API.md) covers asset diagnostics, placement validation, offline palette tooling, sprite anchors and quarter turns, bounded tile edits with shadow updates, proportional bitmap text, measurement and standalone word wrapping. The canvas coordinate example lives in the demo. See [local verification](docs/TESTING.md#v230-local-release-build) for browser coverage and the [development history](docs/TEST-HISTORY.md#v230-development-build) for prototype results.
 
-**Next** — The final 2.3.0 ZIP and Pages archive are prepared locally. Publication and deployment require separate approval. Earlier roadmaps are preserved at [v1.0.0](https://github.com/ahdxb/Spritr/blob/v1.0.0/PROJECT.md) and [v2.0.0](https://github.com/ahdxb/Spritr/blob/v2.0.0/PROJECT.md).
+**Next** — No further work is scheduled. See the [public download and Pages checks](docs/TESTING.md#v230-publication). Earlier roadmaps are preserved at [v1.0.0](https://github.com/ahdxb/Spritr/blob/v1.0.0/PROJECT.md) and [v2.0.0](https://github.com/ahdxb/Spritr/blob/v2.0.0/PROJECT.md).
 
 ### Follow-up proposals
 

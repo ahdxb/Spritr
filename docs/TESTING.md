@@ -1,8 +1,16 @@
 # Testing Spritr
 
+## v2.3.0 publication
+
+20 December 2026 (UTC) · GitHub lists [v2.3.0](https://github.com/ahdxb/Spritr/releases/tag/v2.3.0) as the latest stable release. The tag resolves to `58360a9c2250a25d7dd632a6bd93ec70d7fc923a`. Both [main](https://github.com/ahdxb/Spritr/actions/runs/50676147905) and [tag](https://github.com/ahdxb/Spritr/actions/runs/50676147886) passed CI.
+
+- **Download.** The anonymous [ZIP download](https://github.com/ahdxb/Spritr/releases/download/v2.3.0/spritr-2.3.0.zip) matched the local archive byte for byte. Its SHA-256 matched GitHub’s digest of `a0f1791afdacb0347befd4dc2d64ad8e10bb67b96ff91ed7df8f6a71e4178b4b`.
+- **Pages.** The [deployment](https://github.com/ahdxb/Spritr/actions/runs/50676462459) of `24ceb48` succeeded. All 60 public files matched the archive byte for byte. The comparison excluded the `.nojekyll` marker.
+- **Signed-out Chrome.** The [live site](https://ahdxb.github.io/Spritr/) passed Moonwake play and pause, Sunset Bay navigation, all ten palettes, Lantern Pass seeking, star collection, all twelve exercise starts, chapter 12 replay and essay index navigation. The release and six tagged documents returned HTTP 200. Chrome rendered the README, setup, API, guide index, test record and release notes.
+
 ## v2.3.0 local release build
 
-**20 December 2026 · Apple M5, macOS 27.2.1, Node 26.14.0 and npm 11.21.3.** The final version was prepared and tested locally. Public release and deployment are pending.
+**20 December 2026 · Apple M5, macOS 27.2.1, Node 26.14.0 and npm 11.21.3.** The final version was prepared and tested locally.
 
 - **Clean builds.** Separate source and ZIP extractions passed offline `npm ci` with install scripts disabled, type checking, lint, all 130 unit tests and production builds. Both production trees matched byte for byte. The extracted browser module passed the strict TypeScript consumer check with bundler resolution. The `Spritr` type was assignable in both directions with v2.0.0 source and v2.1.0 browser declarations.
 - **Chrome 159.0.8154.107.** All 40 headless checks passed from the extracted ZIP with a single worker and both optional timing probes. Coverage included exact 4× scaling, direct and retained drawing, primitive and remap comparisons, font metrics, wrapping, tile edits, display controls, resize recovery and all twelve guide exercises.
@@ -11,48 +19,7 @@
 
 Phone and tablet viewport tests were simulations. Physical iPhone and iPad checks remain [deferred](#deferred-device-checks). See the [RC.2 checks and performance measurements](TEST-HISTORY.md#v230-rc2) for the feature comparisons, including the Frostline artwork test.
 
-## v2.1.0 publication
-
-18 December 2026 (Dubai) · The [v2.1.0 tag](https://github.com/ahdxb/Spritr/releases/tag/v2.1.0) resolves to `5a9e62b4d23003bbc0c63d54b549e914bfe4f347`. The [main](https://github.com/ahdxb/Spritr/actions/runs/50176340960) and [tag](https://github.com/ahdxb/Spritr/actions/runs/50176369924) CI runs passed.
-
-- **Clean builds.** A fresh clone and the extracted ZIP each passed clean installs with install scripts disabled, lint with type checking, 113 unit tests and production builds. Both production trees matched. The strict TypeScript consumer, ZIP inventory and local Pages preview passed. All 149 packaged tracked files matched the source. The browser module matched the candidate after accounting for temporary directory and version comments.
-- **Mac browsers.** Installed headless Chrome passed all 37 checks from the final ZIP, including display timings, exact 4× magnification and all twelve exercises. Phone and tablet viewports were simulations. Installed Safari 27.2 at DPR 2 passed the four resize and pixel checks, direct and retained equivalence, repeated draws, translucent PNGs and all ten palettes in a visible iframe. Seeking to 0:32 worked. The six styles had distinct checksums and switching back restored Pixel Perfect. Physical iPhone and iPad checks remain [deferred](#deferred-device-checks).
-- **Public download.** The [release ZIP](https://github.com/ahdxb/Spritr/releases/download/v2.1.0/spritr-2.1.0.zip) downloaded without authentication matched the local ZIP byte for byte. Its SHA-256 matched GitHub’s digest of `e7164236448945974235902d4b11d4528e04a41ba42fb800f2df7e1e2bb13525`.
-- **Pages.** [Deployment](https://github.com/ahdxb/Spritr/actions/runs/50176479404) of `4693287` succeeded. All 60 public files matched the verified archive byte for byte, excluding the deployment marker.
-- **Signed-out Chrome.** The live site passed Moonwake start and pause, Sunset Bay navigation, palette checks, Lantern Pass seeking, scene lab star collection, all twelve guide exercise starts, chapter 12 replay and essay index navigation. The release page, tagged README, setup, API, guide index, test record and release notes returned HTTP 200.
-
-## v2.1.0 release candidate
-
-**2.1.0-rc.1 · 18 December 2026**. See the [development checks](TEST-HISTORY.md#v210-development-build) for the particle comparisons and workshop verification.
-
-| Check | Result |
-| --- | --- |
-| Clean builds | On an Apple Silicon Mac with Node 26.14.0 and npm 11.21.3, separate copies of tracked source and extracted ZIP passed clean installs with install scripts disabled, type checking, lint, 113 unit tests and production builds. The production trees matched byte for byte. |
-| TypeScript | The strict ZIP consumer passed with bundler resolution. A compatibility check against v2.0.0 caught an interface that prevented passing the screen to helpers accepting `Record<string, unknown>`. The new `Screen` type alias preserves this use and the consumer check covers it. The two versions’ `Spritr` types were assignable in both directions. |
-| Installed Chrome on Mac | All 37 headless checks passed with one worker and the optional timing probe. These include exact 1× to 4× scaling, both drawing paths and all twelve exercises. Phone and tablet viewports were simulations. |
-| Installed Safari 27.2 on Mac, DPR 2 | The ZIP production build in a visible iframe passed resize and recovery at four sizes, direct and retained pixel comparisons, repeat draws, translucent PNGs and all ten palettes. Lantern Pass sought to 0:32. Each display style produced a distinct checksum and Pixel Perfect restored the original checksum. No per-style reference images were used. |
-
-The candidate was tested locally. Physical iPhone and iPad tests remain [deferred](#deferred-device-checks).
-
-## Earlier release
-
-The following results cover **v2.0.0** on 18 December 2026. See the [test history](TEST-HISTORY.md) for detailed measurements and earlier builds.
-
-### v2 publication
-
-Fresh installations from Git and the extracted ZIP both passed type checking, 113 unit tests and the production build. The downloaded ZIP matched the approved file byte for byte. Signed-out Chrome on Mac exercised the public demos, test page and all twelve guide exercises. See the [publication record](TEST-HISTORY.md#v2-publication).
-
-### v2 release candidate
-
-| Configuration | Verified | Limits |
-| --- | --- | --- |
-| Installed headless Chrome on Apple Silicon Mac | All 37 checks passed, including the optional timing probe, exact 4× scaling and story seeking. | Phone and tablet viewports were simulations. |
-| Installed Safari 27.2 on Mac, DPR 2 | Resize and recovery, pixel readback, direct and retained equivalence, repeated draws, transparency, all ten palettes, seeking and preset restoration passed. | The check page ran in a visible iframe. Shader switching used checksums without per-preset reference images. |
-| Physical iPhone and iPad | [Deferred by agreement](#deferred-device-checks). | Touch, live rotation and performance remain unverified on hardware. |
-| CPU performance at 256×144 | Median frame cost ranged from 1.73 ms for sparse terrain with one light to 66.85 ms in the 16-light shadow stress test. | Heavy shadows can exceed the 16.7 ms budget at 60 Hz. Other checks ran concurrently. |
-| Memory | With 960 smoke particles, the 49,152 bytes of retained array buffers returned to baseline after removal and forced garbage collection. | Measurements exclude peak allocations and GPU memory. |
-
-See the [candidate measurements and packaging checks](TEST-HISTORY.md#v2-release-candidate) and [guide workshop results](TEST-HISTORY.md#developer-guide).
+See the [v2.1.0 publication checks](TEST-HISTORY.md#v210-publication) and [v2.0.0 results](TEST-HISTORY.md#v2-publication) for earlier releases.
 
 ## Run local checks
 

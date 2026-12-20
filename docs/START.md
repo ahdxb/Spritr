@@ -4,7 +4,7 @@ Use a WebGPU-capable browser on localhost or trusted HTTPS. Start with current C
 
 ## From the release ZIP
 
-Extract `spritr-2.3.0.zip`. For published versions, choose the attached Spritr ZIP on the [releases page](https://github.com/ahdxb/Spritr/releases) to get the browser module. GitHub’s automatic source archives require a build.
+Download and extract [spritr-2.3.0.zip](https://github.com/ahdxb/Spritr/releases/download/v2.3.0/spritr-2.3.0.zip) to get the browser module. GitHub’s automatic source archives require a build.
 
 From the extracted folder, serve the example with Python 3 or any local static server.
 

@@ -2,7 +2,7 @@
 
 ## Spritr v2.3.0
 
-Spritr v2.3.0 adds drawing and text tools for building a complete scene on one virtual pixel grid. See [release verification](TESTING.md#v230-local-release-build).
+Spritr v2.3.0 adds drawing and text tools for building a complete scene on one virtual pixel grid. See [release verification](TESTING.md#v230-publication).
 
 - Draw pixels, lines, filled rectangles and outlines directly or in reusable groups on world and screen layers. [Drawing primitives](API.md#drawing-primitives)
 - Give sprites sharing one sheet different colours with a per-sprite index map. [Palette remapping](API.md#sprite-palette-remapping)
@@ -14,7 +14,7 @@ Spritr v2.3.0 adds drawing and text tools for building a complete scene on one v
 
 ### Upgrading from v2.1.0
 
-Extract `spritr-2.3.0.zip` and follow the [local setup](START.md#from-the-release-zip). Replace the browser module and licence file together. TypeScript consumers should also replace `spritr.d.ts` and the full `types/` directory. Source users should replace the complete `src/` directory.
+Download and extract [spritr-2.3.0.zip](https://github.com/ahdxb/Spritr/releases/download/v2.3.0/spritr-2.3.0.zip) and follow the [local setup](START.md#from-the-release-zip). Replace the browser module and licence file together. TypeScript consumers should also replace `spritr.d.ts` and the full `types/` directory. Source users should replace the complete `src/` directory.
 
 Existing fonts use fixed cells by default. Sprites start at their top-left corner with zero turns. Each screen keeps its virtual resolution. All retained add methods now reject missing or nonfinite coordinates before retaining assets. JavaScript callers should pass both coordinates at creation, including for hidden objects.
 

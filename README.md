@@ -2,9 +2,9 @@
 
 Spritr is a TypeScript library for drawing pixel art in a browser with WebGPU. Choose a virtual resolution and one of five indexed colour depths. Draw backgrounds, sprites and bitmap text from a shared palette. Spritr scales the scene in whole steps to keep pixels sharp.
 
-[Play Moonwake](https://ahdxb.github.io/Spritr/) · [Download the latest release](https://github.com/ahdxb/Spritr/releases/latest) · [Getting started](docs/START.md) · [API reference](docs/API.md) · [Essays](https://ahdxb.github.io/Spritr/essays/)
+[Play Moonwake](https://ahdxb.github.io/Spritr/) · [Download v2.3.0](https://github.com/ahdxb/Spritr/releases/download/v2.3.0/spritr-2.3.0.zip) · [Getting started](docs/START.md) · [API reference](docs/API.md) · [Essays](https://ahdxb.github.io/Spritr/essays/)
 
-See the [release notes and upgrade guide](docs/RELEASE.md) and [test results](docs/TESTING.md). Physical iPhone and iPad checks remain deferred.
+Version 2.3.0 adds drawing primitives, per-sprite palette remapping, sprite anchors and quarter turns, tile editing and bitmap text wrapping. See the [release notes and upgrade guide](docs/RELEASE.md) and [test results](docs/TESTING.md). Physical iPhone and iPad checks remain deferred.
 
 The GitHub release ZIP includes TypeScript source and a ready-to-use browser module. Copy `browser/spritr.js` and `browser/LICENSES.txt` together. For TypeScript, also copy `browser/spritr.d.ts` and the entire `browser/types/` folder. There is no official npm package.
 
@@ -47,7 +47,7 @@ The first command creates a versioned ZIP under `release/` with source, document
 
 ## Documentation
 
-- [API reference and first frame](docs/API.md) covers the interface in this checkout. See also the [v2.1.0 reference](https://github.com/ahdxb/Spritr/blob/v2.1.0/docs/API.md).
+- [API reference and first frame](docs/API.md) covers the interface in this checkout. See also the [v2.3.0 reference](https://github.com/ahdxb/Spritr/blob/v2.3.0/docs/API.md).
 - [Tests and device results](docs/TESTING.md) includes the outstanding iPhone and iPad checks.
 - [Project overview](PROJECT.md) explains the design principles, scope and current status.
 

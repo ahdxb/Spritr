@@ -75,6 +75,29 @@ Composition dominated these synthetic loads. GPU completion and browser presenta
 - **Pulse Run.** Pixel comparison of the original 16×16 frames confirmed clockwise turns of frames 16 and 17 reproduce 16–23. A rectangular 13×9 crop round-tripped four turns with each flip combination. A Node probe compared one-pixel strips with pre-cut transparent edges in 16-pixel tiles for a 320×48 view with two gaps. Output matched at 64 fractional camera positions. Two 2,000-frame passes per approach averaged 0.249 and 0.250 ms for strips versus 0.204 and 0.203 ms for wider tiles.
 - **Tideline Post.** All 25 actively loaded PNGs passed the supplied 8-bit palette. Seven unused PNGs failed a whole-directory scan. A nearest-colour comparison against the supplied palette left the prepared bay, chart, actors and atlas unchanged. All visible samples in the unused sky and sea would change. This check assessed colour membership and conversion impact. Visual quality and dithering choices remain open.
 
+## v2.1.0 publication
+
+18 December 2026 (Dubai) · The [v2.1.0 tag](https://github.com/ahdxb/Spritr/releases/tag/v2.1.0) resolves to `5a9e62b4d23003bbc0c63d54b549e914bfe4f347`. The [main](https://github.com/ahdxb/Spritr/actions/runs/50176340960) and [tag](https://github.com/ahdxb/Spritr/actions/runs/50176369924) CI runs passed.
+
+- **Clean builds.** A fresh clone and the extracted ZIP each passed clean installs with install scripts disabled, lint with type checking, 113 unit tests and production builds. Both production trees matched. The strict TypeScript consumer, ZIP inventory and local Pages preview passed. All 149 packaged tracked files matched the source. The browser module matched the candidate after accounting for temporary directory and version comments.
+- **Mac browsers.** Installed headless Chrome passed all 37 checks from the final ZIP, including display timings, exact 4× magnification and all twelve exercises. Phone and tablet viewports were simulations. Installed Safari 27.2 at DPR 2 passed the four resize and pixel checks, direct and retained equivalence, repeated draws, translucent PNGs and all ten palettes in a visible iframe. Seeking to 0:32 worked. The six styles had distinct checksums and switching back restored Pixel Perfect. Physical iPhone and iPad checks remain [deferred](TESTING.md#deferred-device-checks).
+- **Public download.** The [release ZIP](https://github.com/ahdxb/Spritr/releases/download/v2.1.0/spritr-2.1.0.zip) downloaded without authentication matched the local ZIP byte for byte. Its SHA-256 matched GitHub’s digest of `e7164236448945974235902d4b11d4528e04a41ba42fb800f2df7e1e2bb13525`.
+- **Pages.** [Deployment](https://github.com/ahdxb/Spritr/actions/runs/50176479404) of `4693287` succeeded. All 60 public files matched the verified archive byte for byte, excluding the deployment marker.
+- **Signed-out Chrome.** The live site passed Moonwake start and pause, Sunset Bay navigation, palette checks, Lantern Pass seeking, scene lab star collection, all twelve guide exercise starts, chapter 12 replay and essay index navigation. The release page, tagged README, setup, API, guide index, test record and release notes returned HTTP 200.
+
+## v2.1.0 release candidate
+
+**2.1.0-rc.1 · 18 December 2026**. See the [development checks](#v210-development-build) for the particle comparisons and workshop verification.
+
+| Check | Result |
+| --- | --- |
+| Clean builds | On an Apple Silicon Mac with Node 26.14.0 and npm 11.21.3, separate copies of tracked source and extracted ZIP passed clean installs with install scripts disabled, type checking, lint, 113 unit tests and production builds. The production trees matched byte for byte. |
+| TypeScript | The strict ZIP consumer passed with bundler resolution. A compatibility check against v2.0.0 caught an interface that prevented passing the screen to helpers accepting `Record<string, unknown>`. The new `Screen` type alias preserves this use and the consumer check covers it. The two versions’ `Spritr` types were assignable in both directions. |
+| Installed Chrome on Mac | All 37 headless checks passed with one worker and the optional timing probe. These include exact 1× to 4× scaling, both drawing paths and all twelve exercises. Phone and tablet viewports were simulations. |
+| Installed Safari 27.2 on Mac, DPR 2 | The ZIP production build in a visible iframe passed resize and recovery at four sizes, direct and retained pixel comparisons, repeat draws, translucent PNGs and all ten palettes. Lantern Pass sought to 0:32. Each display style produced a distinct checksum and Pixel Perfect restored the original checksum. No per-style reference images were used. |
+
+The candidate was tested locally. Physical iPhone and iPad tests remain [deferred](TESTING.md#deferred-device-checks).
+
 ## v2.1.0 development build
 
 **2.1.0-dev.0 · 18 December 2026 · Apple Silicon Mac, Node 26.14.0**. No publication or remote CI run.
